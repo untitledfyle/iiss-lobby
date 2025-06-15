@@ -5,8 +5,8 @@
   "private": true,
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
-    "start": "serve -s dist",
+    "build": "npx vite build",
+    "start": "npx serve -s dist",
     "preview": "vite preview"
   },
   "dependencies": {
