@@ -30,7 +30,7 @@
     "serve": "^14.2.4",
     "tailwind-merge": "^1.14.0",
     "tailwindcss-animate": "^1.0.7",
-    "vite": "^4.5.14"
+    "vite": "^6.3.5"
   },
   "devDependencies": {
     "@babel/generator": "^7.27.0",
