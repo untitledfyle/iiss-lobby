@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui/button';
@@ -5,10 +6,14 @@ import { Toaster } from '@/components/ui/toaster';
 import { toast } from '@/components/ui/use-toast';
 import LoginPage from '@/components/LoginPage';
 import TeacherDashboard from '@/components/TeacherDashboard';
-import StudentDashboard from '@/components/StudentDashboard';
-import { LogOut, User, AlertTriangle } from 'lucide-react';
+import StudentDashboard from '@/components/StudentDashboard/index.jsx';
+import StudentCouncilDashboard from '@/components/StudentCouncilDashboard.jsx';
+import AdminDashboard from '@/components/AdminDashboard.jsx';
+import { LogOut, User, AlertTriangle, ShieldCheck, Settings, Loader2 } from 'lucide-react';
 import { supabase } from '@/lib/supabaseClient';
 import teacherEmails from '@/config/teacherEmails';
+import studentCouncilEmails from '@/config/studentCouncilEmails';
+import adminEmails from '@/config/adminEmails';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -25,8 +30,15 @@ function App() {
   const [authError, setAuthError] = useState(null);
 
   const determineUserRole = (email) => {
-    if (teacherEmails.includes(email.toLowerCase())) {
+    const lowerEmail = email.toLowerCase();
+    if (adminEmails.includes(lowerEmail)) {
+      return 'admin';
+    }
+    if (teacherEmails.includes(lowerEmail)) {
       return 'teacher';
+    }
+    if (studentCouncilEmails.includes(lowerEmail)) {
+      return 'student-council';
     }
     return 'student';
   };
@@ -61,6 +73,7 @@ function App() {
     handleOAuthError();
 
     const getSession = async () => {
+      setLoading(true);
       const { data: { session }, error } = await supabase.auth.getSession();
       if (error && error.message.includes("Invalid token")) {
          setAuthError({
@@ -68,6 +81,7 @@ function App() {
           description: "Your session is invalid. Please try logging in again.",
         });
         await supabase.auth.signOut();
+        setUser(null);
       } else if (session) {
         const userEmail = session.user.email;
         if (!userEmail.endsWith('@iiss.ae')) {
@@ -122,7 +136,7 @@ function App() {
           setAuthError(null); 
           toast({
             title: "Welcome! 🎉",
-            description: `Logged in as ${userData.name} (${role})`,
+            description: `Logged in as ${userData.name} (${role.replace('-', ' ')})`,
           });
         } else if (event === 'SIGNED_OUT') {
           setUser(null);
@@ -166,32 +180,56 @@ function App() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
+      <div className="min-h-screen flex items-center justify-center bg-gray-900">
         <motion.div
           animate={{ rotate: 360 }}
           transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
-          className="w-12 h-12 border-4 border-blue-500 border-t-transparent rounded-full"
-        />
+          className="w-16 h-16"
+        >
+          <Loader2 className="w-full h-full text-blue-500 animate-spin"/>
+        </motion.div>
       </div>
     );
   }
 
+  const renderDashboard = () => {
+    if (!user) return <LoginPage />;
+    switch (user.role) {
+      case 'admin':
+        return <AdminDashboard key="admin" user={user} />;
+      case 'teacher':
+        return <TeacherDashboard key="teacher" user={user} />;
+      case 'student-council':
+        return <StudentCouncilDashboard key="student-council" user={user} />;
+      case 'student':
+      default:
+        return <StudentDashboard key="student" user={user} />;
+    }
+  };
+  
+  const getRoleIcon = (role) => {
+    if (role === 'admin') return <Settings className="w-6 h-6 text-white" />;
+    if (role === 'student-council') return <ShieldCheck className="w-6 h-6 text-white" />;
+    return <User className="w-6 h-6 text-white" />;
+  };
+
+
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen bg-gray-900">
       {authError && (
         <AlertDialog open={!!authError} onOpenChange={closeAuthErrorDialog}>
-          <AlertDialogContent>
+          <AlertDialogContent className="glass-effect border-red-500/50">
             <AlertDialogHeader>
-              <div className="mx-auto flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-red-100 sm:mx-0 sm:h-10 sm:w-10">
-                <AlertTriangle className="h-6 w-6 text-red-600" aria-hidden="true" />
+              <div className="mx-auto flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-red-500/20 sm:mx-0 sm:h-10 sm:w-10">
+                <AlertTriangle className="h-6 w-6 text-red-400" aria-hidden="true" />
               </div>
-              <AlertDialogTitle>{authError.title}</AlertDialogTitle>
-              <AlertDialogDescription>
+              <AlertDialogTitle className="text-white">{authError.title}</AlertDialogTitle>
+              <AlertDialogDescription className="text-white/70">
                 {authError.description}
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
-              <AlertDialogAction onClick={closeAuthErrorDialog}>OK</AlertDialogAction>
+              <Button onClick={closeAuthErrorDialog} className="bg-red-500 hover:bg-red-600 text-white">OK</Button>
             </AlertDialogFooter>
           </AlertDialogContent>
         </AlertDialog>
@@ -204,7 +242,7 @@ function App() {
           <motion.header
             initial={{ y: -100 }}
             animate={{ y: 0 }}
-            className="glass-effect border-b border-white/20 p-4"
+            className="glass-effect border-b border-white/20 p-4 sticky top-0 z-40"
           >
             <div className="max-w-7xl mx-auto flex justify-between items-center">
               <motion.div
@@ -212,15 +250,15 @@ function App() {
                 className="flex items-center space-x-3"
               >
                 {user.picture ? (
-                  <img src={user.picture} alt={user.name} className="w-10 h-10 rounded-full" />
+                  <img src={user.picture} alt={user.name} className="w-10 h-10 rounded-full border-2 border-blue-400" />
                 ) : (
-                  <div className="w-10 h-10 bg-gradient-to-r from-blue-500 to-purple-600 rounded-full flex items-center justify-center">
-                    <User className="w-6 h-6 text-white" />
+                  <div className="w-10 h-10 bg-gradient-to-r from-blue-500 to-purple-600 rounded-full flex items-center justify-center border-2 border-blue-400">
+                    {getRoleIcon(user.role)}
                   </div>
                 )}
                 <div>
                   <h1 className="text-xl font-bold text-white">{user.name}</h1>
-                  <p className="text-sm text-white/70">{user.email} ({user.role})</p>
+                  <p className="text-sm text-white/70">{user.email} ({user.role.replace('-', ' ')})</p>
                 </div>
               </motion.div>
               
@@ -236,11 +274,7 @@ function App() {
           </motion.header>
 
           <AnimatePresence mode="wait">
-            {user.role === 'teacher' ? (
-              <TeacherDashboard key="teacher" user={user} />
-            ) : (
-              <StudentDashboard key="student" user={user} />
-            )}
+            {renderDashboard()}
           </AnimatePresence>
         </>
       )}

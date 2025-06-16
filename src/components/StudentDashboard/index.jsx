@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { supabase } from '@/lib/supabaseClient';
@@ -7,6 +8,7 @@ import StudentTabs from '@/components/StudentDashboard/StudentTabs';
 import CompetitionsView from '@/components/StudentDashboard/CompetitionsView';
 import PollsView from '@/components/StudentDashboard/PollsView';
 import ForumView from '@/components/StudentDashboard/ForumView';
+import { Loader2 } from 'lucide-react';
 
 const StudentDashboard = ({ user }) => {
   const [competitions, setCompetitions] = useState([]);
@@ -37,11 +39,13 @@ const StudentDashboard = ({ user }) => {
       ]);
       setLoadingData(false);
     };
-    loadAllData();
-  }, []);
+    if (user) {
+      loadAllData();
+    }
+  }, [user]);
 
   const handleRegisterForCompetition = async (compId) => {
-    const compToUpdate = competitions.find(c => c.id === compId);
+    const compToUpdate = competitions.find(comp => comp.id === compId);
     if (!compToUpdate) return;
 
     const newRegistration = {
@@ -61,7 +65,7 @@ const StudentDashboard = ({ user }) => {
     if (error) {
       toast({ title: "Registration Error", description: error.message, variant: "destructive" });
     } else {
-      setCompetitions(competitions.map(c => c.id === compId ? { ...c, registrations: updatedRegistrations } : c));
+      setCompetitions(competitions.map(comp => comp.id === compId ? { ...comp, registrations: updatedRegistrations } : comp));
       toast({
         title: "Registration Successful! 🎉",
         description: "You've been registered for the competition",
@@ -73,7 +77,8 @@ const StudentDashboard = ({ user }) => {
     const pollToUpdate = polls.find(p => p.id === pollId);
     if (!pollToUpdate) return;
 
-    const updatedVotes = { ...(pollToUpdate.votes || {}), [user.id]: optionIndex };
+    const currentVotes = pollToUpdate.votes || {};
+    const updatedVotes = { ...currentVotes, [user.id]: optionIndex };
 
     const { error } = await supabase
       .from('polls')
@@ -144,8 +149,10 @@ const StudentDashboard = ({ user }) => {
         <motion.div
           animate={{ rotate: 360 }}
           transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
-          className="w-12 h-12 border-4 border-blue-500 border-t-transparent rounded-full"
-        />
+          className="w-16 h-16"
+        >
+          <Loader2 className="w-full h-full text-blue-500 animate-spin"/>
+        </motion.div>
       </div>
     );
   }
@@ -154,23 +161,23 @@ const StudentDashboard = ({ user }) => {
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      className="p-6 max-w-7xl mx-auto"
+      className="p-4 sm:p-6 max-w-7xl mx-auto"
     >
       <div className="mb-8">
         <motion.h1
-          initial={{ x: -50 }}
-          animate={{ x: 0 }}
-          className="text-4xl font-bold text-white mb-2"
+          initial={{ x: -50, opacity: 0 }}
+          animate={{ x: 0, opacity: 1 }}
+          className="text-3xl sm:text-4xl font-bold text-white mb-2"
         >
           Student Dashboard
         </motion.h1>
         <motion.p
-          initial={{ x: -50 }}
-          animate={{ x: 0 }}
+          initial={{ x: -50, opacity: 0 }}
+          animate={{ x: 0, opacity: 1 }}
           transition={{ delay: 0.1 }}
           className="text-white/70"
         >
-          Participate in competitions, vote in polls, and share your thoughts
+          Participate in competitions, vote in polls, and share your thoughts.
         </motion.p>
       </div>
 

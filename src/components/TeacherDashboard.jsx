@@ -11,7 +11,8 @@ import {
   Calendar,
   ExternalLink,
   Eye,
-  Vote
+  Vote,
+  Loader2
 } from 'lucide-react';
 import CreateCompetitionModal from '@/components/CreateCompetitionModal';
 import CreatePollModal from '@/components/CreatePollModal';
@@ -58,12 +59,18 @@ const TeacherDashboard = ({ user }) => {
       await Promise.all([fetchCompetitions(), fetchPolls()]);
       setLoadingData(false);
     };
-    loadData();
-  }, []);
+    if (user) {
+      loadData();
+    }
+  }, [user]);
 
   const handleCreateCompetition = async (compData) => {
     const newComp = {
-      ...compData,
+      title: compData.title,
+      description: compData.description,
+      deadline: compData.deadline,
+      form_link: compData.form_link || null,
+      category: compData.category,
       created_by: user.id,
       registrations: [] 
     };
@@ -86,7 +93,8 @@ const TeacherDashboard = ({ user }) => {
 
   const handleCreatePoll = async (pollData) => {
     const newPoll = {
-      ...pollData,
+      question: pollData.question,
+      options: pollData.options,
       created_by: user.id,
       votes: {} 
     };
@@ -108,6 +116,8 @@ const TeacherDashboard = ({ user }) => {
   };
 
   const totalRegistrations = competitions.reduce((acc, comp) => acc + (comp.registrations?.length || 0), 0);
+  const totalVotesInPolls = polls.reduce((acc, poll) => acc + Object.keys(poll.votes || {}).length, 0);
+
 
   const stats = [
     {
@@ -129,9 +139,9 @@ const TeacherDashboard = ({ user }) => {
       color: 'from-green-400 to-teal-500'
     },
     {
-      title: 'This Month',
-      value: new Date().toLocaleDateString('en-US', { month: 'long' }),
-      icon: Calendar,
+      title: 'Total Votes (Polls)',
+      value: totalVotesInPolls,
+      icon: Vote,
       color: 'from-pink-400 to-red-500'
     }
   ];
@@ -142,8 +152,10 @@ const TeacherDashboard = ({ user }) => {
         <motion.div
           animate={{ rotate: 360 }}
           transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
-          className="w-12 h-12 border-4 border-blue-500 border-t-transparent rounded-full"
-        />
+          className="w-16 h-16"
+        >
+          <Loader2 className="w-full h-full text-blue-500 animate-spin"/>
+        </motion.div>
       </div>
     );
   }
@@ -152,19 +164,19 @@ const TeacherDashboard = ({ user }) => {
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      className="p-6 max-w-7xl mx-auto"
+      className="p-4 sm:p-6 max-w-7xl mx-auto"
     >
       <div className="mb-8">
         <motion.h1
-          initial={{ x: -50 }}
-          animate={{ x: 0 }}
-          className="text-4xl font-bold text-white mb-2"
+          initial={{ x: -50, opacity: 0 }}
+          animate={{ x: 0, opacity: 1 }}
+          className="text-3xl sm:text-4xl font-bold text-white mb-2"
         >
           Teacher Dashboard
         </motion.h1>
         <motion.p
-          initial={{ x: -50 }}
-          animate={{ x: 0 }}
+          initial={{ x: -50, opacity: 0 }}
+          animate={{ x: 0, opacity: 1 }}
           transition={{ delay: 0.1 }}
           className="text-white/70"
         >
@@ -172,22 +184,22 @@ const TeacherDashboard = ({ user }) => {
         </motion.p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 mb-8">
         {stats.map((stat, index) => (
           <motion.div
             key={stat.title}
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: index * 0.1 }}
-            className="glass-effect rounded-2xl p-6 card-hover"
+            className="glass-effect rounded-2xl p-4 sm:p-6 card-hover"
           >
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-white/70 text-sm">{stat.title}</p>
-                <p className="text-2xl font-bold text-white">{stat.value}</p>
+                <p className="text-xl sm:text-2xl font-bold text-white">{stat.value}</p>
               </div>
-              <div className={`w-12 h-12 rounded-xl bg-gradient-to-r ${stat.color} flex items-center justify-center`}>
-                <stat.icon className="w-6 h-6 text-white" />
+              <div className={`w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-gradient-to-r ${stat.color} flex items-center justify-center`}>
+                <stat.icon className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
               </div>
             </div>
           </motion.div>
@@ -197,54 +209,54 @@ const TeacherDashboard = ({ user }) => {
       <div className="flex flex-wrap gap-4 mb-8">
         <Button
           onClick={() => setShowCreateComp(true)}
-          className="bg-gradient-to-r from-yellow-400 to-orange-500 hover:from-yellow-500 hover:to-orange-600 text-white font-semibold px-6 py-3 rounded-xl"
+          className="bg-gradient-to-r from-yellow-400 to-orange-500 hover:from-yellow-500 hover:to-orange-600 text-white font-semibold px-4 py-2 sm:px-6 sm:py-3 rounded-xl text-sm sm:text-base"
         >
-          <Plus className="w-5 h-5 mr-2" />
+          <Plus className="w-4 h-4 sm:w-5 sm:h-5 mr-2" />
           Create Competition
         </Button>
         <Button
           onClick={() => setShowCreatePoll(true)}
-          className="bg-gradient-to-r from-blue-400 to-purple-500 hover:from-blue-500 hover:to-purple-600 text-white font-semibold px-6 py-3 rounded-xl"
+          className="bg-gradient-to-r from-blue-400 to-purple-500 hover:from-blue-500 hover:to-purple-600 text-white font-semibold px-4 py-2 sm:px-6 sm:py-3 rounded-xl text-sm sm:text-base"
         >
-          <Plus className="w-5 h-5 mr-2" />
+          <Plus className="w-4 h-4 sm:w-5 sm:h-5 mr-2" />
           Create Poll
         </Button>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8">
         <motion.div
           initial={{ opacity: 0, x: -50 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ delay: 0.3 }}
-          className="glass-effect rounded-2xl p-6"
+          className="glass-effect rounded-2xl p-4 sm:p-6"
         >
-          <h2 className="text-2xl font-bold text-white mb-6 flex items-center">
-            <Trophy className="w-6 h-6 mr-2 text-yellow-400" />
+          <h2 className="text-xl sm:text-2xl font-bold text-white mb-6 flex items-center">
+            <Trophy className="w-5 h-5 sm:w-6 sm:h-6 mr-2 text-yellow-400" />
             Competitions
           </h2>
           
-          <div className="space-y-4 max-h-[500px] overflow-y-auto pr-2">
+          <div className="space-y-4 max-h-[500px] overflow-y-auto pr-2 custom-scrollbar">
             {competitions.length === 0 ? (
               <div className="text-center py-8">
-                <Trophy className="w-12 h-12 text-white/30 mx-auto mb-4" />
-                <p className="text-white/60">No competitions created yet</p>
-                <p className="text-white/40 text-sm">Create your first competition to get started!</p>
+                <Trophy className="w-10 h-10 sm:w-12 sm:h-12 text-white/30 mx-auto mb-4" />
+                <p className="text-white/60 text-sm sm:text-base">No competitions created yet</p>
+                <p className="text-white/40 text-xs sm:text-sm">Create your first competition to get started!</p>
               </div>
             ) : (
               competitions.map((comp) => (
                 <motion.div
                   key={comp.id}
                   whileHover={{ scale: 1.02 }}
-                  className="glass-effect rounded-xl p-4 border border-white/10"
+                  className="glass-effect rounded-xl p-3 sm:p-4 border border-white/10"
                 >
                   <div className="flex justify-between items-start mb-2">
-                    <h3 className="font-semibold text-white">{comp.title}</h3>
+                    <h3 className="font-semibold text-white text-sm sm:text-base">{comp.title}</h3>
                     <span className="text-xs text-white/60 bg-white/10 px-2 py-1 rounded-full">
                       {comp.registrations?.length || 0} registered
                     </span>
                   </div>
-                  <p className="text-white/70 text-sm mb-3 line-clamp-2">{comp.description}</p>
-                  <div className="flex justify-between items-center">
+                  <p className="text-white/70 text-xs sm:text-sm mb-3 line-clamp-2">{comp.description}</p>
+                  <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
                     <span className="text-xs text-white/50">
                       Due: {new Date(comp.deadline).toLocaleDateString()}
                     </span>
@@ -253,18 +265,18 @@ const TeacherDashboard = ({ user }) => {
                         size="sm"
                         variant="outline"
                         onClick={() => setSelectedCompetition(comp)}
-                        className="glass-effect border-white/30 text-white hover:bg-white/20"
+                        className="glass-effect border-white/30 text-white hover:bg-white/20 text-xs px-2 py-1"
                       >
-                        <Eye className="w-4 h-4 mr-1" />
+                        <Eye className="w-3 h-3 sm:w-4 sm:h-4 mr-1" />
                         View
                       </Button>
                       {comp.form_link && (
                         <Button
                           size="sm"
                           onClick={() => window.open(comp.form_link, '_blank')}
-                          className="bg-green-500 hover:bg-green-600 text-white"
+                          className="bg-green-500 hover:bg-green-600 text-white text-xs px-2 py-1"
                         >
-                          <ExternalLink className="w-4 h-4 mr-1" />
+                          <ExternalLink className="w-3 h-3 sm:w-4 sm:h-4 mr-1" />
                           Form
                         </Button>
                       )}
@@ -280,34 +292,34 @@ const TeacherDashboard = ({ user }) => {
           initial={{ opacity: 0, x: 50 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ delay: 0.4 }}
-          className="glass-effect rounded-2xl p-6"
+          className="glass-effect rounded-2xl p-4 sm:p-6"
         >
-          <h2 className="text-2xl font-bold text-white mb-6 flex items-center">
-            <BarChart3 className="w-6 h-6 mr-2 text-blue-400" />
+          <h2 className="text-xl sm:text-2xl font-bold text-white mb-6 flex items-center">
+            <BarChart3 className="w-5 h-5 sm:w-6 sm:h-6 mr-2 text-blue-400" />
             Polls
           </h2>
           
-          <div className="space-y-4 max-h-[500px] overflow-y-auto pr-2">
+          <div className="space-y-4 max-h-[500px] overflow-y-auto pr-2 custom-scrollbar">
             {polls.length === 0 ? (
               <div className="text-center py-8">
-                <BarChart3 className="w-12 h-12 text-white/30 mx-auto mb-4" />
-                <p className="text-white/60">No polls created yet</p>
-                <p className="text-white/40 text-sm">Create your first poll to gather feedback!</p>
+                <BarChart3 className="w-10 h-10 sm:w-12 sm:h-12 text-white/30 mx-auto mb-4" />
+                <p className="text-white/60 text-sm sm:text-base">No polls created yet</p>
+                <p className="text-white/40 text-xs sm:text-sm">Create your first poll to gather feedback!</p>
               </div>
             ) : (
               polls.map((poll) => (
                 <motion.div
                   key={poll.id}
                   whileHover={{ scale: 1.02 }}
-                  className="glass-effect rounded-xl p-4 border border-white/10"
+                  className="glass-effect rounded-xl p-3 sm:p-4 border border-white/10"
                 >
                   <div className="flex justify-between items-start mb-2">
-                    <h3 className="font-semibold text-white">{poll.question}</h3>
+                    <h3 className="font-semibold text-white text-sm sm:text-base line-clamp-2">{poll.question}</h3>
                     <span className="text-xs text-white/60 bg-white/10 px-2 py-1 rounded-full">
                       {Object.keys(poll.votes || {}).length} votes
                     </span>
                   </div>
-                  <div className="flex justify-between items-center">
+                  <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
                     <span className="text-xs text-white/50">
                       Created: {new Date(poll.created_at).toLocaleDateString()}
                     </span>
@@ -315,9 +327,9 @@ const TeacherDashboard = ({ user }) => {
                       size="sm"
                       variant="outline"
                       onClick={() => setSelectedPoll(poll)}
-                      className="glass-effect border-white/30 text-white hover:bg-white/20"
+                      className="glass-effect border-white/30 text-white hover:bg-white/20 text-xs px-2 py-1"
                     >
-                      <Vote className="w-4 h-4 mr-1" />
+                      <Vote className="w-3 h-3 sm:w-4 sm:h-4 mr-1" />
                       Results
                     </Button>
                   </div>

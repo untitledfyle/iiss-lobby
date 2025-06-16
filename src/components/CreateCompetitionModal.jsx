@@ -9,7 +9,7 @@ const CreateCompetitionModal = ({ isOpen, onClose, onSubmit }) => {
     title: '',
     description: '',
     deadline: '',
-    formLink: '',
+    form_link: '',
     category: 'academic'
   });
 
@@ -23,7 +23,7 @@ const CreateCompetitionModal = ({ isOpen, onClose, onSubmit }) => {
       title: '',
       description: '',
       deadline: '',
-      formLink: '',
+      form_link: '',
       category: 'academic'
     });
     onClose();
@@ -140,8 +140,8 @@ const CreateCompetitionModal = ({ isOpen, onClose, onSubmit }) => {
                 </label>
                 <input
                   type="url"
-                  value={formData.formLink}
-                  onChange={(e) => setFormData({ ...formData, formLink: e.target.value })}
+                  value={formData.form_link}
+                  onChange={(e) => setFormData({ ...formData, form_link: e.target.value })}
                   className="w-full bg-white/10 border border-white/20 rounded-xl p-4 text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-blue-500"
                   placeholder="https://forms.google.com/..."
                 />

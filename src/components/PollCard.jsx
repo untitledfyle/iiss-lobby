@@ -1,7 +1,6 @@
 
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/use-toast';
 import { BarChart3, Users, CheckCircle } from 'lucide-react';
 
@@ -23,7 +22,8 @@ const PollCard = ({ poll, user, onVote }) => {
   };
 
   const getVoteCount = (optionIndex) => {
-    return Object.values(poll.votes || {}).filter(vote => vote === optionIndex).length;
+    if (!poll.votes) return 0;
+    return Object.values(poll.votes).filter(vote => vote === optionIndex).length;
   };
 
   const getVotePercentage = (optionIndex) => {
@@ -70,7 +70,7 @@ const PollCard = ({ poll, user, onVote }) => {
           <span>{totalVotes} votes</span>
         </div>
         <span>•</span>
-        <span>Created {new Date(poll.createdAt).toLocaleDateString()}</span>
+        <span>Created {new Date(poll.created_at).toLocaleDateString()}</span>
       </div>
 
       <div className="space-y-3">
