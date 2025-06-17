@@ -1,12 +1,13 @@
+
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/use-toast';
-import {
-  Plus,
-  Trophy,
-  BarChart3,
-  Users,
+import { 
+  Plus, 
+  Trophy, 
+  BarChart3, 
+  Users, 
   Calendar,
   ExternalLink,
   Eye,
@@ -15,6 +16,7 @@ import {
 } from 'lucide-react';
 import CreateCompetitionModal from '@/components/CreateCompetitionModal';
 import CreatePollModal from '@/components/CreatePollModal';
+import CompetitionDetailsModal from '@/components/CompetitionDetailsModal';
 import PollResultsModal from '@/components/PollResultsModal';
 import { supabase } from '@/lib/supabaseClient';
 
@@ -23,25 +25,20 @@ const TeacherDashboard = ({ user }) => {
   const [polls, setPolls] = useState([]);
   const [showCreateComp, setShowCreateComp] = useState(false);
   const [showCreatePoll, setShowCreatePoll] = useState(false);
+  const [selectedCompetition, setSelectedCompetition] = useState(null);
   const [selectedPoll, setSelectedPoll] = useState(null);
   const [loadingData, setLoadingData] = useState(true);
 
   const fetchCompetitions = async () => {
-    setLoadingData(true);
     const { data, error } = await supabase
       .from('competitions')
-      .select('*, registration(user_id)') // Fetch competitions and their registrations
+      .select('*')
       .order('created_at', { ascending: false });
     if (error) {
       toast({ title: "Error fetching competitions", description: error.message, variant: "destructive" });
     } else {
-      const competitionsWithRegCount = data.map(comp => ({
-        ...comp,
-        registrations_count: comp.registration ? comp.registration.length : 0
-      }));
-      setCompetitions(competitionsWithRegCount || []);
+      setCompetitions(data || []);
     }
-    setLoadingData(false);
   };
 
   const fetchPolls = async () => {
@@ -57,149 +54,233 @@ const TeacherDashboard = ({ user }) => {
   };
 
   useEffect(() => {
-    fetchCompetitions();
-    fetchPolls();
-
-    const competitionSubscription = supabase
-      .channel('competitions_changes')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'competitions' }, () => {
-        fetchCompetitions();
-      })
-      .subscribe();
-
-    const pollSubscription = supabase
-      .channel('polls_changes')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'polls' }, () => {
-        fetchPolls();
-      })
-      .subscribe();
-
-    return () => {
-      supabase.removeChannel(competitionSubscription);
-      supabase.removeChannel(pollSubscription);
+    const loadData = async () => {
+      setLoadingData(true);
+      await Promise.all([fetchCompetitions(), fetchPolls()]);
+      setLoadingData(false);
     };
-  }, []);
+    if (user) {
+      loadData();
+    }
+  }, [user]);
 
-  const handleCreateCompetition = async (newCompetition) => {
-    const { error } = await supabase.from('competitions').insert([newCompetition]);
+  const handleCreateCompetition = async (compData) => {
+    const newComp = {
+      title: compData.title,
+      description: compData.description,
+      deadline: compData.deadline,
+      form_link: compData.form_link || null,
+      category: compData.category,
+      created_by: user.id,
+      registrations: [] 
+    };
+    
+    const { data, error } = await supabase
+      .from('competitions')
+      .insert([newComp])
+      .select();
+
     if (error) {
       toast({ title: "Error creating competition", description: error.message, variant: "destructive" });
-    } else {
-      toast({ title: "Competition created successfully!" });
-      fetchCompetitions();
-      setShowCreateComp(false);
+    } else if (data) {
+      setCompetitions([data[0], ...competitions]);
+      toast({
+        title: "Competition Created! 🏆",
+        description: `${compData.title} has been created successfully`,
+      });
     }
   };
 
-  const handleCreatePoll = async (newPoll) => {
-    const { error } = await supabase.from('polls').insert([newPoll]);
+  const handleCreatePoll = async (pollData) => {
+    const newPoll = {
+      question: pollData.question,
+      options: pollData.options,
+      created_by: user.id,
+      votes: {} 
+    };
+    
+    const { data, error } = await supabase
+      .from('polls')
+      .insert([newPoll])
+      .select();
+
     if (error) {
       toast({ title: "Error creating poll", description: error.message, variant: "destructive" });
-    } else {
-      toast({ title: "Poll created successfully!" });
-      fetchPolls();
-      setShowCreatePoll(false);
+    } else if (data) {
+      setPolls([data[0], ...polls]);
+      toast({
+        title: "Poll Created! 📊",
+        description: `${pollData.question} has been created successfully`,
+      });
     }
   };
 
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.1,
-      },
-    },
-  };
+  const totalRegistrations = competitions.reduce((acc, comp) => acc + (comp.registrations?.length || 0), 0);
+  const totalVotesInPolls = polls.reduce((acc, poll) => acc + Object.keys(poll.votes || {}).length, 0);
 
-  const itemVariants = {
-    hidden: { y: 20, opacity: 0 },
-    visible: {
-      y: 0,
-      opacity: 1,
+
+  const stats = [
+    {
+      title: 'Active Competitions',
+      value: competitions.length,
+      icon: Trophy,
+      color: 'from-yellow-400 to-orange-500'
     },
-  };
+    {
+      title: 'Active Polls',
+      value: polls.length,
+      icon: BarChart3,
+      color: 'from-blue-400 to-purple-500'
+    },
+    {
+      title: 'Total Registrations',
+      value: totalRegistrations,
+      icon: Users,
+      color: 'from-green-400 to-teal-500'
+    },
+    {
+      title: 'Total Votes (Polls)',
+      value: totalVotesInPolls,
+      icon: Vote,
+      color: 'from-pink-400 to-red-500'
+    }
+  ];
+
+  if (loadingData) {
+     return (
+      <div className="min-h-screen flex items-center justify-center">
+        <motion.div
+          animate={{ rotate: 360 }}
+          transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
+          className="w-16 h-16"
+        >
+          <Loader2 className="w-full h-full text-blue-500 animate-spin"/>
+        </motion.div>
+      </div>
+    );
+  }
 
   return (
     <motion.div
-      className="min-h-[calc(100vh-80px)] bg-gradient-to-br from-gray-900 to-black text-white p-6 sm:p-10"
-      variants={containerVariants}
-      initial="hidden"
-      animate="visible"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      className="p-4 sm:p-6 max-w-7xl mx-auto"
     >
-      <motion.h1 className="text-4xl font-bold mb-8 gradient-text text-center sm:text-left" variants={itemVariants}>
-        Teacher Dashboard
-      </motion.h1>
+      <div className="mb-8">
+        <motion.h1
+          initial={{ x: -50, opacity: 0 }}
+          animate={{ x: 0, opacity: 1 }}
+          className="text-3xl sm:text-4xl font-bold text-white mb-2"
+        >
+          Teacher Dashboard
+        </motion.h1>
+        <motion.p
+          initial={{ x: -50, opacity: 0 }}
+          animate={{ x: 0, opacity: 1 }}
+          transition={{ delay: 0.1 }}
+          className="text-white/70"
+        >
+          Manage competitions, polls, and track student engagement
+        </motion.p>
+      </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        {/* Competitions Section */}
-        <motion.div className="glass-effect rounded-3xl p-6 shadow-xl flex flex-col" variants={itemVariants}>
-          <div className="flex justify-between items-center mb-6">
-            <h2 className="text-2xl font-semibold text-white flex items-center">
-              <Trophy className="w-6 h-6 mr-3 text-yellow-400" />
-              Competitions
-            </h2>
-            <Button
-              onClick={() => setShowCreateComp(true)}
-              className="glass-effect border-white/30 text-white hover:bg-white/20"
-            >
-              <Plus className="w-4 h-4 mr-2" />
-              Create New
-            </Button>
-          </div>
-          <div className="flex-grow space-y-4">
-            {loadingData ? (
-              <div className="flex items-center justify-center py-10">
-                <Loader2 className="w-8 h-8 animate-spin text-blue-400" />
-                <p className="text-white/70 ml-3">Loading competitions...</p>
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 mb-8">
+        {stats.map((stat, index) => (
+          <motion.div
+            key={stat.title}
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: index * 0.1 }}
+            className="glass-effect rounded-2xl p-4 sm:p-6 card-hover"
+          >
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-white/70 text-sm">{stat.title}</p>
+                <p className="text-xl sm:text-2xl font-bold text-white">{stat.value}</p>
               </div>
-            ) : competitions.length === 0 ? (
+              <div className={`w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-gradient-to-r ${stat.color} flex items-center justify-center`}>
+                <stat.icon className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
+              </div>
+            </div>
+          </motion.div>
+        ))}
+      </div>
+
+      <div className="flex flex-wrap gap-4 mb-8">
+        <Button
+          onClick={() => setShowCreateComp(true)}
+          className="bg-gradient-to-r from-yellow-400 to-orange-500 hover:from-yellow-500 hover:to-orange-600 text-white font-semibold px-4 py-2 sm:px-6 sm:py-3 rounded-xl text-sm sm:text-base"
+        >
+          <Plus className="w-4 h-4 sm:w-5 sm:h-5 mr-2" />
+          Create Competition
+        </Button>
+        <Button
+          onClick={() => setShowCreatePoll(true)}
+          className="bg-gradient-to-r from-blue-400 to-purple-500 hover:from-blue-500 hover:to-purple-600 text-white font-semibold px-4 py-2 sm:px-6 sm:py-3 rounded-xl text-sm sm:text-base"
+        >
+          <Plus className="w-4 h-4 sm:w-5 sm:h-5 mr-2" />
+          Create Poll
+        </Button>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8">
+        <motion.div
+          initial={{ opacity: 0, x: -50 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ delay: 0.3 }}
+          className="glass-effect rounded-2xl p-4 sm:p-6"
+        >
+          <h2 className="text-xl sm:text-2xl font-bold text-white mb-6 flex items-center">
+            <Trophy className="w-5 h-5 sm:w-6 sm:h-6 mr-2 text-yellow-400" />
+            Competitions
+          </h2>
+          
+          <div className="space-y-4 max-h-[500px] overflow-y-auto pr-2 custom-scrollbar">
+            {competitions.length === 0 ? (
               <div className="text-center py-8">
-                <Trophy className="w-16 h-16 text-white/30 mx-auto mb-4" />
-                <p className="text-white/60 text-lg">No competitions yet</p>
-                <p className="text-white/40">Create a new competition to get started!</p>
+                <Trophy className="w-10 h-10 sm:w-12 sm:h-12 text-white/30 mx-auto mb-4" />
+                <p className="text-white/60 text-sm sm:text-base">No competitions created yet</p>
+                <p className="text-white/40 text-xs sm:text-sm">Create your first competition to get started!</p>
               </div>
             ) : (
-              competitions.map((competition) => (
+              competitions.map((comp) => (
                 <motion.div
-                  key={competition.id}
-                  className="glass-effect rounded-2xl p-4 border border-white/20 hover:border-blue-400 transition-all duration-300 relative overflow-hidden"
-                  variants={itemVariants}
-                  whileHover={{ translateY: -3 }}
+                  key={comp.id}
+                  whileHover={{ scale: 1.02 }}
+                  className="glass-effect rounded-xl p-3 sm:p-4 border border-white/10"
                 >
-                  <div className="absolute top-0 left-0 w-full h-full bg-gradient-to-r from-blue-500/10 to-transparent -z-10 rounded-2xl"></div>
-                  <h3 className="text-xl font-bold text-white mb-2">{competition.title}</h3>
-                  <p className="text-white/80 text-sm mb-3">{competition.description}</p>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm mb-4">
-                    <div className="flex items-center text-white/70">
-                      <Calendar className="w-4 h-4 mr-2" />
-                      Deadline: {new Date(competition.deadline).toLocaleDateString()}
-                    </div>
-                    <div className="flex items-center text-white/70">
-                      <Users className="w-4 h-4 mr-2" />
-                      Registrations: {competition.registrations_count}
-                    </div>
-                    <div className="flex items-center text-white/70">
-                      <Eye className="w-4 h-4 mr-2" />
-                      Status:
-                      <span className={`ml-1 font-semibold ${new Date(competition.deadline) > new Date() ? 'text-green-400' : 'text-red-400'}`}>
-                        {new Date(competition.deadline) > new Date() ? 'Active' : 'Expired'}
-                      </span>
-                    </div>
-                    {competition.link && (
-                      <a
-                        href={competition.link}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="flex items-center text-blue-400 hover:underline"
-                      >
-                        <ExternalLink className="w-4 h-4 mr-2" />
-                        Details Link
-                      </a>
-                    )}
+                  <div className="flex justify-between items-start mb-2">
+                    <h3 className="font-semibold text-white text-sm sm:text-base">{comp.title}</h3>
+                    <span className="text-xs text-white/60 bg-white/10 px-2 py-1 rounded-full">
+                      {comp.registrations?.length || 0} registered
+                    </span>
                   </div>
-                  <div className="flex justify-between items-center text-xs text-white/50">
-                    <span>Created: {new Date(competition.created_at).toLocaleDateString()}</span>
+                  <p className="text-white/70 text-xs sm:text-sm mb-3 line-clamp-2">{comp.description}</p>
+                  <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
+                    <span className="text-xs text-white/50">
+                      Due: {new Date(comp.deadline).toLocaleDateString()}
+                    </span>
+                    <div className="flex gap-2">
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => setSelectedCompetition(comp)}
+                        className="glass-effect border-white/30 text-white hover:bg-white/20 text-xs px-2 py-1"
+                      >
+                        <Eye className="w-3 h-3 sm:w-4 sm:h-4 mr-1" />
+                        View
+                      </Button>
+                      {comp.form_link && (
+                        <Button
+                          size="sm"
+                          onClick={() => window.open(comp.form_link, '_blank')}
+                          className="bg-green-500 hover:bg-green-600 text-white text-xs px-2 py-1"
+                        >
+                          <ExternalLink className="w-3 h-3 sm:w-4 sm:h-4 mr-1" />
+                          Form
+                        </Button>
+                      )}
+                    </div>
                   </div>
                 </motion.div>
               ))
@@ -207,43 +288,37 @@ const TeacherDashboard = ({ user }) => {
           </div>
         </motion.div>
 
-        {/* Polls Section */}
-        <motion.div className="glass-effect rounded-3xl p-6 shadow-xl flex flex-col" variants={itemVariants}>
-          <div className="flex justify-between items-center mb-6">
-            <h2 className="text-2xl font-semibold text-white flex items-center">
-              <BarChart3 className="w-6 h-6 mr-3 text-blue-400" />
-              Polls
-            </h2>
-            <Button
-              onClick={() => setShowCreatePoll(true)}
-              className="glass-effect border-white/30 text-white hover:bg-white/20"
-            >
-              <Plus className="w-4 h-4 mr-2" />
-              Create New
-            </Button>
-          </div>
-          <div className="flex-grow space-y-4">
-            {loadingData ? (
-              <div className="flex items-center justify-center py-10">
-                <Loader2 className="w-8 h-8 animate-spin text-blue-400" />
-                <p className="text-white/70 ml-3">Loading polls...</p>
-              </div>
-            ) : polls.length === 0 ? (
+        <motion.div
+          initial={{ opacity: 0, x: 50 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ delay: 0.4 }}
+          className="glass-effect rounded-2xl p-4 sm:p-6"
+        >
+          <h2 className="text-xl sm:text-2xl font-bold text-white mb-6 flex items-center">
+            <BarChart3 className="w-5 h-5 sm:w-6 sm:h-6 mr-2 text-blue-400" />
+            Polls
+          </h2>
+          
+          <div className="space-y-4 max-h-[500px] overflow-y-auto pr-2 custom-scrollbar">
+            {polls.length === 0 ? (
               <div className="text-center py-8">
-                <BarChart3 className="w-16 h-16 text-white/30 mx-auto mb-4" />
-                <p className="text-white/60 text-lg">No polls yet</p>
-                <p className="text-white/40">Create a new poll to gather student opinions!</p>
+                <BarChart3 className="w-10 h-10 sm:w-12 sm:h-12 text-white/30 mx-auto mb-4" />
+                <p className="text-white/60 text-sm sm:text-base">No polls created yet</p>
+                <p className="text-white/40 text-xs sm:text-sm">Create your first poll to gather feedback!</p>
               </div>
             ) : (
               polls.map((poll) => (
                 <motion.div
                   key={poll.id}
-                  className="glass-effect rounded-2xl p-4 border border-white/20 hover:border-blue-400 transition-all duration-300"
-                  variants={itemVariants}
-                  whileHover={{ translateY: -3 }}
+                  whileHover={{ scale: 1.02 }}
+                  className="glass-effect rounded-xl p-3 sm:p-4 border border-white/10"
                 >
-                  <h3 className="text-xl font-bold text-white mb-2">{poll.title}</h3>
-                  <p className="text-white/80 text-sm mb-3">Options: {poll.options.join(', ')}</p>
+                  <div className="flex justify-between items-start mb-2">
+                    <h3 className="font-semibold text-white text-sm sm:text-base line-clamp-2">{poll.question}</h3>
+                    <span className="text-xs text-white/60 bg-white/10 px-2 py-1 rounded-full">
+                      {Object.keys(poll.votes || {}).length} votes
+                    </span>
+                  </div>
                   <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
                     <span className="text-xs text-white/50">
                       Created: {new Date(poll.created_at).toLocaleDateString()}
@@ -270,12 +345,19 @@ const TeacherDashboard = ({ user }) => {
         onClose={() => setShowCreateComp(false)}
         onSubmit={handleCreateCompetition}
       />
-
+      
       <CreatePollModal
         isOpen={showCreatePoll}
         onClose={() => setShowCreatePoll(false)}
         onSubmit={handleCreatePoll}
       />
+
+      {selectedCompetition && (
+        <CompetitionDetailsModal
+          competition={selectedCompetition}
+          onClose={() => setSelectedCompetition(null)}
+        />
+      )}
 
       {selectedPoll && (
         <PollResultsModal
