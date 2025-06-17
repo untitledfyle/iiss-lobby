@@ -1,8 +1,8 @@
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect } = 'react';
 import { motion } from 'framer-motion';
-import { Button } from './ui/button'; // Adjusted path
-import { toast } from './ui/use-toast'; // Adjusted path
+import { Button } from './components/ui/button'; // Adjusted path
+import { toast } from './components/ui/use-toast'; // Adjusted path
 import { 
   Plus, 
   Trophy, 
@@ -18,7 +18,7 @@ import CreateCompetitionModal from './CreateCompetitionModal'; // Adjusted path
 import CreatePollModal from './CreatePollModal'; // Adjusted path
 import CompetitionDetailsModal from './CompetitionDetailsModal'; // Adjusted path
 import PollResultsModal from './PollResultsModal'; // Adjusted path
-import { supabase } from '../lib/supabaseClient'; // Adjusted path
+import { supabase } from './lib/supabaseClient'; // Adjusted path
 
 const TeacherDashboard = ({ user }) => {
   const [competitions, setCompetitions] = useState([]);

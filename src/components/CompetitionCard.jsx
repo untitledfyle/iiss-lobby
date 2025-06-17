@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
-import { Button } from './ui/button'; // Adjusted path
-import { toast } from './ui/use-toast'; // Adjusted path
+import { Button } from './components/ui/button'; // Adjusted path
+import { toast } from './components/ui/use-toast'; // Adjusted path
 import { Trophy, Calendar, Users, ExternalLink, CheckCircle } from 'lucide-react';
-import { supabase } from '../lib/supabaseClient'; // Adjusted path
+import { supabase } from './lib/supabaseClient'; // Adjusted path
 
 const CompetitionCard = ({ competition, user }) => {
   const [isRegistered, setIsRegistered] = useState(false);
@@ -37,7 +37,7 @@ useEffect(() => {
       .single(); // Use single to get one record
 
     if (error) {
-      console.error("Error fetching registration data:", error.message);
+      console.error("Error fetching registration data for CompetitionCard:", error.message);
     } else if (data && data.registrations) {
       setRegCount(data.registrations.length); // Update count from fresh fetch if needed
       setIsRegistered(data.registrations.some(r => r.user_id === user.id));
@@ -66,6 +66,8 @@ useEffect(() => {
     registered_at: new Date().toISOString(),
   };
 
+  console.log("Attempting to register with:", registration); // Log registration data
+
   // Call the Supabase RPC function to add the registration
   const { error } = await supabase.rpc('add_registration_to_competition', {
     comp_id: competition.id,
@@ -73,13 +75,13 @@ useEffect(() => {
   });
 
   if (error) {
-    toast({ title: "Error", description: error.message, variant: "destructive" });
+    console.error("Supabase RPC registration error:", error); // Log the full error object
+    toast({ title: "Error", description: `Registration failed: ${error.message}`, variant: "destructive" });
   } else {
     toast({ title: "Registered 🎉", description: "You’re in!" });
     setIsRegistered(true);
     setRegCount(prev => prev + 1); // Optimistically update count
-    // No need to manually update `competitions` state here if `StudentDashboard`
-    // re-fetches or subscribes to changes.
+    console.log("Registration successful for competition ID:", competition.id);
   }
 };
 
