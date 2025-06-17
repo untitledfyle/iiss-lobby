@@ -1,8 +1,8 @@
 
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { Button } from '../../components/ui/button'; // Adjusted path
-import { toast } from '../../components/ui/use-toast'; // Adjusted path
+import { Button } from '@/components/ui/button'; // Reverted to original path
+import { toast } from '@/components/ui/use-toast'; // Reverted to original path
 import { 
   Trophy, 
   BarChart3, 
@@ -12,9 +12,9 @@ import {
   Heart,
   MessageCircle
 } from 'lucide-react';
-import CompetitionCard from '../../components/CompetitionCard'; // Adjusted path
-import PollCard from '../../components/PollCard'; // Adjusted path (assuming PollCard is sibling)
-import { supabase } from '../lib/supabaseClient'; // Adjusted path
+import CompetitionCard from '@/components/CompetitionCard'; // Reverted to original path
+import PollCard from '@/components/PollCard'; // Reverted to original path
+import { supabase } from '@/lib/supabaseClient'; // Reverted to original path
 
 const StudentDashboard = ({ user }) => {
   const [competitions, setCompetitions] = useState([]);

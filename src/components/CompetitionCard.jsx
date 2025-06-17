@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
-import { Button } from '../../components/ui/button'; // Adjusted path
-import { toast } from '../../components/ui/use-toast'; // Adjusted path
+import { Button } from '@/components/ui/button'; // Reverted to original path
+import { toast } from '@/components/ui/use-toast'; // Reverted to original path
 import { Trophy, Calendar, Users, ExternalLink, CheckCircle } from 'lucide-react';
-import { supabase } from '../lib/supabaseClient'; // Adjusted path
+import { supabase } from '@/lib/supabaseClient'; // Reverted to original path
 
 const CompetitionCard = ({ competition, user }) => {
   const [isRegistered, setIsRegistered] = useState(false);
