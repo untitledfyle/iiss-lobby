@@ -11,9 +11,7 @@ const LoginPage = () => {
   const handleGoogleLogin = async () => {
     setIsLoading(true);
     
-    const redirectURL = import.meta.env.DEV 
-      ? 'http://localhost:5173' 
-      : window.location.origin;
+    const redirectURL = window.location.origin;
 
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
