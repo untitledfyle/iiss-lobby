@@ -1,40 +1,86 @@
-
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/use-toast';
 import { Trophy, Calendar, Users, ExternalLink, CheckCircle } from 'lucide-react';
+import { supabase } from '@/supabaseClient';
 
-const CompetitionCard = ({ competition, user, onRegister }) => {
-  const isRegistered = competition.registrations?.some(reg => reg.userId === user.id);
+const CompetitionCard = ({ competition, user }) => {
+  const [registrations, setRegistrations] = useState([]);
+  const [loading, setLoading] = useState(true);
+
   const isExpired = new Date(competition.deadline) < new Date();
+
+  // Fetch registrations from Supabase on load
+  useEffect(() => {
+    const fetchRegistrations = async () => {
+      setLoading(true);
+      const { data, error } = await supabase
+        .from('registrations')
+        .select('user_id')
+        .eq('competition_id', competition.id);
+
+      if (error) {
+        toast({
+          title: 'Error fetching registrations',
+          description: error.message,
+          variant: 'destructive',
+        });
+      } else {
+        setRegistrations(data);
+      }
+      setLoading(false);
+    };
+
+    fetchRegistrations();
+  }, [competition.id]);
+
+  const isRegistered = registrations.some(reg => reg.user_id === user.id);
 
   const categoryColors = {
     academic: 'from-blue-400 to-blue-600',
     sports: 'from-green-400 to-green-600',
     arts: 'from-purple-400 to-purple-600',
-    technology: 'from-orange-400 to-orange-600'
+    technology: 'from-orange-400 to-orange-600',
   };
 
-  const handleRegister = () => {
+  const handleRegister = async () => {
     if (isRegistered) {
       toast({
-        title: "Already Registered! ✅",
+        title: 'Already Registered! ✅',
         description: "You're already registered for this competition",
       });
       return;
     }
-    
+
     if (isExpired) {
       toast({
-        title: "Registration Closed",
-        description: "The registration deadline has passed",
-        variant: "destructive"
+        title: 'Registration Closed',
+        description: 'The registration deadline has passed',
+        variant: 'destructive',
       });
       return;
     }
 
-    onRegister(competition.id);
+    const { error } = await supabase.from('registrations').insert([
+      { competition_id: competition.id, user_id: user.id },
+    ]);
+
+    if (error) {
+      toast({
+        title: 'Registration Failed',
+        description: error.message,
+        variant: 'destructive',
+      });
+      return;
+    }
+
+    toast({
+      title: 'Registered Successfully! 🎉',
+    });
+
+    // Update registrations state locally after success
+    setRegistrations(prev => [...prev, { user_id: user.id }]);
   };
 
   return (
@@ -46,7 +92,11 @@ const CompetitionCard = ({ competition, user, onRegister }) => {
     >
       <div className="flex items-start justify-between mb-4">
         <div className="flex items-center space-x-3">
-          <div className={`w-12 h-12 bg-gradient-to-r ${categoryColors[competition.category] || categoryColors.academic} rounded-xl flex items-center justify-center`}>
+          <div
+            className={`w-12 h-12 bg-gradient-to-r ${
+              categoryColors[competition.category] || categoryColors.academic
+            } rounded-xl flex items-center justify-center`}
+          >
             <Trophy className="w-6 h-6 text-white" />
           </div>
           <div>
@@ -73,14 +123,14 @@ const CompetitionCard = ({ competition, user, onRegister }) => {
         </div>
         <div className="flex items-center space-x-1">
           <Users className="w-4 h-4" />
-          <span>{competition.registrations?.length || 0} registered</span>
+          <span>{registrations.length} registered</span>
         </div>
       </div>
 
       <div className="flex space-x-3">
         <Button
           onClick={handleRegister}
-          disabled={isExpired}
+          disabled={isExpired || loading}
           className={`flex-1 font-semibold py-2 rounded-xl transition-all ${
             isRegistered
               ? 'bg-green-500 hover:bg-green-600 text-white'
@@ -89,9 +139,9 @@ const CompetitionCard = ({ competition, user, onRegister }) => {
               : 'bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white'
           }`}
         >
-          {isRegistered ? 'Registered ✓' : isExpired ? 'Expired' : 'Register Now'}
+          {isRegistered ? 'Registered ✓' : isExpired ? 'Expired' : loading ? 'Loading...' : 'Register Now'}
         </Button>
-        
+
         {competition.formLink && (
           <Button
             onClick={() => window.open(competition.formLink, '_blank')}
