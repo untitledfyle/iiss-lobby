@@ -3,7 +3,7 @@ import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/use-toast';
 import { Trophy, Calendar, Users, ExternalLink, CheckCircle } from 'lucide-react';
-import { supabase } from '@/supabaseClient';
+import { supabase } from '../lib/supabaseClient';
 
 const CompetitionCard = ({ competition, user }) => {
   const [registrations, setRegistrations] = useState([]);
