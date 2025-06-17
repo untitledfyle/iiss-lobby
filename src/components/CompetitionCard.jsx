@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
-import { Button } from '@/components/ui/button'; // Reverted to original path
-import { toast } from '@/components/ui/use-toast'; // Reverted to original path
+import { Button } from './ui/button';
+import { toast } from './ui/use-toast';
 import { Trophy, Calendar, Users, ExternalLink, CheckCircle } from 'lucide-react';
-import { supabase } from '@/lib/supabaseClient'; // Reverted to original path
+import { supabase } from '../lib/supabaseClient';
 
 const CompetitionCard = ({ competition, user }) => {
   const [isRegistered, setIsRegistered] = useState(false);
@@ -18,70 +18,85 @@ const CompetitionCard = ({ competition, user }) => {
   };
 
 useEffect(() => {
-  if (!user?.id) return;
+  if (!user?.id) {
+    console.log("CompetitionCard: No user ID, skipping registration check.");
+    return;
+  }
 
   // Check local registrations array if available
   const regs = competition.registrations || [];
   setRegCount(regs.length);
   setIsRegistered(regs.some(r => r.user_id === user.id));
+  console.log(`CompetitionCard: Initial state for competition ${competition.id}: isRegistered=${isRegistered}, regCount=${regs.length}`);
 
-  // Fetch registration count from supabase
-  const fetchCount = async () => {
+
+  // Fetch registration data from supabase to ensure it's up-to-date
+  const fetchCurrentRegistrations = async () => {
+    console.log(`CompetitionCard: Fetching latest registrations for competition ID: ${competition.id}`);
     const { data, error } = await supabase
       .from('competitions')
-      .select('registrations') // Only select registrations
+      .select('registrations') // Only select the registrations column
       .eq('id', competition.id)
-      .single(); // Use single to get one record
+      .single(); 
 
     if (error) {
-      console.error("Error fetching registration data for CompetitionCard:", error.message);
+      console.error("CompetitionCard: Error fetching latest registration data:", error.message);
     } else if (data && data.registrations) {
-      setRegCount(data.registrations.length); // Update count from fresh fetch if needed
+      setRegCount(data.registrations.length);
       setIsRegistered(data.registrations.some(r => r.user_id === user.id));
+      console.log(`CompetitionCard: Updated state after fetch for competition ${competition.id}: isRegistered=${data.registrations.some(r => r.user_id === user.id)}, regCount=${data.registrations.length}`);
     }
   };
 
-  fetchCount();
-}, [competition, competition.id, user?.id]);
+  fetchCurrentRegistrations();
+}, [competition, competition.id, user?.id]); // Re-run effect if competition or user changes
 
   const handleRegister = async () => {
-  if (isRegistered) {
-    toast({ title: "Already Registered ✅", description: "You're already in!" });
-    return;
-  }
+    if (!user?.id) {
+      toast({ title: "Login Required", description: "Please log in to register for competitions.", variant: "destructive" });
+      return;
+    }
 
-  if (isExpired) {
-    toast({ title: "Registration Closed", description: "Deadline's over!", variant: "destructive" });
-    return;
-  }
+    if (isRegistered) {
+      toast({ title: "Already Registered ✅", description: "You're already in!" });
+      console.log(`Competition ${competition.id}: Already registered, stopping.`);
+      return;
+    }
 
-  // Create the registration object with user_name and user_email
-  const registration = {
-    user_id: user.id,
-    user_name: user.name || user.email || 'Anonymous', // Fallback to email or Anonymous
-    user_email: user.email || 'N/A', // Include user email
-    registered_at: new Date().toISOString(),
+    if (isExpired) {
+      toast({ title: "Registration Closed", description: "Deadline's over!", variant: "destructive" });
+      console.log(`Competition ${competition.id}: Expired, stopping.`);
+      return;
+    }
+
+    // Ensure user.name and user.email are available. Provide fallbacks if not.
+    const registration = {
+      user_id: user.id,
+      user_name: user.name || user.email || 'Anonymous User', // Fallback
+      user_email: user.email || 'no_email@example.com', // Fallback
+      registered_at: new Date().toISOString(),
+    };
+
+    console.log("CompetitionCard: Attempting to register with payload:", registration);
+    console.log("CompetitionCard: Calling Supabase RPC 'add_registration_to_competition' for comp_id:", competition.id);
+
+    const { error } = await supabase.rpc('add_registration_to_competition', {
+      comp_id: competition.id,
+      registration: registration, 
+    });
+
+    if (error) {
+      console.error("CompetitionCard: Supabase RPC registration error details:", error);
+      toast({ title: "Registration Failed ❌", description: `Error: ${error.message}`, variant: "destructive" });
+    } else {
+      toast({ title: "Registered 🎉", description: "You’re in!" });
+      setIsRegistered(true); // Optimistically update UI
+      setRegCount(prev => prev + 1); // Optimistically update count
+      console.log(`CompetitionCard: Registration successful for competition ID: ${competition.id}. Optimistically updated UI.`);
+      // Consider re-fetching competitions in parent component (StudentDashboard) 
+      // or using Supabase real-time subscriptions for immediate consistency across users/sessions.
+    }
   };
-
-  console.log("Attempting to register with:", registration); // Log registration data
-
-  // Call the Supabase RPC function to add the registration
-  const { error } = await supabase.rpc('add_registration_to_competition', {
-    comp_id: competition.id,
-    registration: registration, // Pass the entire registration object as JSONB
-  });
-
-  if (error) {
-    console.error("Supabase RPC registration error:", error); // Log the full error object
-    toast({ title: "Error", description: `Registration failed: ${error.message}`, variant: "destructive" });
-  } else {
-    toast({ title: "Registered 🎉", description: "You’re in!" });
-    setIsRegistered(true);
-    setRegCount(prev => prev + 1); // Optimistically update count
-    console.log("Registration successful for competition ID:", competition.id);
-  }
-};
-
 
   return (
     <motion.div
