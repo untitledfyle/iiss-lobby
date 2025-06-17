@@ -1,8 +1,7 @@
-
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { Button } from './components/ui/button'; // Adjusted path
-import { toast } from './components/ui/use-toast'; // Adjusted path
+import { Button } from '../../components/ui/button'; // Adjusted path
+import { toast } from '../../components/ui/use-toast'; // Adjusted path
 import { 
   Plus, 
   Trophy, 
@@ -14,11 +13,11 @@ import {
   Vote,
   Loader2
 } from 'lucide-react';
-import CreateCompetitionModal from './CreateCompetitionModal'; // Adjusted path
-import CreatePollModal from './CreatePollModal'; // Adjusted path
-import CompetitionDetailsModal from './CompetitionDetailsModal'; // Adjusted path
-import PollResultsModal from './PollResultsModal'; // Adjusted path
-import { supabase } from './lib/supabaseClient'; // Adjusted path
+import CreateCompetitionModal from '../../components/CreateCompetitionModal'; // Adjusted path
+import CreatePollModal from '../../components/CreatePollModal'; // Adjusted path
+import CompetitionDetailsModal from '../../components/CompetitionDetailsModal'; // Adjusted path
+import PollResultsModal from '../../components/PollResultsModal'; // Adjusted path
+import { supabase } from '../lib/supabaseClient'; // Adjusted path
 
 const TeacherDashboard = ({ user }) => {
   const [competitions, setCompetitions] = useState([]);

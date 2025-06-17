@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
-import { Button } from './components/ui/button'; // Adjusted path
-import { toast } from './components/ui/use-toast'; // Adjusted path
+import { Button } from '../../components/ui/button'; // Adjusted path
+import { toast } from '../../components/ui/use-toast'; // Adjusted path
 import { Trophy, Calendar, Users, ExternalLink, CheckCircle } from 'lucide-react';
-import { supabase } from './lib/supabaseClient'; // Adjusted path
+import { supabase } from '../lib/supabaseClient'; // Adjusted path
 
 const CompetitionCard = ({ competition, user }) => {
   const [isRegistered, setIsRegistered] = useState(false);
@@ -26,9 +26,6 @@ useEffect(() => {
   setIsRegistered(regs.some(r => r.user_id === user.id));
 
   // Fetch registration count from supabase
-  // This fetch is actually redundant if `competition.registrations` is always up-to-date
-  // from the initial fetch of competitions. However, keeping it for robustness if
-  // `competition.registrations` might be stale on initial load.
   const fetchCount = async () => {
     const { data, error } = await supabase
       .from('competitions')

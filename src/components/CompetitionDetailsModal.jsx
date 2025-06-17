@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Button } from './components/ui/button'; // Adjusted path
+import { Button } from '../../components/ui/button'; // Adjusted path
 import { X, Users, Calendar, ExternalLink, Trophy } from 'lucide-react';
 
 const CompetitionDetailsModal = ({ competition, onClose }) => {
