@@ -18,18 +18,17 @@ const CompetitionCard = ({ competition, user }) => {
   };
 
   useEffect(() => {
-    const fetchRegistration = async () => {
-      if (!user?.id) return;
+  if (!user?.id) return;
 
-      const { data } = await supabase
-        .from('registrations')
-        .select('*')
-        .eq('competition_id', competition.id)
-        .eq('user_id', user.id)
-        .single();
+  const checkRegistrationAndCount = () => {
+    const regs = competition.registrations || [];
+    setRegCount(regs.length);
+    setIsRegistered(regs.some(r => r.user_id === user.id));
+  };
 
-      setIsRegistered(!!data);
-    };
+  checkRegistrationAndCount();
+}, [competition, user?.id]);
+
 
     const fetchCount = async () => {
       const { count, error } = await supabase
@@ -45,28 +44,36 @@ const CompetitionCard = ({ competition, user }) => {
   }, [competition.id, user?.id]);
 
   const handleRegister = async () => {
-    if (isRegistered) {
-      toast({ title: "Already Registered ✅", description: "You're already in!" });
-      return;
-    }
+  if (isRegistered) {
+    toast({ title: "Already Registered ✅", description: "You're already in!" });
+    return;
+  }
 
-    if (isExpired) {
-      toast({ title: "Registration Closed", description: "Deadline's over!", variant: "destructive" });
-      return;
-    }
+  if (isExpired) {
+    toast({ title: "Registration Closed", description: "Deadline's over!", variant: "destructive" });
+    return;
+  }
 
-    const { error } = await supabase
-      .from('registrations')
-      .insert([{ competition_id: competition.id, user_id: user.id }]);
-
-    if (error) {
-      toast({ title: "Error", description: error.message, variant: "destructive" });
-    } else {
-      toast({ title: "Registered 🎉", description: "You’re in!" });
-      setIsRegistered(true);
-      setRegCount(prev => prev + 1);
-    }
+  const registration = {
+    user_id: user.id,
+    user_name: user.name || '',   // or user.email if no name
+    registered_at: new Date().toISOString(),
   };
+
+  const { error } = await supabase.rpc('add_registration_to_competition', {
+    comp_id: competition.id,
+    registration,
+  });
+
+  if (error) {
+    toast({ title: "Error", description: error.message, variant: "destructive" });
+  } else {
+    toast({ title: "Registered 🎉", description: "You’re in!" });
+    setIsRegistered(true);
+    setRegCount(prev => prev + 1);
+  }
+};
+
 
   return (
     <motion.div
