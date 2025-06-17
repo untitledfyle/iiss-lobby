@@ -17,31 +17,26 @@ const CompetitionCard = ({ competition, user }) => {
     technology: 'from-orange-400 to-orange-600'
   };
 
-  useEffect(() => {
+useEffect(() => {
   if (!user?.id) return;
 
-  const checkRegistrationAndCount = () => {
-    const regs = competition.registrations || [];
-    setRegCount(regs.length);
-    setIsRegistered(regs.some(r => r.user_id === user.id));
+  // Check local registrations array if available
+  const regs = competition.registrations || [];
+  setRegCount(regs.length);
+  setIsRegistered(regs.some(r => r.user_id === user.id));
+
+  // Fetch registration count from supabase
+  const fetchCount = async () => {
+    const { count, error } = await supabase
+      .from('registrations')
+      .select('*', { count: 'exact', head: true })
+      .eq('competition_id', competition.id);
+
+    setRegCount(count || 0);
   };
 
-  checkRegistrationAndCount();
-}, [competition, user?.id]);
-
-
-    const fetchCount = async () => {
-      const { count, error } = await supabase
-        .from('registrations')
-        .select('*', { count: 'exact', head: true })
-        .eq('competition_id', competition.id);
-
-      setRegCount(count || 0);
-    };
-
-    fetchRegistration();
-    fetchCount();
-  }, [competition.id, user?.id]);
+  fetchCount();
+}, [competition, competition.id, user?.id]);
 
   const handleRegister = async () => {
   if (isRegistered) {
