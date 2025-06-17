@@ -1,8 +1,8 @@
 
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { Button } from '@/components/ui/button';
-import { toast } from '@/components/ui/use-toast';
+import { Button } from './ui/button'; // Adjusted path
+import { toast } from './ui/use-toast'; // Adjusted path
 import { 
   Plus, 
   Trophy, 
@@ -14,11 +14,11 @@ import {
   Vote,
   Loader2
 } from 'lucide-react';
-import CreateCompetitionModal from '@/components/CreateCompetitionModal';
-import CreatePollModal from '@/components/CreatePollModal';
-import CompetitionDetailsModal from '@/components/CompetitionDetailsModal';
-import PollResultsModal from '@/components/PollResultsModal';
-import { supabase } from '@/lib/supabaseClient';
+import CreateCompetitionModal from './CreateCompetitionModal'; // Adjusted path
+import CreatePollModal from './CreatePollModal'; // Adjusted path
+import CompetitionDetailsModal from './CompetitionDetailsModal'; // Adjusted path
+import PollResultsModal from './PollResultsModal'; // Adjusted path
+import { supabase } from '../lib/supabaseClient'; // Adjusted path
 
 const TeacherDashboard = ({ user }) => {
   const [competitions, setCompetitions] = useState([]);
@@ -30,9 +30,10 @@ const TeacherDashboard = ({ user }) => {
   const [loadingData, setLoadingData] = useState(true);
 
   const fetchCompetitions = async () => {
+    // Select all columns, including the 'registrations' JSONB array
     const { data, error } = await supabase
       .from('competitions')
-      .select('*')
+      .select('*') 
       .order('created_at', { ascending: false });
     if (error) {
       toast({ title: "Error fetching competitions", description: error.message, variant: "destructive" });
@@ -72,7 +73,7 @@ const TeacherDashboard = ({ user }) => {
       form_link: compData.form_link || null,
       category: compData.category,
       created_by: user.id,
-      registrations: [] 
+      registrations: [] // Initialize with an empty array
     };
     
     const { data, error } = await supabase
@@ -96,7 +97,7 @@ const TeacherDashboard = ({ user }) => {
       question: pollData.question,
       options: pollData.options,
       created_by: user.id,
-      votes: {} 
+      votes: {} // Initialize with an empty object
     };
     
     const { data, error } = await supabase
@@ -264,7 +265,8 @@ const TeacherDashboard = ({ user }) => {
                       <Button
                         size="sm"
                         variant="outline"
-                        onClick={() => setSelectedCompetition(comp)}
+                        // Pass the entire competition object including registrations
+                        onClick={() => setSelectedCompetition(comp)} 
                         className="glass-effect border-white/30 text-white hover:bg-white/20 text-xs px-2 py-1"
                       >
                         <Eye className="w-3 h-3 sm:w-4 sm:h-4 mr-1" />
@@ -352,6 +354,7 @@ const TeacherDashboard = ({ user }) => {
         onSubmit={handleCreatePoll}
       />
 
+      {/* CompetitionDetailsModal now receives the competition object which includes registrations */}
       {selectedCompetition && (
         <CompetitionDetailsModal
           competition={selectedCompetition}

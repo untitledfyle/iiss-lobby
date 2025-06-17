@@ -1,8 +1,8 @@
 
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { Button } from '@/components/ui/button';
-import { toast } from '@/components/ui/use-toast';
+import { Button } from './ui/button'; // Adjusted path
+import { toast } from './ui/use-toast'; // Adjusted path
 import { 
   Trophy, 
   BarChart3, 
@@ -12,9 +12,9 @@ import {
   Heart,
   MessageCircle
 } from 'lucide-react';
-import CompetitionCard from '@/components/CompetitionCard';
-import PollCard from '@/components/PollCard';
-import { supabase } from '@/lib/supabaseClient';
+import CompetitionCard from './CompetitionCard'; // Adjusted path
+import PollCard from './PollCard'; // Adjusted path (assuming PollCard is sibling)
+import { supabase } from '../lib/supabaseClient'; // Adjusted path
 
 const StudentDashboard = ({ user }) => {
   const [competitions, setCompetitions] = useState([]);
@@ -80,6 +80,8 @@ const StudentDashboard = ({ user }) => {
       registered_at: new Date().toISOString()
     };
     
+    // This part of the code is not directly used by CompetitionCard's handleRegister
+    // as it uses an RPC. Keeping it here in case there's another path that uses this.
     const updatedRegistrations = [...(compToUpdate.registrations || []), newRegistration];
 
     const { error } = await supabase
@@ -300,7 +302,7 @@ const StudentDashboard = ({ user }) => {
                   key={comp.id}
                   competition={comp}
                   user={user}
-                  onRegister={handleRegisterForCompetition}
+                  onRegister={handleRegisterForCompetition} // This handler is local, not used by CompetitionCard's internal logic
                 />
               ))
             )}

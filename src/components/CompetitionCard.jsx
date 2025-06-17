@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
-import { Button } from '@/components/ui/button';
-import { toast } from '@/components/ui/use-toast';
+import { Button } from './ui/button'; // Adjusted path
+import { toast } from './ui/use-toast'; // Adjusted path
 import { Trophy, Calendar, Users, ExternalLink, CheckCircle } from 'lucide-react';
-import { supabase } from '@/lib/supabaseClient';
+import { supabase } from '../lib/supabaseClient'; // Adjusted path
 
 const CompetitionCard = ({ competition, user }) => {
   const [isRegistered, setIsRegistered] = useState(false);
@@ -26,13 +26,22 @@ useEffect(() => {
   setIsRegistered(regs.some(r => r.user_id === user.id));
 
   // Fetch registration count from supabase
+  // This fetch is actually redundant if `competition.registrations` is always up-to-date
+  // from the initial fetch of competitions. However, keeping it for robustness if
+  // `competition.registrations` might be stale on initial load.
   const fetchCount = async () => {
-    const { count, error } = await supabase
-      .from('registrations')
-      .select('*', { count: 'exact', head: true })
-      .eq('competition_id', competition.id);
+    const { data, error } = await supabase
+      .from('competitions')
+      .select('registrations') // Only select registrations
+      .eq('id', competition.id)
+      .single(); // Use single to get one record
 
-    setRegCount(count || 0);
+    if (error) {
+      console.error("Error fetching registration data:", error.message);
+    } else if (data && data.registrations) {
+      setRegCount(data.registrations.length); // Update count from fresh fetch if needed
+      setIsRegistered(data.registrations.some(r => r.user_id === user.id));
+    }
   };
 
   fetchCount();
@@ -49,15 +58,18 @@ useEffect(() => {
     return;
   }
 
+  // Create the registration object with user_name and user_email
   const registration = {
     user_id: user.id,
-    user_name: user.name || '',   // or user.email if no name
+    user_name: user.name || user.email || 'Anonymous', // Fallback to email or Anonymous
+    user_email: user.email || 'N/A', // Include user email
     registered_at: new Date().toISOString(),
   };
 
+  // Call the Supabase RPC function to add the registration
   const { error } = await supabase.rpc('add_registration_to_competition', {
     comp_id: competition.id,
-    registration,
+    registration: registration, // Pass the entire registration object as JSONB
   });
 
   if (error) {
@@ -65,7 +77,9 @@ useEffect(() => {
   } else {
     toast({ title: "Registered 🎉", description: "You’re in!" });
     setIsRegistered(true);
-    setRegCount(prev => prev + 1);
+    setRegCount(prev => prev + 1); // Optimistically update count
+    // No need to manually update `competitions` state here if `StudentDashboard`
+    // re-fetches or subscribes to changes.
   }
 };
 
