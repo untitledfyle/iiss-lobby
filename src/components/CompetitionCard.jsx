@@ -3,7 +3,7 @@ import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/use-toast';
 import { Trophy, Calendar, Users, ExternalLink, CheckCircle } from 'lucide-react';
-import { supabase } from '@/lib/supabaseClient'; // path fixed
+import { supabase } from '@/lib/supabaseClient';
 
 const CompetitionCard = ({ competition, user }) => {
   const [isRegistered, setIsRegistered] = useState(false);
@@ -19,6 +19,8 @@ const CompetitionCard = ({ competition, user }) => {
 
   useEffect(() => {
     const fetchRegistration = async () => {
+      if (!user?.id) return;
+
       const { data } = await supabase
         .from('registrations')
         .select('*')
@@ -30,19 +32,17 @@ const CompetitionCard = ({ competition, user }) => {
     };
 
     const fetchCount = async () => {
-      const { data, error } = await supabase
+      const { count, error } = await supabase
         .from('registrations')
-        .select('*', { count: 'exact' })
+        .select('*', { count: 'exact', head: true })
         .eq('competition_id', competition.id);
 
-      setRegCount(data?.length || 0);
+      setRegCount(count || 0);
     };
 
-    if (user?.id) {
-      fetchRegistration();
-      fetchCount();
-    }
-  }, [competition.id, user.id]);
+    fetchRegistration();
+    fetchCount();
+  }, [competition.id, user?.id]);
 
   const handleRegister = async () => {
     if (isRegistered) {
@@ -122,10 +122,10 @@ const CompetitionCard = ({ competition, user }) => {
         >
           {isRegistered ? 'Registered ✓' : isExpired ? 'Expired' : 'Register Now'}
         </Button>
-        
-        {competition.formLink && (
+
+        {competition.form_link && (
           <Button
-            onClick={() => window.open(competition.formLink, '_blank')}
+            onClick={() => window.open(competition.form_link, '_blank')}
             variant="outline"
             className="glass-effect border-white/30 text-white hover:bg-white/20"
           >
