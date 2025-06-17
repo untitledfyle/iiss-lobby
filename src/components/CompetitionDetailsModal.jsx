@@ -15,7 +15,7 @@ const CompetitionDetailsModal = ({ competition, onClose }) => {
       setLoading(true);
 
       const { data: regs, error: regError } = await supabase
-        .from('registration')
+        .from('registrations')
         .select('user_id')
         .eq('competition_id', competition.id);
 
