@@ -9,6 +9,12 @@ const PollCard = ({ poll, user, onVote }) => {
   const totalVotes = Object.keys(poll.votes || {}).length;
   const userVote = poll.votes?.[user.id];
 
+  
+  console.log("Poll ID:", poll.id);
+  console.log("User ID:", user.id);
+  console.log("Poll votes object:", poll.votes);
+  console.log("Has Voted:", hasVoted); // Add this line
+  
   const handleVote = (optionIndex) => {
     if (hasVoted) {
       toast({
