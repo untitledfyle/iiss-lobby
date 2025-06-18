@@ -281,6 +281,33 @@ const StudentCouncilDashboard = ({ user }) => {
     }
   };
 
+  const handleSubmitForumPost = async (newPostContent) => {
+    if (!newPostContent.trim()) return false;
+    const post = {
+      content: newPostContent,
+      author_name: user.name,
+      author_id: user.id,
+      likes: 0,
+      replies: []
+    };
+    const { data, error } = await supabase
+      .from('forum_posts')
+      .insert([post])
+      .select();
+    if (error) {
+      toast({ title: "Error sharing post", description: error.message, variant: "destructive" });
+      return false;
+    } else if (data) {
+      setForumPosts([data[0], ...forumPosts]);
+      toast({
+        title: "Post Shared! 💬",
+        description: "Your thoughts have been shared with the community",
+      });
+      return true;
+    }
+    return false;
+  };
+
   if (loadingData) {
      return (
       <div className="min-h-screen flex items-center justify-center">
@@ -486,6 +513,7 @@ const StudentCouncilDashboard = ({ user }) => {
         {activeTab === 'forum' && (
           <ForumView
             forumPosts={forumPosts}
+            onSubmitPost={handleSubmitForumPost}
             onLikePost={handleLikeForumPost}
             onDeletePost={handleDeleteForumPost}
             isCouncil={true}
