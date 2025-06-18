@@ -17,6 +17,7 @@ import CreateCompetitionModal from '@/components/CreateCompetitionModal';
 import CreatePollModal from '@/components/CreatePollModal';
 import CompetitionDetailsModal from '@/components/CompetitionDetailsModal';
 import PollResultsModal from '@/components/PollResultsModal';
+import PollCard from '@/components/PollCard';
 import { supabase } from '@/lib/supabaseClient';
 
 const StudentCouncilDashboard = ({ user }) => {
@@ -401,7 +402,6 @@ const StudentCouncilDashboard = ({ user }) => {
             <BarChart3 className="w-6 h-6 mr-2 text-blue-400" />
             Polls
           </h2>
-          
           <div className="space-y-4 max-h-[500px] overflow-y-auto pr-2">
             {polls.length === 0 ? (
               <div className="text-center py-8">
@@ -411,47 +411,20 @@ const StudentCouncilDashboard = ({ user }) => {
               </div>
             ) : (
               polls.map((poll) => (
-                <motion.div
-                  key={poll.id}
-                  whileHover={{ scale: 1.02 }}
-                  className="glass-effect rounded-xl p-4 border border-white/10"
-                >
-                  <div className="flex justify-between items-start mb-2">
-                    <h3 className="font-semibold text-white">{poll.question}</h3>
-                    <span className="text-xs text-white/60 bg-white/10 px-2 py-1 rounded-full">
-                      {Object.keys(poll.votes || {}).length} votes
-                    </span>
+                <div key={poll.id} className="relative">
+                  <PollCard poll={poll} user={user} onVote={handleVoteInPoll} />
+                  <div className="flex gap-2 mt-2">
+                    <Button size="sm" variant="outline" onClick={() => { setEditingPoll(poll); setShowEditPoll(true); }}>
+                      Edit
+                    </Button>
+                    <Button size="sm" variant="destructive" onClick={() => handleDeletePoll(poll.id)}>
+                      Delete
+                    </Button>
+                    <Button size="sm" onClick={() => setSelectedPoll(poll)}>
+                      View Results
+                    </Button>
                   </div>
-                  <div className="flex justify-between items-center">
-                    <span className="text-xs text-white/50">
-                      Created: {new Date(poll.created_at).toLocaleDateString()}
-                    </span>
-                    <div className="flex gap-2">
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() => { setEditingPoll(poll); setShowEditPoll(true); }}
-                        className="glass-effect border-white/30 text-white hover:bg-white/20"
-                      >
-                        <Eye className="w-4 h-4 mr-1" />
-                        View
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="destructive"
-                        onClick={() => handleDeletePoll(poll.id)}
-                      >
-                        Delete
-                      </Button>
-                      <Button
-                        size="sm"
-                        onClick={() => handleVoteInPoll(poll.id, 0 /* or show options */)}
-                      >
-                        Vote
-                      </Button>
-                    </div>
-                  </div>
-                </motion.div>
+                </div>
               ))
             )}
           </div>
