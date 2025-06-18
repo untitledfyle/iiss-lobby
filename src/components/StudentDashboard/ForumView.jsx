@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/use-toast';
 import { Send, Heart, MessageCircle, MessageSquare } from 'lucide-react';
 
-const ForumView = ({ forumPosts, onSubmitPost, onLikePost }) => {
+const ForumView = ({ forumPosts, onSubmitPost, onLikePost, onDeletePost, isCouncil }) => {
   const [newPost, setNewPost] = useState('');
 
   const handleSubmit = async () => {
@@ -79,6 +79,14 @@ const ForumView = ({ forumPosts, onSubmitPost, onLikePost }) => {
                   <MessageCircle className="w-4 h-4" />
                   <span>Reply</span>
                 </button>
+                {isCouncil && onDeletePost && (
+                  <button
+                    onClick={() => onDeletePost(post.id)}
+                    className="flex items-center space-x-2 text-white/60 hover:text-red-500 transition-colors"
+                  >
+                    <span>Delete</span>
+                  </button>
+                )}
               </div>
             </motion.div>
           ))

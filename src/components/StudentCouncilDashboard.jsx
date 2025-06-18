@@ -19,6 +19,7 @@ import CompetitionDetailsModal from '@/components/CompetitionDetailsModal';
 import PollResultsModal from '@/components/PollResultsModal';
 import PollCard from '@/components/PollCard';
 import { supabase } from '@/lib/supabaseClient';
+import ForumView from '@/components/StudentDashboard/ForumView';
 
 const StudentCouncilDashboard = ({ user }) => {
   const [competitions, setCompetitions] = useState([]);
@@ -32,6 +33,8 @@ const StudentCouncilDashboard = ({ user }) => {
   const [showEditPoll, setShowEditPoll] = useState(false);
   const [editingCompetition, setEditingCompetition] = useState(null);
   const [editingPoll, setEditingPoll] = useState(null);
+  const [forumPosts, setForumPosts] = useState([]);
+  const [activeTab, setActiveTab] = useState('competitions');
 
   const fetchCompetitions = async () => {
     const { data, error } = await supabase
@@ -57,10 +60,22 @@ const StudentCouncilDashboard = ({ user }) => {
     }
   };
 
+  const fetchForumPosts = async () => {
+    const { data, error } = await supabase
+      .from('forum_posts')
+      .select('*')
+      .order('created_at', { ascending: false });
+    if (error) {
+      toast({ title: "Error fetching forum posts", description: error.message, variant: "destructive" });
+    } else {
+      setForumPosts(data || []);
+    }
+  };
+
   useEffect(() => {
     const loadData = async () => {
       setLoadingData(true);
-      await Promise.all([fetchCompetitions(), fetchPolls()]);
+      await Promise.all([fetchCompetitions(), fetchPolls(), fetchForumPosts()]);
       setLoadingData(false);
     };
     loadData();
@@ -238,6 +253,34 @@ const StudentCouncilDashboard = ({ user }) => {
     }
   ];
 
+  const handleDeleteForumPost = async (postId) => {
+    const { error } = await supabase
+      .from('forum_posts')
+      .delete()
+      .eq('id', postId);
+    if (error) {
+      toast({ title: "Error deleting post", description: error.message, variant: "destructive" });
+    } else {
+      setForumPosts(forumPosts.filter(p => p.id !== postId));
+      toast({ title: "Post Deleted!" });
+    }
+  };
+
+  const handleLikeForumPost = async (postId) => {
+    const postToUpdate = forumPosts.find(p => p.id === postId);
+    if (!postToUpdate) return;
+    const newLikes = (postToUpdate.likes || 0) + 1;
+    const { error } = await supabase
+      .from('forum_posts')
+      .update({ likes: newLikes })
+      .eq('id', postId);
+    if (error) {
+      toast({ title: "Error liking post", description: error.message, variant: "destructive" });
+    } else {
+      setForumPosts(forumPosts.map(p => p.id === postId ? { ...p, likes: newLikes } : p));
+    }
+  };
+
   if (loadingData) {
      return (
       <div className="min-h-screen flex items-center justify-center">
@@ -314,121 +357,140 @@ const StudentCouncilDashboard = ({ user }) => {
         </Button>
       </div>
 
+      <div className="mb-8 flex gap-4">
+        <Button onClick={() => setActiveTab('competitions')} variant={activeTab === 'competitions' ? 'default' : 'outline'}>Competitions</Button>
+        <Button onClick={() => setActiveTab('polls')} variant={activeTab === 'polls' ? 'default' : 'outline'}>Polls</Button>
+        <Button onClick={() => setActiveTab('forum')} variant={activeTab === 'forum' ? 'default' : 'outline'}>Forum</Button>
+      </div>
+
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        <motion.div
-          initial={{ opacity: 0, x: -50 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ delay: 0.3 }}
-          className="glass-effect rounded-2xl p-6"
-        >
-          <h2 className="text-2xl font-bold text-white mb-6 flex items-center">
-            <Trophy className="w-6 h-6 mr-2 text-yellow-400" />
-            Competitions
-          </h2>
-          
-          <div className="space-y-4 max-h-[500px] overflow-y-auto pr-2">
-            {competitions.length === 0 ? (
-              <div className="text-center py-8">
-                <Trophy className="w-12 h-12 text-white/30 mx-auto mb-4" />
-                <p className="text-white/60">No competitions created yet</p>
-                <p className="text-white/40 text-sm">Create your first competition to get started!</p>
-              </div>
-            ) : (
-              competitions.map((comp) => (
-                <motion.div
-                  key={comp.id}
-                  whileHover={{ scale: 1.02 }}
-                  className="glass-effect rounded-xl p-4 border border-white/10"
-                >
-                  <div className="flex justify-between items-start mb-2">
-                    <h3 className="font-semibold text-white">{comp.title}</h3>
-                    <span className="text-xs text-white/60 bg-white/10 px-2 py-1 rounded-full">
-                      {comp.registrations?.length || 0} registered
-                    </span>
-                  </div>
-                  <p className="text-white/70 text-sm mb-3 line-clamp-2">{comp.description}</p>
-                  <div className="flex justify-between items-center">
-                    <span className="text-xs text-white/50">
-                      Due: {new Date(comp.deadline).toLocaleDateString()}
-                    </span>
-                    <div className="flex gap-2">
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() => { setEditingCompetition(comp); setShowEditComp(true); }}
-                        className="glass-effect border-white/30 text-white hover:bg-white/20"
-                      >
-                        <Eye className="w-4 h-4 mr-1" />
-                        View
-                      </Button>
-                      {comp.form_link && (
+        {activeTab === 'competitions' && (
+          <motion.div
+            initial={{ opacity: 0, x: -50 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ delay: 0.3 }}
+            className="glass-effect rounded-2xl p-6"
+          >
+            <h2 className="text-2xl font-bold text-white mb-6 flex items-center">
+              <Trophy className="w-6 h-6 mr-2 text-yellow-400" />
+              Competitions
+            </h2>
+            
+            <div className="space-y-4 max-h-[500px] overflow-y-auto pr-2">
+              {competitions.length === 0 ? (
+                <div className="text-center py-8">
+                  <Trophy className="w-12 h-12 text-white/30 mx-auto mb-4" />
+                  <p className="text-white/60">No competitions created yet</p>
+                  <p className="text-white/40 text-sm">Create your first competition to get started!</p>
+                </div>
+              ) : (
+                competitions.map((comp) => (
+                  <motion.div
+                    key={comp.id}
+                    whileHover={{ scale: 1.02 }}
+                    className="glass-effect rounded-xl p-4 border border-white/10"
+                  >
+                    <div className="flex justify-between items-start mb-2">
+                      <h3 className="font-semibold text-white">{comp.title}</h3>
+                      <span className="text-xs text-white/60 bg-white/10 px-2 py-1 rounded-full">
+                        {comp.registrations?.length || 0} registered
+                      </span>
+                    </div>
+                    <p className="text-white/70 text-sm mb-3 line-clamp-2">{comp.description}</p>
+                    <div className="flex justify-between items-center">
+                      <span className="text-xs text-white/50">
+                        Due: {new Date(comp.deadline).toLocaleDateString()}
+                      </span>
+                      <div className="flex gap-2">
                         <Button
                           size="sm"
-                          onClick={() => window.open(comp.form_link, '_blank')}
-                          className="bg-green-500 hover:bg-green-600 text-white"
+                          variant="outline"
+                          onClick={() => { setEditingCompetition(comp); setShowEditComp(true); }}
+                          className="glass-effect border-white/30 text-white hover:bg-white/20"
                         >
-                          <ExternalLink className="w-4 h-4 mr-1" />
-                          Form
+                          <Eye className="w-4 h-4 mr-1" />
+                          View
                         </Button>
-                      )}
-                      <Button
-                        size="sm"
-                        variant="destructive"
-                        onClick={() => handleDeleteCompetition(comp.id)}
-                      >
+                        {comp.form_link && (
+                          <Button
+                            size="sm"
+                            onClick={() => window.open(comp.form_link, '_blank')}
+                            className="bg-green-500 hover:bg-green-600 text-white"
+                          >
+                            <ExternalLink className="w-4 h-4 mr-1" />
+                            Form
+                          </Button>
+                        )}
+                        <Button
+                          size="sm"
+                          variant="destructive"
+                          onClick={() => handleDeleteCompetition(comp.id)}
+                        >
+                          Delete
+                        </Button>
+                        <Button
+                          size="sm"
+                          onClick={() => handleRegisterForCompetition(comp.id)}
+                        >
+                          Register
+                        </Button>
+                      </div>
+                    </div>
+                  </motion.div>
+                ))
+              )}
+            </div>
+          </motion.div>
+        )}
+
+        {activeTab === 'polls' && (
+          <motion.div
+            initial={{ opacity: 0, x: 50 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ delay: 0.4 }}
+            className="glass-effect rounded-2xl p-6"
+          >
+            <h2 className="text-2xl font-bold text-white mb-6 flex items-center">
+              <BarChart3 className="w-6 h-6 mr-2 text-blue-400" />
+              Polls
+            </h2>
+            <div className="space-y-4 max-h-[500px] overflow-y-auto pr-2">
+              {polls.length === 0 ? (
+                <div className="text-center py-8">
+                  <BarChart3 className="w-12 h-12 text-white/30 mx-auto mb-4" />
+                  <p className="text-white/60">No polls created yet</p>
+                  <p className="text-white/40 text-sm">Create your first poll to gather feedback!</p>
+                </div>
+              ) : (
+                polls.map((poll) => (
+                  <div key={poll.id} className="relative">
+                    <PollCard poll={poll} user={user} onVote={handleVoteInPoll} />
+                    <div className="flex gap-2 mt-2">
+                      <Button size="sm" variant="outline" onClick={() => { setEditingPoll(poll); setShowEditPoll(true); }}>
+                        Edit
+                      </Button>
+                      <Button size="sm" variant="destructive" onClick={() => handleDeletePoll(poll.id)}>
                         Delete
                       </Button>
-                      <Button
-                        size="sm"
-                        onClick={() => handleRegisterForCompetition(comp.id)}
-                      >
-                        Register
+                      <Button size="sm" onClick={() => setSelectedPoll(poll)}>
+                        View Results
                       </Button>
                     </div>
                   </div>
-                </motion.div>
-              ))
-            )}
-          </div>
-        </motion.div>
+                ))
+              )}
+            </div>
+          </motion.div>
+        )}
 
-        <motion.div
-          initial={{ opacity: 0, x: 50 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ delay: 0.4 }}
-          className="glass-effect rounded-2xl p-6"
-        >
-          <h2 className="text-2xl font-bold text-white mb-6 flex items-center">
-            <BarChart3 className="w-6 h-6 mr-2 text-blue-400" />
-            Polls
-          </h2>
-          <div className="space-y-4 max-h-[500px] overflow-y-auto pr-2">
-            {polls.length === 0 ? (
-              <div className="text-center py-8">
-                <BarChart3 className="w-12 h-12 text-white/30 mx-auto mb-4" />
-                <p className="text-white/60">No polls created yet</p>
-                <p className="text-white/40 text-sm">Create your first poll to gather feedback!</p>
-              </div>
-            ) : (
-              polls.map((poll) => (
-                <div key={poll.id} className="relative">
-                  <PollCard poll={poll} user={user} onVote={handleVoteInPoll} />
-                  <div className="flex gap-2 mt-2">
-                    <Button size="sm" variant="outline" onClick={() => { setEditingPoll(poll); setShowEditPoll(true); }}>
-                      Edit
-                    </Button>
-                    <Button size="sm" variant="destructive" onClick={() => handleDeletePoll(poll.id)}>
-                      Delete
-                    </Button>
-                    <Button size="sm" onClick={() => setSelectedPoll(poll)}>
-                      View Results
-                    </Button>
-                  </div>
-                </div>
-              ))
-            )}
-          </div>
-        </motion.div>
+        {activeTab === 'forum' && (
+          <ForumView
+            forumPosts={forumPosts}
+            onLikePost={handleLikeForumPost}
+            onDeletePost={handleDeleteForumPost}
+            isCouncil={true}
+          />
+        )}
       </div>
 
       <CreateCompetitionModal
