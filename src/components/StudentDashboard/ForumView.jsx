@@ -2,9 +2,9 @@ import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/use-toast';
-import { Send, Heart, MessageCircle, MessageSquare } from 'lucide-react';
+import { Send, Heart, MessageCircle, MessageSquare, Trash2 } from 'lucide-react';
 
-const ForumView = ({ forumPosts, onSubmitPost, onLikePost, onDeletePost, isCouncil }) => {
+const ForumView = ({ forumPosts, onSubmitPost, onLikePost, onDeletePost, isCouncil, currentUser }) => {
   const [newPost, setNewPost] = useState('');
 
   const handleSubmit = async () => {
@@ -12,6 +12,10 @@ const ForumView = ({ forumPosts, onSubmitPost, onLikePost, onDeletePost, isCounc
     if (success) {
       setNewPost('');
     }
+  };
+
+  const canDeletePost = (post) => {
+    return isCouncil || post.author_id === currentUser?.id;
   };
 
   return (
@@ -79,11 +83,12 @@ const ForumView = ({ forumPosts, onSubmitPost, onLikePost, onDeletePost, isCounc
                   <MessageCircle className="w-4 h-4" />
                   <span>Reply</span>
                 </button>
-                {isCouncil && onDeletePost && (
+                {canDeletePost(post) && onDeletePost && (
                   <button
                     onClick={() => onDeletePost(post.id)}
                     className="flex items-center space-x-2 text-white/60 hover:text-red-500 transition-colors"
                   >
+                    <Trash2 className="w-4 h-4 mr-1" />
                     <span>Delete</span>
                   </button>
                 )}

@@ -11,8 +11,19 @@ import {
   ExternalLink,
   Eye,
   Vote,
-  ShieldCheck
+  ShieldCheck,
+  MessageSquare
 } from 'lucide-react';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import CreateCompetitionModal from '@/components/CreateCompetitionModal';
 import CreatePollModal from '@/components/CreatePollModal';
 import CompetitionDetailsModal from '@/components/CompetitionDetailsModal';
@@ -35,6 +46,7 @@ const StudentCouncilDashboard = ({ user }) => {
   const [editingPoll, setEditingPoll] = useState(null);
   const [forumPosts, setForumPosts] = useState([]);
   const [activeTab, setActiveTab] = useState('competitions');
+  const [registrationDialog, setRegistrationDialog] = useState({ isOpen: false, competition: null });
 
   const fetchCompetitions = async () => {
     const { data, error } = await supabase
@@ -157,25 +169,71 @@ const StudentCouncilDashboard = ({ user }) => {
   };
 
   const handleRegisterForCompetition = async (compId) => {
-    const compToUpdate = competitions.find(comp => comp.id === compId);
-    if (!compToUpdate) return;
+    const competition = competitions.find(c => c.id === compId);
+    if (!competition) return;
+
+    // Check if registration deadline has passed
+    if (new Date(competition.deadline) < new Date()) {
+      toast({ 
+        title: "Registration Closed", 
+        description: "The registration deadline for this competition has passed.", 
+        variant: "destructive" 
+      });
+      return;
+    }
+
+    // Check if already registered
+    if (competition.registrations?.some(reg => reg.user_id === user.id)) {
+      toast({ 
+        title: "Already Registered", 
+        description: "You are already registered for this competition.", 
+        variant: "destructive" 
+      });
+      return;
+    }
+
+    // Show confirmation dialog
+    setRegistrationDialog({ isOpen: true, competition });
+  };
+
+  const confirmRegistration = async () => {
+    const competition = registrationDialog.competition;
+    if (!competition) return;
+
     const newRegistration = {
       user_id: user.id,
-      user_name: user.name,
       user_email: user.email,
       registered_at: new Date().toISOString()
     };
-    const updatedRegistrations = [...(compToUpdate.registrations || []), newRegistration];
+
+    const updatedRegistrations = [...(competition.registrations || []), newRegistration];
+
     const { error } = await supabase
       .from('competitions')
       .update({ registrations: updatedRegistrations })
-      .eq('id', compId);
+      .eq('id', competition.id);
+
     if (error) {
       toast({ title: "Registration Error", description: error.message, variant: "destructive" });
     } else {
-      setCompetitions(competitions.map(comp => comp.id === compId ? { ...comp, registrations: updatedRegistrations } : comp));
-      toast({ title: "Registration Successful! 🎉", description: "You've been registered for the competition" });
+      setCompetitions(competitions.map(c => 
+        c.id === competition.id 
+          ? { ...c, registrations: updatedRegistrations }
+          : c
+      ));
+      toast({ 
+        title: "Successfully Registered! 🎉", 
+        description: "You have been registered for the competition." 
+      });
+
+      // If there's a form link, open it in a new tab
+      if (competition.form_link) {
+        window.open(competition.form_link, '_blank');
+      }
     }
+
+    // Close the dialog
+    setRegistrationDialog({ isOpen: false, competition: null });
   };
 
   const handleEditPoll = async (pollData) => {
@@ -385,9 +443,27 @@ const StudentCouncilDashboard = ({ user }) => {
       </div>
 
       <div className="mb-8 flex gap-4">
-        <Button onClick={() => setActiveTab('competitions')} variant={activeTab === 'competitions' ? 'default' : 'outline'}>Competitions</Button>
-        <Button onClick={() => setActiveTab('polls')} variant={activeTab === 'polls' ? 'default' : 'outline'}>Polls</Button>
-        <Button onClick={() => setActiveTab('forum')} variant={activeTab === 'forum' ? 'default' : 'outline'}>Forum</Button>
+        <Button
+          variant={activeTab === 'competitions' ? 'secondary' : 'ghost'}
+          onClick={() => setActiveTab('competitions')}
+          className="flex items-center gap-2"
+        >
+          <Trophy size={20} /> Competitions
+        </Button>
+        <Button
+          variant={activeTab === 'polls' ? 'secondary' : 'ghost'}
+          onClick={() => setActiveTab('polls')}
+          className="flex items-center gap-2"
+        >
+          <Vote size={20} /> Polls
+        </Button>
+        <Button
+          variant={activeTab === 'forum' ? 'secondary' : 'ghost'}
+          onClick={() => setActiveTab('forum')}
+          className="flex items-center gap-2"
+        >
+          <MessageSquare size={20} /> Forum
+        </Button>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
@@ -517,6 +593,7 @@ const StudentCouncilDashboard = ({ user }) => {
             onLikePost={handleLikeForumPost}
             onDeletePost={handleDeleteForumPost}
             isCouncil={true}
+            currentUser={user}
           />
         )}
       </div>
@@ -566,6 +643,40 @@ const StudentCouncilDashboard = ({ user }) => {
           isEdit={true}
         />
       )}
+
+      <AlertDialog 
+        open={registrationDialog.isOpen} 
+        onOpenChange={(isOpen) => {
+          if (!isOpen) setRegistrationDialog({ isOpen: false, competition: null });
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Confirm Registration</AlertDialogTitle>
+            <AlertDialogDescription>
+              {registrationDialog.competition && (
+                <>
+                  Are you sure you want to register for "{registrationDialog.competition.title}"?
+                  {registrationDialog.competition.form_link && (
+                    <p className="mt-2">
+                      After registration, you'll be redirected to the registration form to provide additional details.
+                    </p>
+                  )}
+                </>
+              )}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={confirmRegistration}
+              className="bg-gradient-to-r from-green-400 to-green-600 hover:from-green-500 hover:to-green-700 text-white"
+            >
+              Confirm Registration
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </motion.div>
   );
 };
