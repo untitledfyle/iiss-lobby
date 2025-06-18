@@ -1,14 +1,19 @@
-
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { X, Plus, Trash2, BarChart3 } from 'lucide-react';
 
-const CreatePollModal = ({ isOpen, onClose, onSubmit }) => {
-  const [formData, setFormData] = useState({
+const CreatePollModal = ({ isOpen, onClose, onSubmit, initialData = null, isEdit = false }) => {
+  const [formData, setFormData] = useState(initialData || {
     question: '',
     options: ['', '']
   });
+
+  React.useEffect(() => {
+    if (initialData) {
+      setFormData(initialData);
+    }
+  }, [initialData, isOpen]);
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -19,11 +24,13 @@ const CreatePollModal = ({ isOpen, onClose, onSubmit }) => {
       question: formData.question,
       options: formData.options.filter(opt => opt.trim())
     });
-    setFormData({
-      question: '',
-      options: ['', '']
-    });
-    onClose();
+    if (!isEdit) {
+      setFormData({
+        question: '',
+        options: ['', '']
+      });
+      onClose();
+    }
   };
 
   const addOption = () => {
@@ -72,7 +79,7 @@ const CreatePollModal = ({ isOpen, onClose, onSubmit }) => {
                 <div className="w-10 h-10 bg-gradient-to-r from-blue-400 to-purple-500 rounded-xl flex items-center justify-center">
                   <BarChart3 className="w-6 h-6 text-white" />
                 </div>
-                <h2 className="text-2xl font-bold text-white">Create Poll</h2>
+                <h2 className="text-2xl font-bold text-white">{isEdit ? 'Edit Poll' : 'Create Poll'}</h2>
               </div>
               <button
                 onClick={onClose}
@@ -157,7 +164,7 @@ const CreatePollModal = ({ isOpen, onClose, onSubmit }) => {
                   type="submit"
                   className="bg-gradient-to-r from-blue-400 to-purple-500 hover:from-blue-500 hover:to-purple-600 text-white font-semibold px-8"
                 >
-                  Create Poll
+                  {isEdit ? 'Save Changes' : 'Create Poll'}
                 </Button>
               </div>
             </form>

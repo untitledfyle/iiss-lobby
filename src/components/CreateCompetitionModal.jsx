@@ -1,11 +1,10 @@
-
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui/button'; // Reverted to original path
 import { X, Calendar, Link, FileText, Trophy } from 'lucide-react';
 
-const CreateCompetitionModal = ({ isOpen, onClose, onSubmit }) => {
-  const [formData, setFormData] = useState({
+const CreateCompetitionModal = ({ isOpen, onClose, onSubmit, initialData = null, isEdit = false }) => {
+  const [formData, setFormData] = useState(initialData || {
     title: '',
     description: '',
     deadline: '',
@@ -13,20 +12,28 @@ const CreateCompetitionModal = ({ isOpen, onClose, onSubmit }) => {
     category: 'academic'
   });
 
+  React.useEffect(() => {
+    if (initialData) {
+      setFormData(initialData);
+    }
+  }, [initialData, isOpen]);
+
   const handleSubmit = (e) => {
     e.preventDefault();
     if (!formData.title || !formData.description || !formData.deadline) {
       return;
     }
     onSubmit(formData);
-    setFormData({
-      title: '',
-      description: '',
-      deadline: '',
-      form_link: '',
-      category: 'academic'
-    });
-    onClose();
+    if (!isEdit) {
+      setFormData({
+        title: '',
+        description: '',
+        deadline: '',
+        form_link: '',
+        category: 'academic'
+      });
+      onClose();
+    }
   };
 
   const categories = [
@@ -58,7 +65,7 @@ const CreateCompetitionModal = ({ isOpen, onClose, onSubmit }) => {
                 <div className="w-10 h-10 bg-gradient-to-r from-yellow-400 to-orange-500 rounded-xl flex items-center justify-center">
                   <Trophy className="w-6 h-6 text-white" />
                 </div>
-                <h2 className="text-2xl font-bold text-white">Create Competition</h2>
+                <h2 className="text-2xl font-bold text-white">{isEdit ? 'Edit Competition' : 'Create Competition'}</h2>
               </div>
               <button
                 onClick={onClose}
@@ -163,7 +170,7 @@ const CreateCompetitionModal = ({ isOpen, onClose, onSubmit }) => {
                   type="submit"
                   className="bg-gradient-to-r from-yellow-400 to-orange-500 hover:from-yellow-500 hover:to-orange-600 text-white font-semibold px-8"
                 >
-                  Create Competition
+                  {isEdit ? 'Save Changes' : 'Create Competition'}
                 </Button>
               </div>
             </form>

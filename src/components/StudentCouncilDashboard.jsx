@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
@@ -28,6 +27,10 @@ const StudentCouncilDashboard = ({ user }) => {
   const [selectedCompetition, setSelectedCompetition] = useState(null);
   const [selectedPoll, setSelectedPoll] = useState(null);
   const [loadingData, setLoadingData] = useState(true);
+  const [showEditComp, setShowEditComp] = useState(false);
+  const [showEditPoll, setShowEditPoll] = useState(false);
+  const [editingCompetition, setEditingCompetition] = useState(null);
+  const [editingPoll, setEditingPoll] = useState(null);
 
   const fetchCompetitions = async () => {
     const { data, error } = await supabase
@@ -105,6 +108,103 @@ const StudentCouncilDashboard = ({ user }) => {
         title: "Poll Created! 📊",
         description: `${pollData.question} has been created successfully`,
       });
+    }
+  };
+
+  const handleEditCompetition = async (compData) => {
+    const { data, error } = await supabase
+      .from('competitions')
+      .update(compData)
+      .eq('id', editingCompetition.id)
+      .select();
+    if (error) {
+      toast({ title: "Error updating competition", description: error.message, variant: "destructive" });
+    } else if (data) {
+      setCompetitions(competitions.map(c => c.id === editingCompetition.id ? data[0] : c));
+      toast({ title: "Competition Updated!", description: `${compData.title} has been updated.` });
+      setShowEditComp(false);
+      setEditingCompetition(null);
+    }
+  };
+
+  const handleDeleteCompetition = async (compId) => {
+    const { error } = await supabase
+      .from('competitions')
+      .delete()
+      .eq('id', compId);
+    if (error) {
+      toast({ title: "Error deleting competition", description: error.message, variant: "destructive" });
+    } else {
+      setCompetitions(competitions.filter(c => c.id !== compId));
+      toast({ title: "Competition Deleted!" });
+    }
+  };
+
+  const handleRegisterForCompetition = async (compId) => {
+    const compToUpdate = competitions.find(comp => comp.id === compId);
+    if (!compToUpdate) return;
+    const newRegistration = {
+      user_id: user.id,
+      user_name: user.name,
+      user_email: user.email,
+      registered_at: new Date().toISOString()
+    };
+    const updatedRegistrations = [...(compToUpdate.registrations || []), newRegistration];
+    const { error } = await supabase
+      .from('competitions')
+      .update({ registrations: updatedRegistrations })
+      .eq('id', compId);
+    if (error) {
+      toast({ title: "Registration Error", description: error.message, variant: "destructive" });
+    } else {
+      setCompetitions(competitions.map(comp => comp.id === compId ? { ...comp, registrations: updatedRegistrations } : comp));
+      toast({ title: "Registration Successful! 🎉", description: "You've been registered for the competition" });
+    }
+  };
+
+  const handleEditPoll = async (pollData) => {
+    const { data, error } = await supabase
+      .from('polls')
+      .update(pollData)
+      .eq('id', editingPoll.id)
+      .select();
+    if (error) {
+      toast({ title: "Error updating poll", description: error.message, variant: "destructive" });
+    } else if (data) {
+      setPolls(polls.map(p => p.id === editingPoll.id ? data[0] : p));
+      toast({ title: "Poll Updated!", description: `${pollData.question} has been updated.` });
+      setShowEditPoll(false);
+      setEditingPoll(null);
+    }
+  };
+
+  const handleDeletePoll = async (pollId) => {
+    const { error } = await supabase
+      .from('polls')
+      .delete()
+      .eq('id', pollId);
+    if (error) {
+      toast({ title: "Error deleting poll", description: error.message, variant: "destructive" });
+    } else {
+      setPolls(polls.filter(p => p.id !== pollId));
+      toast({ title: "Poll Deleted!" });
+    }
+  };
+
+  const handleVoteInPoll = async (pollId, optionIndex) => {
+    const pollToUpdate = polls.find(p => p.id === pollId);
+    if (!pollToUpdate) return;
+    const currentVotes = pollToUpdate.votes || {};
+    const updatedVotes = { ...currentVotes, [user.id]: optionIndex };
+    const { error } = await supabase
+      .from('polls')
+      .update({ votes: updatedVotes })
+      .eq('id', pollId);
+    if (error) {
+      toast({ title: "Voting Error", description: error.message, variant: "destructive" });
+    } else {
+      setPolls(polls.map(p => p.id === pollId ? { ...p, votes: updatedVotes } : p));
+      toast({ title: "Vote Recorded! 📊", description: "Thank you for participating in the poll" });
     }
   };
 
@@ -254,7 +354,7 @@ const StudentCouncilDashboard = ({ user }) => {
                       <Button
                         size="sm"
                         variant="outline"
-                        onClick={() => setSelectedCompetition(comp)}
+                        onClick={() => { setEditingCompetition(comp); setShowEditComp(true); }}
                         className="glass-effect border-white/30 text-white hover:bg-white/20"
                       >
                         <Eye className="w-4 h-4 mr-1" />
@@ -270,6 +370,19 @@ const StudentCouncilDashboard = ({ user }) => {
                           Form
                         </Button>
                       )}
+                      <Button
+                        size="sm"
+                        variant="destructive"
+                        onClick={() => handleDeleteCompetition(comp.id)}
+                      >
+                        Delete
+                      </Button>
+                      <Button
+                        size="sm"
+                        onClick={() => handleRegisterForCompetition(comp.id)}
+                      >
+                        Register
+                      </Button>
                     </div>
                   </div>
                 </motion.div>
@@ -313,15 +426,30 @@ const StudentCouncilDashboard = ({ user }) => {
                     <span className="text-xs text-white/50">
                       Created: {new Date(poll.created_at).toLocaleDateString()}
                     </span>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={() => setSelectedPoll(poll)}
-                      className="glass-effect border-white/30 text-white hover:bg-white/20"
-                    >
-                      <Vote className="w-4 h-4 mr-1" />
-                      Results
-                    </Button>
+                    <div className="flex gap-2">
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => { setEditingPoll(poll); setShowEditPoll(true); }}
+                        className="glass-effect border-white/30 text-white hover:bg-white/20"
+                      >
+                        <Eye className="w-4 h-4 mr-1" />
+                        View
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="destructive"
+                        onClick={() => handleDeletePoll(poll.id)}
+                      >
+                        Delete
+                      </Button>
+                      <Button
+                        size="sm"
+                        onClick={() => handleVoteInPoll(poll.id, 0 /* or show options */)}
+                      >
+                        Vote
+                      </Button>
+                    </div>
                   </div>
                 </motion.div>
               ))
@@ -353,6 +481,26 @@ const StudentCouncilDashboard = ({ user }) => {
         <PollResultsModal
           poll={selectedPoll}
           onClose={() => setSelectedPoll(null)}
+        />
+      )}
+
+      {showEditComp && (
+        <CreateCompetitionModal
+          isOpen={showEditComp}
+          onClose={() => { setShowEditComp(false); setEditingCompetition(null); }}
+          onSubmit={handleEditCompetition}
+          initialData={editingCompetition}
+          isEdit={true}
+        />
+      )}
+
+      {showEditPoll && (
+        <CreatePollModal
+          isOpen={showEditPoll}
+          onClose={() => { setShowEditPoll(false); setEditingPoll(null); }}
+          onSubmit={handleEditPoll}
+          initialData={editingPoll}
+          isEdit={true}
         />
       )}
     </motion.div>
