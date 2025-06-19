@@ -179,16 +179,21 @@ const CreateCompetitionModal = ({ isOpen, onClose, onSubmit, initialData = null,
                         placeholder="Field label (e.g. Team Name)"
                         className="flex-1 bg-white/10 border border-white/20 rounded-xl p-3 text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-blue-500"
                       />
-                      <select
-                        value={field.type}
-                        onChange={e => handleFieldChange(idx, 'type', e.target.value)}
-                        className="bg-white/10 border border-white/20 rounded-xl p-3 text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-                      >
-                        <option value="text">Text</option>
-                        <option value="number">Number</option>
-                        <option value="email">Email</option>
-                        <option value="date">Date</option>
-                      </select>
+                      <div className="relative w-40">
+                        <select
+                          value={field.type}
+                          onChange={e => handleFieldChange(idx, 'type', e.target.value)}
+                          className="appearance-none bg-white/10 border border-white/20 rounded-xl p-4 pr-10 text-white focus:outline-none focus:ring-2 focus:ring-blue-500 w-full"
+                        >
+                          <option value="text">Text</option>
+                          <option value="number">Number</option>
+                          <option value="email">Email</option>
+                          <option value="date">Date</option>
+                        </select>
+                        <span className="pointer-events-none absolute right-3 top-1/2 transform -translate-y-1/2 text-white/70">
+                          ▼
+                        </span>
+                      </div>
                       <button type="button" onClick={() => handleRemoveField(idx)} className="text-red-400 hover:text-red-600">Remove</button>
                     </div>
                   ))}
