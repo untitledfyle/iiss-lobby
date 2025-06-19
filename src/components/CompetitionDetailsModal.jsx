@@ -100,24 +100,24 @@ const CompetitionDetailsModal = ({ competition, onClose }) => {
                     ))}
                   </ul>
                 ) : (
-                  <div className="overflow-x-auto">
-                    <table className="min-w-full text-white/80 text-sm border border-white/10 rounded-xl">
-                      <thead>
+                  <div className="overflow-x-auto max-w-full">
+                    <table className="min-w-full text-white/80 text-sm border border-white/10 rounded-xl bg-gray-900">
+                      <thead className="sticky top-0 bg-gray-800 z-10">
                         <tr>
-                          <th className="px-2 py-1 border-b border-white/10">Name</th>
-                          <th className="px-2 py-1 border-b border-white/10">Email</th>
+                          <th className="px-3 py-2 border-b border-white/10 text-left">Name</th>
+                          <th className="px-3 py-2 border-b border-white/10 text-left">Email</th>
                           {registrationFields.map((field, idx) => (
-                            <th key={idx} className="px-2 py-1 border-b border-white/10">{field.label}</th>
+                            <th key={idx} className="px-3 py-2 border-b border-white/10 text-left">{field.label}</th>
                           ))}
                         </tr>
                       </thead>
                       <tbody>
                         {registrations.map((reg, idx) => (
-                          <tr key={reg.user_id || idx}>
-                            <td className="px-2 py-1 border-b border-white/10">{reg.user_name || reg.user_email}</td>
-                            <td className="px-2 py-1 border-b border-white/10">{reg.user_email}</td>
+                          <tr key={reg.user_id || idx} className={idx % 2 === 0 ? 'bg-gray-800' : 'bg-gray-700'}>
+                            <td className="px-3 py-2 border-b border-white/10">{reg.user_name || reg.user_email}</td>
+                            <td className="px-3 py-2 border-b border-white/10">{reg.user_email}</td>
                             {registrationFields.map((field, fidx) => (
-                              <td key={fidx} className="px-2 py-1 border-b border-white/10">{reg.details?.[field.label] || '-'}</td>
+                              <td key={fidx} className="px-3 py-2 border-b border-white/10">{reg.details?.[field.label] || '-'}</td>
                             ))}
                           </tr>
                         ))}
