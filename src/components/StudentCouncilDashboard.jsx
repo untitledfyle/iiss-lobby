@@ -453,7 +453,7 @@ const StudentCouncilDashboard = ({ user }) => {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
         {activeTab === 'competitions' && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-8 w-full">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 w-full">
             {competitions.length === 0 ? (
               <div className="col-span-full text-center py-12">
                 <Trophy className="w-16 h-16 text-white/30 mx-auto mb-4" />
