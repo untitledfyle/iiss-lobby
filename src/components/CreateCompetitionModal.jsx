@@ -3,7 +3,6 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui/button'; // Reverted to original path
 import { X, Calendar, Link, FileText, Trophy } from 'lucide-react';
 import { Listbox } from '@headlessui/react';
-import { Selector } from 'lucide-react';
 
 const CreateCompetitionModal = ({ isOpen, onClose, onSubmit, initialData = null, isEdit = false }) => {
   const [formData, setFormData] = useState(initialData || {
@@ -194,7 +193,11 @@ const CreateCompetitionModal = ({ isOpen, onClose, onSubmit, initialData = null,
                             <>
                               <Listbox.Button className="w-full bg-white/10 border border-white/20 rounded-xl p-4 pr-10 text-left text-white focus:outline-none focus:ring-2 focus:ring-blue-500 flex items-center justify-between cursor-pointer backdrop-blur-xl">
                                 <span>{fieldTypes.find(ft => ft.value === field.type)?.label || 'Select type'}</span>
-                                <Selector className="w-4 h-4 text-white/70 ml-2" />
+                                <span className="ml-2">
+                                  <svg width="16" height="16" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M6 8L10 12L14 8" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                                  </svg>
+                                </span>
                               </Listbox.Button>
                               <Listbox.Options className="absolute mt-2 w-full z-20 bg-white/20 border border-white/20 rounded-xl shadow-lg backdrop-blur-xl text-white">
                                 {fieldTypes.map((ft) => (
