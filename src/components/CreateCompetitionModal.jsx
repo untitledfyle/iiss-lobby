@@ -9,7 +9,8 @@ const CreateCompetitionModal = ({ isOpen, onClose, onSubmit, initialData = null,
     description: '',
     deadline: '',
     form_link: '',
-    category: 'academic'
+    category: 'academic',
+    registration_fields: []
   });
 
   React.useEffect(() => {
@@ -30,10 +31,35 @@ const CreateCompetitionModal = ({ isOpen, onClose, onSubmit, initialData = null,
         description: '',
         deadline: '',
         form_link: '',
-        category: 'academic'
+        category: 'academic',
+        registration_fields: []
       });
       onClose();
     }
+  };
+
+  const handleAddField = () => {
+    setFormData({
+      ...formData,
+      registration_fields: [
+        ...formData.registration_fields,
+        { label: '', type: 'text' }
+      ]
+    });
+  };
+
+  const handleFieldChange = (idx, key, value) => {
+    const updatedFields = formData.registration_fields.map((field, i) =>
+      i === idx ? { ...field, [key]: value } : field
+    );
+    setFormData({ ...formData, registration_fields: updatedFields });
+  };
+
+  const handleRemoveField = (idx) => {
+    setFormData({
+      ...formData,
+      registration_fields: formData.registration_fields.filter((_, i) => i !== idx)
+    });
   };
 
   const categories = [
@@ -155,6 +181,38 @@ const CreateCompetitionModal = ({ isOpen, onClose, onSubmit, initialData = null,
                 <p className="text-white/50 text-xs mt-1">
                   If provided, students can register through this Google Form
                 </p>
+              </div>
+
+              <div>
+                <label className="block text-white/80 text-sm font-medium mb-2 flex items-center">
+                  <FileText className="w-4 h-4 mr-2" />
+                  Registration Fields (for students to fill)
+                </label>
+                <div className="space-y-3">
+                  {formData.registration_fields.map((field, idx) => (
+                    <div key={idx} className="flex gap-2 items-center">
+                      <input
+                        type="text"
+                        value={field.label}
+                        onChange={e => handleFieldChange(idx, 'label', e.target.value)}
+                        placeholder="Field label (e.g. Team Name)"
+                        className="flex-1 bg-white/10 border border-white/20 rounded-xl p-2 text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      />
+                      <select
+                        value={field.type}
+                        onChange={e => handleFieldChange(idx, 'type', e.target.value)}
+                        className="bg-white/10 border border-white/20 rounded-xl p-2 text-white focus:outline-none"
+                      >
+                        <option value="text">Text</option>
+                        <option value="number">Number</option>
+                        <option value="email">Email</option>
+                        <option value="date">Date</option>
+                      </select>
+                      <button type="button" onClick={() => handleRemoveField(idx)} className="text-red-400 hover:text-red-600">Remove</button>
+                    </div>
+                  ))}
+                  <button type="button" onClick={handleAddField} className="mt-2 px-3 py-1 bg-blue-500 text-white rounded-xl hover:bg-blue-600">+ Add Field</button>
+                </div>
               </div>
 
               <div className="flex justify-end space-x-4 pt-4">
