@@ -1,7 +1,8 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import CompetitionCard from '@/components/CompetitionCard';
-import { Trophy } from 'lucide-react';
+import { Trophy, CheckCircle, Calendar, Users } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 
 const CompetitionsView = ({ competitions, user, onRegister }) => {
   if (competitions.length === 0) {
@@ -17,12 +18,64 @@ const CompetitionsView = ({ competitions, user, onRegister }) => {
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
       {competitions.map((comp) => (
-        <CompetitionCard
+        <motion.div
           key={comp.id}
-          competition={comp}
-          user={user}
-          onRegister={onRegister}
-        />
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          whileHover={{ scale: 1.02 }}
+          className="glass-effect rounded-2xl p-6 card-hover bg-white text-gray-900 shadow border border-gray-200"
+        >
+          <div className="flex items-start justify-between mb-4">
+            <div className="flex items-center space-x-3">
+              <div className={`w-12 h-12 bg-gradient-to-r ${categoryColors[comp.category] || categoryColors.academic} rounded-xl flex items-center justify-center`}>
+                <Trophy className="w-6 h-6 text-white" />
+              </div>
+              <div>
+                <h3 className="text-xl font-bold text-gray-900">{comp.title}</h3>
+                <span className="inline-block bg-gray-200 text-gray-700 px-2 py-1 rounded-full text-xs capitalize">
+                  {comp.category}
+                </span>
+              </div>
+            </div>
+            {comp.isRegistered && (
+              <div className="flex items-center space-x-1 text-green-500">
+                <CheckCircle className="w-5 h-5" />
+                <span className="text-sm font-medium">Registered</span>
+              </div>
+            )}
+          </div>
+          <p className="text-gray-700 mb-4 line-clamp-3">{comp.description}</p>
+          <div className="flex items-center space-x-4 text-gray-500 text-sm mb-6">
+            <div className="flex items-center space-x-1">
+              <Calendar className="w-4 h-4" />
+              <span>Due: {new Date(comp.deadline).toLocaleDateString()}</span>
+            </div>
+            <div className="flex items-center space-x-1">
+              <Users className="w-4 h-4" />
+              <span>{comp.regCount} registered</span>
+            </div>
+          </div>
+          <div className="flex space-x-3">
+            <Button
+              onClick={() => onRegister(comp)}
+              disabled={comp.isExpired}
+              className={`flex-1 font-semibold py-2 rounded-xl transition-all ${
+                comp.isRegistered
+                  ? 'bg-green-500 hover:bg-green-600 text-white'
+                  : comp.isExpired
+                  ? 'bg-gray-400 cursor-not-allowed text-white'
+                  : 'bg-gradient-to-r from-yellow-400 to-orange-500 hover:from-yellow-500 hover:to-orange-600 text-white'
+              }`}
+            >
+              {comp.isRegistered ? 'Registered ✓' : comp.isExpired ? 'Expired' : 'Register Now'}
+            </Button>
+          </div>
+          {comp.isExpired && (
+            <p className="text-red-500 text-sm mt-2 text-center">
+              Registration deadline has passed
+            </p>
+          )}
+        </motion.div>
       ))}
     </div>
   );

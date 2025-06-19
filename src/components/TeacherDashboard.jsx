@@ -260,17 +260,17 @@ const TeacherDashboard = ({ user }) => {
                 <motion.div
                   key={comp.id}
                   whileHover={{ scale: 1.02 }}
-                  className="glass-effect rounded-xl p-3 sm:p-4 border border-white/10"
+                  className="glass-effect rounded-xl p-3 sm:p-4 border border-white/10 bg-white text-gray-900 shadow"
                 >
                   <div className="flex justify-between items-start mb-2">
-                    <h3 className="font-semibold text-white text-sm sm:text-base">{comp.title}</h3>
-                    <span className="text-xs text-white/60 bg-white/10 px-2 py-1 rounded-full">
+                    <h3 className="font-semibold text-gray-900 text-sm sm:text-base">{comp.title}</h3>
+                    <span className="text-xs text-gray-600 bg-gray-200 px-2 py-1 rounded-full">
                       {comp.registrations?.length || 0} registered
                     </span>
                   </div>
-                  <p className="text-white/70 text-xs sm:text-sm mb-3 line-clamp-2">{comp.description}</p>
+                  <p className="text-gray-700 text-xs sm:text-sm mb-3 line-clamp-2">{comp.description}</p>
                   <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
-                    <span className="text-xs text-white/50">
+                    <span className="text-xs text-gray-500">
                       Due: {new Date(comp.deadline).toLocaleDateString()}
                     </span>
                     <div className="flex gap-2">
@@ -278,7 +278,7 @@ const TeacherDashboard = ({ user }) => {
                         size="sm"
                         variant="outline"
                         onClick={() => setSelectedCompetition(comp)}
-                        className="glass-effect border-white/30 text-white hover:bg-white/20 text-xs px-2 py-1"
+                        className="glass-effect border-gray-300 text-gray-900 hover:bg-gray-200 text-xs px-2 py-1"
                       >
                         <Eye className="w-3 h-3 sm:w-4 sm:h-4 mr-1" />
                         View
@@ -322,23 +322,23 @@ const TeacherDashboard = ({ user }) => {
                 <motion.div
                   key={poll.id}
                   whileHover={{ scale: 1.02 }}
-                  className="glass-effect rounded-xl p-3 sm:p-4 border border-white/10"
+                  className="glass-effect rounded-xl p-3 sm:p-4 border border-white/10 bg-white text-gray-900 shadow"
                 >
                   <div className="flex justify-between items-start mb-2">
-                    <h3 className="font-semibold text-white text-sm sm:text-base line-clamp-2">{poll.question}</h3>
-                    <span className="text-xs text-white/60 bg-white/10 px-2 py-1 rounded-full">
+                    <h3 className="font-semibold text-gray-900 text-sm sm:text-base line-clamp-2">{poll.question}</h3>
+                    <span className="text-xs text-gray-600 bg-gray-200 px-2 py-1 rounded-full">
                       {Object.keys(poll.votes || {}).length} votes
                     </span>
                   </div>
                   <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
-                    <span className="text-xs text-white/50">
+                    <span className="text-xs text-gray-500">
                       Created: {new Date(poll.created_at).toLocaleDateString()}
                     </span>
                     <Button
                       size="sm"
                       variant="outline"
                       onClick={() => setSelectedPoll(poll)}
-                      className="glass-effect border-white/30 text-white hover:bg-white/20 text-xs px-2 py-1"
+                      className="glass-effect border-gray-300 text-gray-900 hover:bg-gray-200 text-xs px-2 py-1"
                     >
                       <Vote className="w-3 h-3 sm:w-4 sm:h-4 mr-1" />
                       Results

@@ -108,7 +108,7 @@ const CreateCompetitionModal = ({ isOpen, onClose, onSubmit, initialData = null,
                   type="text"
                   value={formData.title}
                   onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                  className="w-full bg-white/10 border border-white/20 rounded-xl p-4 text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full bg-white border border-gray-300 rounded-xl p-4 text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
                   placeholder="Enter competition title..."
                   required
                 />
@@ -143,7 +143,7 @@ const CreateCompetitionModal = ({ isOpen, onClose, onSubmit, initialData = null,
                 <textarea
                   value={formData.description}
                   onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                  className="w-full bg-white/10 border border-white/20 rounded-xl p-4 text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
+                  className="w-full bg-white border border-gray-300 rounded-xl p-4 text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
                   placeholder="Describe the competition details, rules, and requirements..."
                   rows={4}
                   required
@@ -159,7 +159,7 @@ const CreateCompetitionModal = ({ isOpen, onClose, onSubmit, initialData = null,
                   type="datetime-local"
                   value={formData.deadline}
                   onChange={(e) => setFormData({ ...formData, deadline: e.target.value })}
-                  className="w-full bg-white/10 border border-white/20 rounded-xl p-4 text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full bg-white border border-gray-300 rounded-xl p-4 text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
                   required
                 />
               </div>
@@ -177,12 +177,12 @@ const CreateCompetitionModal = ({ isOpen, onClose, onSubmit, initialData = null,
                         value={field.label}
                         onChange={e => handleFieldChange(idx, 'label', e.target.value)}
                         placeholder="Field label (e.g. Team Name)"
-                        className="flex-1 bg-white/10 border border-white/20 rounded-xl p-2 text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="flex-1 bg-white border border-gray-300 rounded-xl p-2 text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
                       />
                       <select
                         value={field.type}
                         onChange={e => handleFieldChange(idx, 'type', e.target.value)}
-                        className="bg-white/10 border border-white/20 rounded-xl p-2 text-white focus:outline-none"
+                        className="bg-white border border-gray-300 rounded-xl p-2 text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
                       >
                         <option value="text">Text</option>
                         <option value="number">Number</option>
