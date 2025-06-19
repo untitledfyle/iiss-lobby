@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui/button'; // Reverted to original path
 import { X, Calendar, Link, FileText, Trophy } from 'lucide-react';
+import { Listbox } from '@headlessui/react';
+import { Selector } from 'lucide-react';
 
 const CreateCompetitionModal = ({ isOpen, onClose, onSubmit, initialData = null, isEdit = false }) => {
   const [formData, setFormData] = useState(initialData || {
@@ -65,6 +67,13 @@ const CreateCompetitionModal = ({ isOpen, onClose, onSubmit, initialData = null,
     { value: 'sports', label: 'Sports', color: 'from-green-400 to-green-600' },
     { value: 'arts', label: 'Arts & Culture', color: 'from-purple-400 to-purple-600' },
     { value: 'technology', label: 'Technology', color: 'from-orange-400 to-orange-600' }
+  ];
+
+  const fieldTypes = [
+    { value: 'text', label: 'Text' },
+    { value: 'number', label: 'Number' },
+    { value: 'email', label: 'Email' },
+    { value: 'date', label: 'Date' },
   ];
 
   return (
@@ -180,19 +189,31 @@ const CreateCompetitionModal = ({ isOpen, onClose, onSubmit, initialData = null,
                         className="flex-1 bg-white/10 border border-white/20 rounded-xl p-3 text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-blue-500"
                       />
                       <div className="relative w-40">
-                        <select
-                          value={field.type}
-                          onChange={e => handleFieldChange(idx, 'type', e.target.value)}
-                          className="appearance-none bg-white/10 border border-white/20 rounded-xl p-4 pr-10 text-white focus:outline-none focus:ring-2 focus:ring-blue-500 w-full"
-                        >
-                          <option value="text">Text</option>
-                          <option value="number">Number</option>
-                          <option value="email">Email</option>
-                          <option value="date">Date</option>
-                        </select>
-                        <span className="pointer-events-none absolute right-3 top-1/2 transform -translate-y-1/2 text-white/70">
-                          ▼
-                        </span>
+                        <Listbox value={field.type} onChange={val => handleFieldChange(idx, 'type', val)}>
+                          {({ open }) => (
+                            <>
+                              <Listbox.Button className="w-full bg-white/10 border border-white/20 rounded-xl p-4 pr-10 text-left text-white focus:outline-none focus:ring-2 focus:ring-blue-500 flex items-center justify-between cursor-pointer backdrop-blur-xl">
+                                <span>{fieldTypes.find(ft => ft.value === field.type)?.label || 'Select type'}</span>
+                                <Selector className="w-4 h-4 text-white/70 ml-2" />
+                              </Listbox.Button>
+                              <Listbox.Options className="absolute mt-2 w-full z-20 bg-white/20 border border-white/20 rounded-xl shadow-lg backdrop-blur-xl text-white">
+                                {fieldTypes.map((ft) => (
+                                  <Listbox.Option
+                                    key={ft.value}
+                                    value={ft.value}
+                                    className={({ active, selected }) =>
+                                      `cursor-pointer select-none px-4 py-2 ${
+                                        active ? 'bg-white/30 text-white' : 'text-white/90'
+                                      } ${selected ? 'font-semibold' : ''}`
+                                    }
+                                  >
+                                    {ft.label}
+                                  </Listbox.Option>
+                                ))}
+                              </Listbox.Options>
+                            </>
+                          )}
+                        </Listbox>
                       </div>
                       <button type="button" onClick={() => handleRemoveField(idx)} className="text-red-400 hover:text-red-600">Remove</button>
                     </div>
