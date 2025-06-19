@@ -115,6 +115,19 @@ const TeacherDashboard = ({ user }) => {
     }
   };
 
+  const handleDeleteCompetition = async (compId) => {
+    const { error } = await supabase
+      .from('competitions')
+      .delete()
+      .eq('id', compId);
+    if (error) {
+      toast({ title: "Error deleting competition", description: error.message, variant: "destructive" });
+    } else {
+      setCompetitions(competitions.filter(c => c.id !== compId));
+      toast({ title: "Competition Deleted!" });
+    }
+  };
+
   const totalRegistrations = competitions.reduce((acc, comp) => acc + (comp.registrations?.length || 0), 0);
   const totalVotesInPolls = polls.reduce((acc, poll) => acc + Object.keys(poll.votes || {}).length, 0);
 
@@ -264,23 +277,20 @@ const TeacherDashboard = ({ user }) => {
                       <Button
                         size="sm"
                         variant="outline"
-                        // Pass the entire competition object including registrations
-                        onClick={() => setSelectedCompetition(comp)} 
+                        onClick={() => setSelectedCompetition(comp)}
                         className="glass-effect border-white/30 text-white hover:bg-white/20 text-xs px-2 py-1"
                       >
                         <Eye className="w-3 h-3 sm:w-4 sm:h-4 mr-1" />
                         View
                       </Button>
-                      {comp.form_link && (
-                        <Button
-                          size="sm"
-                          onClick={() => window.open(comp.form_link, '_blank')}
-                          className="bg-green-500 hover:bg-green-600 text-white text-xs px-2 py-1"
-                        >
-                          <ExternalLink className="w-3 h-3 sm:w-4 sm:h-4 mr-1" />
-                          Form
-                        </Button>
-                      )}
+                      <Button
+                        size="sm"
+                        variant="destructive"
+                        onClick={() => handleDeleteCompetition(comp.id)}
+                        className="text-xs px-2 py-1"
+                      >
+                        Delete
+                      </Button>
                     </div>
                   </div>
                 </motion.div>
