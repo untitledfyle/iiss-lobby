@@ -663,12 +663,12 @@ const StudentCouncilDashboard = ({ user }) => {
 
       {registrationForm.isOpen && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-xl p-8 w-full max-w-md shadow-xl">
-            <h2 className="text-xl font-bold mb-4 text-gray-900">Competition Registration</h2>
+          <div className="glass-effect bg-white/20 backdrop-blur-xl rounded-xl p-8 w-full max-w-md shadow-xl border border-white/30">
+            <h2 className="text-xl font-bold mb-4 text-white drop-shadow">Competition Registration</h2>
             <form onSubmit={e => { e.preventDefault(); handleRegistrationFormSubmit(); }} className="space-y-4">
               {registrationForm.fields.map((field, idx) => (
                 <div key={idx}>
-                  <label className="block text-gray-900 mb-1 font-medium">{field.label}</label>
+                  <label className="block text-white mb-1 font-medium drop-shadow">{field.label}</label>
                   <input
                     type={field.type}
                     value={registrationForm.values[field.label] || ''}
@@ -676,14 +676,14 @@ const StudentCouncilDashboard = ({ user }) => {
                       ...registrationForm,
                       values: { ...registrationForm.values, [field.label]: e.target.value }
                     })}
-                    className="w-full border rounded p-2 bg-white text-gray-900 focus:ring-2 focus:ring-blue-500"
+                    className="w-full border rounded p-2 bg-white/80 text-gray-900 focus:ring-2 focus:ring-blue-500 placeholder-gray-700"
                     required
                   />
                 </div>
               ))}
               <div className="flex justify-end gap-2">
-                <button type="button" onClick={() => setRegistrationForm({ isOpen: false, competition: null, fields: [], values: {} })} className="px-4 py-2 bg-gray-200 text-gray-900 rounded hover:bg-gray-300">Cancel</button>
-                <button type="submit" className="px-4 py-2 bg-gradient-to-r from-yellow-400 to-orange-500 text-white rounded font-semibold hover:from-yellow-500 hover:to-orange-600">Register</button>
+                <button type="button" onClick={() => setRegistrationForm({ isOpen: false, competition: null, fields: [], values: {} })} className="px-4 py-2 bg-white/30 text-white rounded hover:bg-white/40">Cancel</button>
+                <button type="submit" className="px-4 py-2 bg-gradient-to-r from-yellow-400 to-orange-500 text-white rounded font-semibold hover:from-yellow-500 hover:to-orange-600 shadow">Register</button>
               </div>
             </form>
           </div>

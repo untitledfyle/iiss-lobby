@@ -23,7 +23,7 @@ const CompetitionsView = ({ competitions, user, onRegister }) => {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           whileHover={{ scale: 1.02 }}
-          className="glass-effect rounded-2xl p-6 card-hover bg-white text-gray-900 shadow border border-gray-200"
+          className="glass-effect rounded-2xl p-6 card-hover bg-white/20 backdrop-blur-xl text-white shadow border border-white/20"
         >
           <div className="flex items-start justify-between mb-4">
             <div className="flex items-center space-x-3">
@@ -31,21 +31,21 @@ const CompetitionsView = ({ competitions, user, onRegister }) => {
                 <Trophy className="w-6 h-6 text-white" />
               </div>
               <div>
-                <h3 className="text-xl font-bold text-gray-900">{comp.title}</h3>
-                <span className="inline-block bg-gray-200 text-gray-700 px-2 py-1 rounded-full text-xs capitalize">
+                <h3 className="text-xl font-bold text-white drop-shadow">{comp.title}</h3>
+                <span className="inline-block bg-white/10 text-white/80 px-2 py-1 rounded-full text-xs capitalize drop-shadow">
                   {comp.category}
                 </span>
               </div>
             </div>
             {comp.isRegistered && (
-              <div className="flex items-center space-x-1 text-green-500">
+              <div className="flex items-center space-x-1 text-green-400 drop-shadow">
                 <CheckCircle className="w-5 h-5" />
                 <span className="text-sm font-medium">Registered</span>
               </div>
             )}
           </div>
-          <p className="text-gray-700 mb-4 line-clamp-3">{comp.description}</p>
-          <div className="flex items-center space-x-4 text-gray-500 text-sm mb-6">
+          <p className="text-white/80 mb-4 line-clamp-3 drop-shadow">{comp.description}</p>
+          <div className="flex items-center space-x-4 text-white/60 text-sm mb-6 drop-shadow">
             <div className="flex items-center space-x-1">
               <Calendar className="w-4 h-4" />
               <span>Due: {new Date(comp.deadline).toLocaleDateString()}</span>
@@ -71,7 +71,7 @@ const CompetitionsView = ({ competitions, user, onRegister }) => {
             </Button>
           </div>
           {comp.isExpired && (
-            <p className="text-red-500 text-sm mt-2 text-center">
+            <p className="text-red-400 text-sm mt-2 text-center drop-shadow">
               Registration deadline has passed
             </p>
           )}

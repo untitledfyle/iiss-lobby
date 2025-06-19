@@ -260,17 +260,17 @@ const TeacherDashboard = ({ user }) => {
                 <motion.div
                   key={comp.id}
                   whileHover={{ scale: 1.02 }}
-                  className="glass-effect rounded-xl p-3 sm:p-4 border border-white/10 bg-white text-gray-900 shadow"
+                  className="glass-effect rounded-xl p-3 sm:p-4 border border-white/10 bg-white/20 backdrop-blur-xl text-white shadow"
                 >
                   <div className="flex justify-between items-start mb-2">
-                    <h3 className="font-semibold text-gray-900 text-sm sm:text-base">{comp.title}</h3>
-                    <span className="text-xs text-gray-600 bg-gray-200 px-2 py-1 rounded-full">
+                    <h3 className="font-semibold text-white text-sm sm:text-base drop-shadow">{comp.title}</h3>
+                    <span className="text-xs text-white/80 bg-white/10 px-2 py-1 rounded-full drop-shadow">
                       {comp.registrations?.length || 0} registered
                     </span>
                   </div>
-                  <p className="text-gray-700 text-xs sm:text-sm mb-3 line-clamp-2">{comp.description}</p>
+                  <p className="text-white/80 text-xs sm:text-sm mb-3 line-clamp-2 drop-shadow">{comp.description}</p>
                   <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
-                    <span className="text-xs text-gray-500">
+                    <span className="text-xs text-white/60 drop-shadow">
                       Due: {new Date(comp.deadline).toLocaleDateString()}
                     </span>
                     <div className="flex gap-2">
@@ -322,16 +322,16 @@ const TeacherDashboard = ({ user }) => {
                 <motion.div
                   key={poll.id}
                   whileHover={{ scale: 1.02 }}
-                  className="glass-effect rounded-xl p-3 sm:p-4 border border-white/10 bg-white text-gray-900 shadow"
+                  className="glass-effect rounded-xl p-3 sm:p-4 border border-white/10 bg-white/20 backdrop-blur-xl text-white shadow"
                 >
                   <div className="flex justify-between items-start mb-2">
-                    <h3 className="font-semibold text-gray-900 text-sm sm:text-base line-clamp-2">{poll.question}</h3>
-                    <span className="text-xs text-gray-600 bg-gray-200 px-2 py-1 rounded-full">
+                    <h3 className="font-semibold text-white text-sm sm:text-base drop-shadow">{poll.question}</h3>
+                    <span className="text-xs text-white/80 bg-white/10 px-2 py-1 rounded-full drop-shadow">
                       {Object.keys(poll.votes || {}).length} votes
                     </span>
                   </div>
                   <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
-                    <span className="text-xs text-gray-500">
+                    <span className="text-xs text-white/60 drop-shadow">
                       Created: {new Date(poll.created_at).toLocaleDateString()}
                     </span>
                     <Button
