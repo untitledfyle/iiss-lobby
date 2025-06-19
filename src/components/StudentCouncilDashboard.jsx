@@ -32,6 +32,7 @@ import PollCard from '@/components/PollCard';
 import { supabase } from '@/lib/supabaseClient';
 import ForumView from '@/components/StudentDashboard/ForumView';
 import CompetitionsView from '@/components/StudentDashboard/CompetitionsView';
+import CompetitionCard from '@/components/CompetitionCard';
 
 const StudentCouncilDashboard = ({ user }) => {
   const [competitions, setCompetitions] = useState([]);
@@ -452,11 +453,33 @@ const StudentCouncilDashboard = ({ user }) => {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
         {activeTab === 'competitions' && (
-          <CompetitionsView
-            competitions={competitions}
-            user={user}
-            onRegister={(comp) => handleRegisterForCompetition(comp.id)}
-          />
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            {competitions.length === 0 ? (
+              <div className="col-span-full text-center py-12">
+                <Trophy className="w-16 h-16 text-white/30 mx-auto mb-4" />
+                <p className="text-white/60 text-lg">No competitions available</p>
+                <p className="text-white/40">Check back later for new competitions!</p>
+              </div>
+            ) : (
+              competitions.map((comp) => (
+                <div key={comp.id} className="relative">
+                  <CompetitionCard
+                    competition={comp}
+                    user={user}
+                    onRegister={() => handleRegisterForCompetition(comp.id)}
+                  />
+                  <div className="absolute top-4 right-4 flex gap-2 z-10">
+                    <Button size="icon" variant="outline" className="bg-white/20 hover:bg-white/30 text-white border-white/30" onClick={() => { setEditingCompetition(comp); setShowEditComp(true); }}>
+                      <Eye className="w-4 h-4" />
+                    </Button>
+                    <Button size="icon" variant="destructive" className="bg-white/20 hover:bg-white/30 text-white border-white/30" onClick={() => handleDeleteCompetition(comp.id)}>
+                      Delete
+                    </Button>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
         )}
 
         {activeTab === 'polls' && (
