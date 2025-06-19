@@ -191,7 +191,7 @@ const CreateCompetitionModal = ({ isOpen, onClose, onSubmit, initialData = null,
                         <Listbox value={field.type} onChange={val => handleFieldChange(idx, 'type', val)}>
                           {({ open }) => (
                             <>
-                              <Listbox.Button className="w-full bg-white/10 border border-white/20 rounded-xl p-4 pr-10 text-left text-white focus:outline-none focus:ring-2 focus:ring-blue-500 flex items-center justify-between cursor-pointer backdrop-blur-xl">
+                              <Listbox.Button className="w-full bg-white/10 border border-white/20 rounded-xl p-4 h-14 pr-10 text-left text-white focus:outline-none focus:ring-2 focus:ring-blue-500 flex items-center justify-between cursor-pointer backdrop-blur-xl">
                                 <span>{fieldTypes.find(ft => ft.value === field.type)?.label || 'Select type'}</span>
                                 <span className="ml-2">
                                   <svg width="16" height="16" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">

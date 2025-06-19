@@ -451,82 +451,82 @@ const StudentCouncilDashboard = ({ user }) => {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
         {activeTab === 'competitions' && (
-          <motion.div
-            initial={{ opacity: 0, x: -50 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ delay: 0.3 }}
-            className="glass-effect rounded-2xl p-6"
-          >
-            <h2 className="text-2xl font-bold text-white mb-6 flex items-center">
-              <Trophy className="w-6 h-6 mr-2 text-yellow-400" />
-              Competitions
-            </h2>
-            
-            <div className="space-y-4 max-h-[500px] overflow-y-auto pr-2">
-              {competitions.length === 0 ? (
-                <div className="text-center py-8">
-                  <Trophy className="w-12 h-12 text-white/30 mx-auto mb-4" />
-                  <p className="text-white/60">No competitions created yet</p>
-                  <p className="text-white/40 text-sm">Create your first competition to get started!</p>
-                </div>
-              ) : (
-                competitions.map((comp) => (
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            {competitions.length === 0 ? (
+              <div className="col-span-full text-center py-12">
+                <Trophy className="w-16 h-16 text-white/30 mx-auto mb-4" />
+                <p className="text-white/60 text-lg">No competitions created yet</p>
+                <p className="text-white/40">Create your first competition to get started!</p>
+              </div>
+            ) : (
+              competitions.map((comp) => {
+                const isExpired = new Date(comp.deadline) < new Date();
+                return (
                   <motion.div
                     key={comp.id}
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
                     whileHover={{ scale: 1.02 }}
-                    className="glass-effect rounded-xl p-4 border border-white/10"
+                    className="glass-effect rounded-2xl p-6 card-hover bg-white/20 backdrop-blur-xl text-white shadow border border-white/20"
                   >
-                    <div className="flex justify-between items-start mb-2">
-                      <h3 className="font-semibold text-white">{comp.title}</h3>
-                      <span className="text-xs text-white/60 bg-white/10 px-2 py-1 rounded-full">
+                    <div className="flex items-start justify-between mb-4">
+                      <div className="flex items-center space-x-3">
+                        <div className={`w-12 h-12 bg-gradient-to-r from-yellow-400 to-orange-500 rounded-xl flex items-center justify-center`}>
+                          <Trophy className="w-6 h-6 text-white" />
+                        </div>
+                        <div>
+                          <h3 className="text-xl font-bold text-white drop-shadow">{comp.title}</h3>
+                          <span className="inline-block bg-white/10 text-white/80 px-2 py-1 rounded-full text-xs capitalize drop-shadow">
+                            {comp.category}
+                          </span>
+                        </div>
+                      </div>
+                      <span className="text-xs text-white/80 bg-white/10 px-2 py-1 rounded-full drop-shadow">
                         {comp.registrations?.length || 0} registered
                       </span>
                     </div>
-                    <p className="text-white/70 text-sm mb-3 line-clamp-2">{comp.description}</p>
-                    <div className="flex justify-between items-center">
-                      <span className="text-xs text-white/50">
-                        Due: {new Date(comp.deadline).toLocaleDateString()}
-                      </span>
-                      <div className="flex gap-2">
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={() => { setEditingCompetition(comp); setShowEditComp(true); }}
-                          className="glass-effect border-white/30 text-white hover:bg-white/20"
-                        >
-                          <Eye className="w-4 h-4 mr-1" />
-                          View
-                        </Button>
-                        {comp.form_link && (
-                          <Button
-                            size="sm"
-                            onClick={() => window.open(comp.form_link, '_blank')}
-                            className="bg-green-500 hover:bg-green-600 text-white"
-                          >
-                            <ExternalLink className="w-4 h-4 mr-1" />
-                            Form
-                          </Button>
-                        )}
-                        <Button
-                          size="sm"
-                          variant="destructive"
-                          onClick={() => handleDeleteCompetition(comp.id)}
-                        >
-                          Delete
-                        </Button>
-                        <Button
-                          size="sm"
-                          onClick={() => handleRegisterForCompetition(comp.id)}
-                        >
-                          Register
-                        </Button>
+                    <p className="text-white/80 mb-4 line-clamp-3 drop-shadow">{comp.description}</p>
+                    <div className="flex items-center space-x-4 text-white/60 text-sm mb-6 drop-shadow">
+                      <div className="flex items-center space-x-1">
+                        <Calendar className="w-4 h-4" />
+                        <span>Due: {new Date(comp.deadline).toLocaleDateString()}</span>
                       </div>
                     </div>
+                    <div className="flex gap-2 mt-2">
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => { setEditingCompetition(comp); setShowEditComp(true); }}
+                        className="glass-effect border-white/30 text-white hover:bg-white/20"
+                      >
+                        <Eye className="w-4 h-4 mr-1" />
+                        Edit
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="destructive"
+                        onClick={() => handleDeleteCompetition(comp.id)}
+                      >
+                        Delete
+                      </Button>
+                      <Button
+                        size="sm"
+                        onClick={() => handleRegisterForCompetition(comp.id)}
+                        className="bg-gradient-to-r from-yellow-400 to-orange-500 hover:from-yellow-500 hover:to-orange-600 text-white"
+                      >
+                        Register
+                      </Button>
+                    </div>
+                    {isExpired && (
+                      <p className="text-red-400 text-sm mt-2 text-center drop-shadow">
+                        Registration deadline has passed
+                      </p>
+                    )}
                   </motion.div>
-                ))
-              )}
-            </div>
-          </motion.div>
+                );
+              })
+            )}
+          </div>
         )}
 
         {activeTab === 'polls' && (
