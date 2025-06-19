@@ -462,21 +462,12 @@ const StudentCouncilDashboard = ({ user }) => {
               </div>
             ) : (
               competitions.map((comp) => (
-                <div key={comp.id} className="relative">
-                  <CompetitionCard
-                    competition={comp}
-                    user={user}
-                    onRegister={() => handleRegisterForCompetition(comp.id)}
-                  />
-                  <div className="absolute top-4 right-4 flex gap-2 z-10">
-                    <Button size="icon" variant="outline" className="bg-white/20 hover:bg-white/30 text-white border-white/30" onClick={() => { setEditingCompetition(comp); setShowEditComp(true); }}>
-                      <Eye className="w-4 h-4" />
-                    </Button>
-                    <Button size="icon" variant="destructive" className="bg-white/20 hover:bg-white/30 text-white border-white/30" onClick={() => handleDeleteCompetition(comp.id)}>
-                      Delete
-                    </Button>
-                  </div>
-                </div>
+                <CompetitionCard
+                  key={comp.id}
+                  competition={comp}
+                  user={user}
+                  onRegister={() => handleRegisterForCompetition(comp.id)}
+                />
               ))
             )}
           </div>
