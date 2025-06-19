@@ -8,7 +8,6 @@ const CreateCompetitionModal = ({ isOpen, onClose, onSubmit, initialData = null,
     title: '',
     description: '',
     deadline: '',
-    form_link: '',
     category: 'academic',
     registration_fields: []
   });
@@ -30,7 +29,6 @@ const CreateCompetitionModal = ({ isOpen, onClose, onSubmit, initialData = null,
         title: '',
         description: '',
         deadline: '',
-        form_link: '',
         category: 'academic',
         registration_fields: []
       });
@@ -164,23 +162,6 @@ const CreateCompetitionModal = ({ isOpen, onClose, onSubmit, initialData = null,
                   className="w-full bg-white/10 border border-white/20 rounded-xl p-4 text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
                   required
                 />
-              </div>
-
-              <div>
-                <label className="block text-white/80 text-sm font-medium mb-2 flex items-center">
-                  <Link className="w-4 h-4 mr-2" />
-                  Google Form Registration Link (Optional)
-                </label>
-                <input
-                  type="url"
-                  value={formData.form_link}
-                  onChange={(e) => setFormData({ ...formData, form_link: e.target.value })}
-                  className="w-full bg-white/10 border border-white/20 rounded-xl p-4 text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  placeholder="https://forms.google.com/..."
-                />
-                <p className="text-white/50 text-xs mt-1">
-                  If provided, students can register through this Google Form
-                </p>
               </div>
 
               <div>

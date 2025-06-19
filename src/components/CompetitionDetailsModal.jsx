@@ -5,6 +5,7 @@ import { X, Users, Calendar, ExternalLink, Trophy } from 'lucide-react';
 
 const CompetitionDetailsModal = ({ competition, onClose }) => {
   const registrations = competition?.registrations || [];
+  const registrationFields = competition?.registration_fields || [];
 
   if (!competition) return null;
 
@@ -87,19 +88,42 @@ const CompetitionDetailsModal = ({ competition, onClose }) => {
                 <h3 className="text-lg font-semibold text-white mb-3 flex items-center">
                   <Users className="w-5 h-5 mr-2 text-green-400" /> Registered Students ({registrations.length})
                 </h3>
-
                 {registrations.length === 0 ? (
                   <p className="text-white/60">No students registered yet.</p>
-                ) : (
+                ) : registrationFields.length === 0 ? (
                   <ul className="space-y-2 max-h-40 overflow-y-auto custom-scrollbar">
                     {registrations.map((reg, index) => (
-                      // Ensure reg.user_id exists or use a unique key
                       <li key={reg.user_id || index} className="flex items-center justify-between text-white/80">
                         <span>{reg.user_name}</span>
                         <span className="text-sm text-white/60">{reg.user_email}</span>
                       </li>
                     ))}
                   </ul>
+                ) : (
+                  <div className="overflow-x-auto">
+                    <table className="min-w-full text-white/80 text-sm border border-white/10 rounded-xl">
+                      <thead>
+                        <tr>
+                          <th className="px-2 py-1 border-b border-white/10">Name</th>
+                          <th className="px-2 py-1 border-b border-white/10">Email</th>
+                          {registrationFields.map((field, idx) => (
+                            <th key={idx} className="px-2 py-1 border-b border-white/10">{field.label}</th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {registrations.map((reg, idx) => (
+                          <tr key={reg.user_id || idx}>
+                            <td className="px-2 py-1 border-b border-white/10">{reg.user_name || reg.user_email}</td>
+                            <td className="px-2 py-1 border-b border-white/10">{reg.user_email}</td>
+                            {registrationFields.map((field, fidx) => (
+                              <td key={fidx} className="px-2 py-1 border-b border-white/10">{reg.details?.[field.label] || '-'}</td>
+                            ))}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
                 )}
               </div>
 
