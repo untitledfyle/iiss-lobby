@@ -1,4 +1,3 @@
-
 import React from 'react';
 import { motion } from 'framer-motion';
 import { toast } from '@/components/ui/use-toast';
@@ -51,7 +50,7 @@ const PollCard = ({ poll, user, onVote }) => {
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       whileHover={{ scale: 1.02 }}
-      className="glass-effect rounded-2xl p-6 card-hover"
+      className="glass-effect rounded-2xl p-6 card-hover w-full"
     >
       <div className="flex items-start justify-between mb-4">
         <div className="flex items-center space-x-3">
