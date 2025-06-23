@@ -48,7 +48,7 @@ const StudentCouncilDashboard = ({ user }) => {
   const [editingPoll, setEditingPoll] = useState(null);
   const [forumPosts, setForumPosts] = useState([]);
   const [activeTab, setActiveTab] = useState('competitions');
-  const [registrationDialog, setRegistrationDialog] = useState({ isOpen: false, competition: null });
+  const [registrationDialog, setRegistrationDialog] = useState({ isOpen: false, competition: null, action: null });
   const [registrationForm, setRegistrationForm] = useState({ isOpen: false, competition: null, fields: [], values: {} });
 
   const fetchCompetitions = async () => {
@@ -192,7 +192,35 @@ const StudentCouncilDashboard = ({ user }) => {
       });
       return;
     }
-    setRegistrationDialog({ isOpen: true, competition });
+    // Show confirmation dialog for simple registration
+    setRegistrationDialog({ isOpen: true, competition, action: 'register' });
+  };
+
+  const handleConfirmRegistration = async () => {
+    const competition = registrationDialog.competition;
+    if (!competition) return;
+    
+    const newRegistration = {
+      user_id: user.id,
+      user_email: user.email,
+      registered_at: new Date().toISOString(),
+      details: {}
+    };
+    const updatedRegistrations = [...(competition.registrations || []), newRegistration];
+    const { error } = await supabase
+      .from('competitions')
+      .update({ registrations: updatedRegistrations })
+      .eq('id', competition.id);
+    if (error) {
+      toast({ title: "Registration Error", description: error.message, variant: "destructive" });
+    } else {
+      setCompetitions(competitions.map(c => c.id === competition.id ? { ...c, registrations: updatedRegistrations } : c));
+      toast({ title: "Successfully Registered! 🎉", description: "You have been registered for the competition." });
+      if (competition.form_link) {
+        window.open(competition.form_link, '_blank');
+      }
+    }
+    setRegistrationDialog({ isOpen: false, competition: null, action: null });
   };
 
   const handleRegistrationFormSubmit = async () => {
@@ -453,23 +481,109 @@ const StudentCouncilDashboard = ({ user }) => {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
         {activeTab === 'competitions' && (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 w-full">
-            {competitions.length === 0 ? (
-              <div className="col-span-full text-center py-12">
-                <Trophy className="w-16 h-16 text-white/30 mx-auto mb-4" />
-                <p className="text-white/60 text-lg">No competitions available</p>
-                <p className="text-white/40">Check back later for new competitions!</p>
-              </div>
-            ) : (
-              competitions.map((comp) => (
-                <CompetitionCard
-                  key={comp.id}
-                  competition={comp}
-                  user={user}
-                  onRegister={() => handleRegisterForCompetition(comp.id)}
-                />
-              ))
-            )}
+          <div className="col-span-full">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 w-full">
+              {competitions.length === 0 ? (
+                <div className="col-span-full text-center py-12">
+                  <Trophy className="w-16 h-16 text-white/30 mx-auto mb-4" />
+                  <p className="text-white/60 text-lg">No competitions available</p>
+                  <p className="text-white/40">Check back later for new competitions!</p>
+                </div>
+              ) : (
+                competitions.map((comp) => (
+                  <motion.div
+                    key={comp.id}
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    whileHover={{ scale: 1.02 }}
+                    className="glass-effect rounded-2xl p-6 card-hover w-full"
+                  >
+                    <div className="flex items-start justify-between mb-4">
+                      <div className="flex items-center space-x-3">
+                        <div className={`w-12 h-12 bg-gradient-to-r ${
+                          comp.category === 'academic' ? 'from-blue-400 to-blue-600' :
+                          comp.category === 'sports' ? 'from-green-400 to-green-600' :
+                          comp.category === 'arts' ? 'from-purple-400 to-purple-600' :
+                          comp.category === 'technology' ? 'from-orange-400 to-orange-600' :
+                          'from-gray-400 to-gray-600'
+                        } rounded-xl flex items-center justify-center`}>
+                          <Trophy className="w-6 h-6 text-white" />
+                        </div>
+                        <div>
+                          <h3 className="text-xl font-bold text-white">{comp.title}</h3>
+                          <span className="inline-block bg-white/20 text-white/80 px-2 py-1 rounded-full text-xs capitalize">
+                            {comp.category}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <p className="text-white/80 mb-4 line-clamp-3">{comp.description}</p>
+
+                    <div className="flex items-center space-x-4 text-white/60 text-sm mb-6">
+                      <div className="flex items-center space-x-1">
+                        <Calendar className="w-4 h-4" />
+                        <span>Due: {new Date(comp.deadline).toLocaleDateString()}</span>
+                      </div>
+                      <div className="flex items-center space-x-1">
+                        <Users className="w-4 h-4" />
+                        <span>{comp.registrations?.length || 0} registered</span>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-col sm:flex-row gap-3">
+                      <Button
+                        onClick={() => handleRegisterForCompetition(comp.id)}
+                        disabled={new Date(comp.deadline) < new Date()}
+                        className={`flex-1 font-semibold py-2 rounded-xl transition-all ${
+                          new Date(comp.deadline) < new Date()
+                            ? 'bg-gray-500 cursor-not-allowed text-white'
+                            : 'bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white'
+                        }`}
+                      >
+                        {new Date(comp.deadline) < new Date() ? 'Expired' : 'Register'}
+                      </Button>
+                      
+                      <Button
+                        onClick={() => setSelectedCompetition(comp)}
+                        variant="outline"
+                        className="glass-effect border-white/30 text-white hover:bg-white/20"
+                      >
+                        <Eye className="w-4 h-4" />
+                      </Button>
+                      
+                      <Button
+                        onClick={() => { setEditingCompetition(comp); setShowEditComp(true); }}
+                        variant="outline"
+                        className="glass-effect border-white/30 text-white hover:bg-white/20"
+                      >
+                        Edit
+                      </Button>
+                      
+                      <Button
+                        onClick={() => {
+                          setRegistrationDialog({ 
+                            isOpen: true, 
+                            competition: comp,
+                            action: 'delete'
+                          });
+                        }}
+                        variant="destructive"
+                        className="bg-red-500 hover:bg-red-600 text-white"
+                      >
+                        Delete
+                      </Button>
+                    </div>
+
+                    {new Date(comp.deadline) < new Date() && (
+                      <p className="text-red-400 text-sm mt-2 text-center">
+                        Registration deadline has passed
+                      </p>
+                    )}
+                  </motion.div>
+                ))
+              )}
+            </div>
           </div>
         )}
 
@@ -574,20 +688,31 @@ const StudentCouncilDashboard = ({ user }) => {
       <AlertDialog 
         open={registrationDialog.isOpen} 
         onOpenChange={(isOpen) => {
-          if (!isOpen) setRegistrationDialog({ isOpen: false, competition: null });
+          if (!isOpen) setRegistrationDialog({ isOpen: false, competition: null, action: null });
         }}
       >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Confirm Registration</AlertDialogTitle>
+            <AlertDialogTitle>
+              {registrationDialog.action === 'delete' ? 'Confirm Deletion' : 'Confirm Registration'}
+            </AlertDialogTitle>
             <AlertDialogDescription>
               {registrationDialog.competition && (
                 <>
-                  Are you sure you want to register for "{registrationDialog.competition.title}"?
-                  {registrationDialog.competition.form_link && (
-                    <p className="mt-2">
-                      After registration, you'll be redirected to the registration form to provide additional details.
-                    </p>
+                  {registrationDialog.action === 'delete' ? (
+                    <>
+                      Are you sure you want to delete "{registrationDialog.competition.title}"? 
+                      This action cannot be undone and will remove all registrations.
+                    </>
+                  ) : (
+                    <>
+                      Are you sure you want to register for "{registrationDialog.competition.title}"?
+                      {registrationDialog.competition.form_link && (
+                        <p className="mt-2">
+                          After registration, you'll be redirected to the registration form to provide additional details.
+                        </p>
+                      )}
+                    </>
                   )}
                 </>
               )}
@@ -596,10 +721,22 @@ const StudentCouncilDashboard = ({ user }) => {
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
             <AlertDialogAction
-              onClick={() => setRegistrationDialog({ isOpen: false, competition: null })}
-              className="bg-gradient-to-r from-green-400 to-green-600 hover:from-green-500 hover:to-green-700 text-white"
+              onClick={async () => {
+                if (registrationDialog.action === 'delete') {
+                  handleDeleteCompetition(registrationDialog.competition.id);
+                  setRegistrationDialog({ isOpen: false, competition: null, action: null });
+                } else {
+                  // Handle registration using existing function
+                  await handleConfirmRegistration();
+                }
+              }}
+              className={`${
+                registrationDialog.action === 'delete' 
+                  ? 'bg-red-500 hover:bg-red-600 text-white' 
+                  : 'bg-gradient-to-r from-green-400 to-green-600 hover:from-green-500 hover:to-green-700 text-white'
+              }`}
             >
-              Confirm Registration
+              {registrationDialog.action === 'delete' ? 'Delete Competition' : 'Confirm Registration'}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
