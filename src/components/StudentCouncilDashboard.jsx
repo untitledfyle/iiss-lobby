@@ -12,7 +12,8 @@ import {
   Eye,
   Vote,
   ShieldCheck,
-  MessageSquare
+  MessageSquare,
+  CheckCircle
 } from 'lucide-react';
 import {
   AlertDialog,
@@ -608,9 +609,86 @@ const StudentCouncilDashboard = ({ user }) => {
                 </div>
               ) : (
                 polls.map((poll) => (
-                  <div key={poll.id} className="glass-effect rounded-2xl p-6 card-hover w-full flex flex-col h-full">
-                    <PollCard poll={poll} user={user} onVote={handleVoteInPoll} />
-                    <div className="flex gap-2 mt-4">
+                  <motion.div
+                    key={poll.id}
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    whileHover={{ scale: 1.02 }}
+                    className="glass-effect rounded-2xl p-6 card-hover w-full flex flex-col h-full"
+                  >
+                    <div className="flex items-start justify-between mb-4">
+                      <div className="flex items-center space-x-3">
+                        <div className="w-12 h-12 bg-gradient-to-r from-blue-400 to-purple-500 rounded-xl flex items-center justify-center">
+                          <BarChart3 className="w-6 h-6 text-white" />
+                        </div>
+                        <div>
+                          <h3 className="text-xl font-bold text-white">{poll.question}</h3>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="flex items-center space-x-4 text-white/60 text-sm mb-6">
+                      <div className="flex items-center space-x-1">
+                        <Users className="w-4 h-4" />
+                        <span>{Object.keys(poll.votes || {}).length} votes</span>
+                      </div>
+                      <span>•</span>
+                      <span>Created {new Date(poll.created_at).toLocaleDateString()}</span>
+                    </div>
+                    <div className="space-y-3 mb-4">
+                      {poll.options.map((option, index) => {
+                        const voteCount = Object.values(poll.votes || {}).filter(vote => vote === index).length;
+                        const totalVotes = Object.keys(poll.votes || {}).length;
+                        const percentage = totalVotes === 0 ? 0 : (voteCount / totalVotes) * 100;
+                        const hasVoted = poll.votes && poll.votes[user.id] !== undefined;
+                        const userVote = poll.votes?.[user.id];
+                        const isUserChoice = hasVoted && userVote === index;
+                        const colors = [
+                          'from-blue-400 to-blue-600',
+                          'from-green-400 to-green-600',
+                          'from-purple-400 to-purple-600',
+                          'from-yellow-400 to-yellow-600',
+                          'from-red-400 to-red-600',
+                          'from-indigo-400 to-indigo-600'
+                        ];
+                        return (
+                          <motion.div
+                            key={index}
+                            whileHover={!hasVoted ? { scale: 1.02 } : {}}
+                            className={`relative overflow-hidden rounded-xl border-2 transition-all ${
+                              isUserChoice
+                                ? 'border-green-400 bg-green-400/20'
+                                : hasVoted
+                                ? 'border-white/20 bg-white/5'
+                                : 'border-white/20 bg-white/10 hover:border-white/40 cursor-pointer'
+                            }`}
+                            onClick={() => !hasVoted && handleVoteInPoll(poll.id, index)}
+                          >
+                            {hasVoted && (
+                              <motion.div
+                                initial={{ width: 0 }}
+                                animate={{ width: `${percentage}%` }}
+                                transition={{ duration: 1, delay: index * 0.1 }}
+                                className={`absolute inset-y-0 left-0 bg-gradient-to-r ${colors[index % colors.length]} opacity-30`}
+                              />
+                            )}
+                            <div className="relative p-4 flex justify-between items-center">
+                              <span className="text-white font-medium">{option}</span>
+                              {hasVoted && (
+                                <div className="flex items-center space-x-2">
+                                  <span className="text-white/80 text-sm">{voteCount}</span>
+                                  <span className="text-white/60 text-sm">({percentage.toFixed(1)}%)</span>
+                                  {isUserChoice && <CheckCircle className="w-4 h-4 text-green-400" />}
+                                </div>
+                              )}
+                            </div>
+                          </motion.div>
+                        );
+                      })}
+                    </div>
+                    {!poll.votes || poll.votes[user.id] === undefined ? (
+                      <p className="text-white/60 text-sm mb-4 text-center">Click on an option to vote</p>
+                    ) : null}
+                    <div className="flex gap-2 mt-auto">
                       <Button size="sm" variant="outline" className="glass-effect border-white/30 text-white hover:bg-white/20" onClick={() => { setEditingPoll(poll); setShowEditPoll(true); }}>
                         Edit
                       </Button>
@@ -621,7 +699,7 @@ const StudentCouncilDashboard = ({ user }) => {
                         View Results
                       </Button>
                     </div>
-                  </div>
+                  </motion.div>
                 ))
               )}
             </div>
