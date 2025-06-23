@@ -165,6 +165,7 @@ const StudentCouncilDashboard = ({ user }) => {
       .delete()
       .eq('id', compId);
     if (error) {
+      console.error('Supabase delete error:', error);
       toast({ title: "Error deleting competition", description: error.message, variant: "destructive" });
     } else {
       setCompetitions(competitions.filter(c => c.id !== compId));

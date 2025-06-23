@@ -337,6 +337,33 @@ const StudentDashboard = ({ user }) => {
         </AlertDialogContent>
       </AlertDialog>
 
+      <AlertDialog 
+        open={deleteDialog.isOpen} 
+        onOpenChange={(isOpen) => {
+          if (!isOpen) setDeleteDialog({ isOpen: false, competition: null });
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Confirm Deletion</AlertDialogTitle>
+            <AlertDialogDescription>
+              {deleteDialog.competition && (
+                <>Are you sure you want to delete "{deleteDialog.competition.title}"? This action cannot be undone.</>
+              )}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => handleDeleteCompetition(deleteDialog.competition.id)}
+              className="bg-red-500 hover:bg-red-600 text-white"
+            >
+              Delete Competition
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
       {registrationForm.isOpen && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
           <div className="glass-effect bg-white/20 backdrop-blur-xl rounded-xl p-8 w-full max-w-md shadow-xl border border-white/30">
@@ -376,33 +403,6 @@ const StudentDashboard = ({ user }) => {
           </div>
         </div>
       )}
-
-      <AlertDialog 
-        open={deleteDialog.isOpen} 
-        onOpenChange={(isOpen) => {
-          if (!isOpen) setDeleteDialog({ isOpen: false, competition: null });
-        }}
-      >
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Confirm Deletion</AlertDialogTitle>
-            <AlertDialogDescription>
-              {deleteDialog.competition && (
-                <>Are you sure you want to delete "{deleteDialog.competition.title}"? This action cannot be undone.</>
-              )}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction
-              onClick={() => handleDeleteCompetition(deleteDialog.competition.id)}
-              className="bg-red-500 hover:bg-red-600 text-white"
-            >
-              Delete Competition
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
     </motion.div>
   );
 };
