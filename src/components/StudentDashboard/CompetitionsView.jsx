@@ -4,7 +4,7 @@ import CompetitionCard from '@/components/CompetitionCard';
 import { Trophy, CheckCircle, Calendar, Users } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
-const CompetitionsView = ({ competitions, user, onRegister }) => {
+const CompetitionsView = ({ competitions, user, onRegister, onDelete }) => {
   const categoryColors = {
     academic: 'from-blue-400 to-blue-600',
     sports: 'from-green-400 to-green-600',
@@ -80,6 +80,13 @@ const CompetitionsView = ({ competitions, user, onRegister }) => {
                 }`}
               >
                 {isRegistered ? 'Registered ✓' : isExpired ? 'Expired' : 'Register Now'}
+              </Button>
+              <Button
+                onClick={() => onDelete(comp)}
+                variant="destructive"
+                className="bg-red-500 hover:bg-red-600 text-white"
+              >
+                Delete
               </Button>
             </div>
             {isExpired && (

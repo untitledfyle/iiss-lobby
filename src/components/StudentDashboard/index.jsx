@@ -27,6 +27,7 @@ const StudentDashboard = ({ user }) => {
   const [loadingData, setLoadingData] = useState(true);
   const [registrationDialog, setRegistrationDialog] = useState({ isOpen: false, competition: null });
   const [registrationForm, setRegistrationForm] = useState({ isOpen: false, competition: null, fields: [], values: {} });
+  const [deleteDialog, setDeleteDialog] = useState({ isOpen: false, competition: null });
 
   const fetchData = async (tableName, setDataFunction, errorMessage) => {
     const { data, error } = await supabase
@@ -211,6 +212,20 @@ const StudentDashboard = ({ user }) => {
     }
   };
 
+  const handleDeleteCompetition = async (compId) => {
+    const { error } = await supabase
+      .from('competitions')
+      .delete()
+      .eq('id', compId);
+    if (error) {
+      toast({ title: "Error deleting competition", description: error.message, variant: "destructive" });
+    } else {
+      setCompetitions(competitions.filter(c => c.id !== compId));
+      toast({ title: "Competition Deleted!" });
+    }
+    setDeleteDialog({ isOpen: false, competition: null });
+  };
+
   if (loadingData) {
      return (
       <div className="min-h-screen flex items-center justify-center">
@@ -269,6 +284,7 @@ const StudentDashboard = ({ user }) => {
             competitions={competitions} 
             user={user} 
             onRegister={handleRegisterForCompetition} 
+            onDelete={(comp) => setDeleteDialog({ isOpen: true, competition: comp })}
           />
         )}
         {activeTab === 'polls' && (
@@ -360,6 +376,33 @@ const StudentDashboard = ({ user }) => {
           </div>
         </div>
       )}
+
+      <AlertDialog 
+        open={deleteDialog.isOpen} 
+        onOpenChange={(isOpen) => {
+          if (!isOpen) setDeleteDialog({ isOpen: false, competition: null });
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Confirm Deletion</AlertDialogTitle>
+            <AlertDialogDescription>
+              {deleteDialog.competition && (
+                <>Are you sure you want to delete "{deleteDialog.competition.title}"? This action cannot be undone.</>
+              )}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => handleDeleteCompetition(deleteDialog.competition.id)}
+              className="bg-red-500 hover:bg-red-600 text-white"
+            >
+              Delete Competition
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </motion.div>
   );
 };
