@@ -608,9 +608,9 @@ const StudentCouncilDashboard = ({ user }) => {
                 </div>
               ) : (
                 polls.map((poll) => (
-                  <div key={poll.id} className="relative flex flex-col h-full">
+                  <div key={poll.id} className="glass-effect rounded-2xl p-6 card-hover w-full flex flex-col h-full">
                     <PollCard poll={poll} user={user} onVote={handleVoteInPoll} />
-                    <div className="flex gap-2 mt-2">
+                    <div className="flex gap-2 mt-4">
                       <Button size="sm" variant="outline" className="glass-effect border-white/30 text-white hover:bg-white/20" onClick={() => { setEditingPoll(poll); setShowEditPoll(true); }}>
                         Edit
                       </Button>
