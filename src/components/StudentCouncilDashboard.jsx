@@ -599,25 +599,25 @@ const StudentCouncilDashboard = ({ user }) => {
               <BarChart3 className="w-6 h-6 mr-2 text-blue-400" />
               Polls
             </h2>
-            <div className="space-y-4 max-h-[500px] overflow-y-auto pr-2">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 max-h-[500px] overflow-y-auto pr-2">
               {polls.length === 0 ? (
-                <div className="text-center py-8">
+                <div className="col-span-full text-center py-8">
                   <BarChart3 className="w-12 h-12 text-white/30 mx-auto mb-4" />
                   <p className="text-white/60">No polls created yet</p>
                   <p className="text-white/40 text-sm">Create your first poll to gather feedback!</p>
                 </div>
               ) : (
                 polls.map((poll) => (
-                  <div key={poll.id} className="relative">
+                  <div key={poll.id} className="relative flex flex-col h-full">
                     <PollCard poll={poll} user={user} onVote={handleVoteInPoll} />
                     <div className="flex gap-2 mt-2">
-                      <Button size="sm" variant="outline" onClick={() => { setEditingPoll(poll); setShowEditPoll(true); }}>
+                      <Button size="sm" variant="outline" className="glass-effect border-white/30 text-white hover:bg-white/20" onClick={() => { setEditingPoll(poll); setShowEditPoll(true); }}>
                         Edit
                       </Button>
-                      <Button size="sm" variant="destructive" onClick={() => handleDeletePoll(poll.id)}>
+                      <Button size="sm" className="bg-red-500 hover:bg-red-600 text-white" variant="destructive" onClick={() => handleDeletePoll(poll.id)}>
                         Delete
                       </Button>
-                      <Button size="sm" onClick={() => setSelectedPoll(poll)}>
+                      <Button size="sm" className="glass-effect border-white/30 text-white hover:bg-white/20" variant="outline" onClick={() => setSelectedPoll(poll)}>
                         View Results
                       </Button>
                     </div>
