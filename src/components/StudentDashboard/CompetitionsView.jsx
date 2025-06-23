@@ -5,6 +5,13 @@ import { Trophy, CheckCircle, Calendar, Users } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 const CompetitionsView = ({ competitions, user, onRegister }) => {
+  const categoryColors = {
+    academic: 'from-blue-400 to-blue-600',
+    sports: 'from-green-400 to-green-600',
+    arts: 'from-purple-400 to-purple-600',
+    technology: 'from-orange-400 to-orange-600'
+  };
+
   if (competitions.length === 0) {
     return (
       <div className="col-span-full text-center py-12">
@@ -17,66 +24,72 @@ const CompetitionsView = ({ competitions, user, onRegister }) => {
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-      {competitions.map((comp) => (
-        <motion.div
-          key={comp.id}
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          whileHover={{ scale: 1.02 }}
-          className="glass-effect rounded-2xl p-6 card-hover bg-white/20 backdrop-blur-xl text-white shadow border border-white/20"
-        >
-          <div className="flex items-start justify-between mb-4">
-            <div className="flex items-center space-x-3">
-              <div className={`w-12 h-12 bg-gradient-to-r ${categoryColors[comp.category] || categoryColors.academic} rounded-xl flex items-center justify-center`}>
-                <Trophy className="w-6 h-6 text-white" />
+      {competitions.map((comp) => {
+        const isRegistered = comp.registrations?.some(reg => reg.user_id === user.id);
+        const isExpired = new Date(comp.deadline) < new Date();
+        const regCount = comp.registrations?.length || 0;
+
+        return (
+          <motion.div
+            key={comp.id}
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            whileHover={{ scale: 1.02 }}
+            className="glass-effect rounded-2xl p-6 card-hover bg-white/20 backdrop-blur-xl text-white shadow border border-white/20"
+          >
+            <div className="flex items-start justify-between mb-4">
+              <div className="flex items-center space-x-3">
+                <div className={`w-12 h-12 bg-gradient-to-r ${categoryColors[comp.category] || categoryColors.academic} rounded-xl flex items-center justify-center`}>
+                  <Trophy className="w-6 h-6 text-white" />
+                </div>
+                <div>
+                  <h3 className="text-xl font-bold text-white drop-shadow">{comp.title}</h3>
+                  <span className="inline-block bg-white/10 text-white/80 px-2 py-1 rounded-full text-xs capitalize drop-shadow">
+                    {comp.category}
+                  </span>
+                </div>
               </div>
-              <div>
-                <h3 className="text-xl font-bold text-white drop-shadow">{comp.title}</h3>
-                <span className="inline-block bg-white/10 text-white/80 px-2 py-1 rounded-full text-xs capitalize drop-shadow">
-                  {comp.category}
-                </span>
+              {isRegistered && (
+                <div className="flex items-center space-x-1 text-green-400 drop-shadow">
+                  <CheckCircle className="w-5 h-5" />
+                  <span className="text-sm font-medium">Registered</span>
+                </div>
+              )}
+            </div>
+            <p className="text-white/80 mb-4 line-clamp-3 drop-shadow">{comp.description}</p>
+            <div className="flex items-center space-x-4 text-white/60 text-sm mb-6 drop-shadow">
+              <div className="flex items-center space-x-1">
+                <Calendar className="w-4 h-4" />
+                <span>Due: {new Date(comp.deadline).toLocaleDateString()}</span>
+              </div>
+              <div className="flex items-center space-x-1">
+                <Users className="w-4 h-4" />
+                <span>{regCount} registered</span>
               </div>
             </div>
-            {comp.isRegistered && (
-              <div className="flex items-center space-x-1 text-green-400 drop-shadow">
-                <CheckCircle className="w-5 h-5" />
-                <span className="text-sm font-medium">Registered</span>
-              </div>
+            <div className="flex space-x-3">
+              <Button
+                onClick={() => onRegister(comp)}
+                disabled={isExpired}
+                className={`flex-1 font-semibold py-2 rounded-xl transition-all ${
+                  isRegistered
+                    ? 'bg-green-500 hover:bg-green-600 text-white'
+                    : isExpired
+                    ? 'bg-gray-400 cursor-not-allowed text-white'
+                    : 'bg-gradient-to-r from-yellow-400 to-orange-500 hover:from-yellow-500 hover:to-orange-600 text-white'
+                }`}
+              >
+                {isRegistered ? 'Registered ✓' : isExpired ? 'Expired' : 'Register Now'}
+              </Button>
+            </div>
+            {isExpired && (
+              <p className="text-red-400 text-sm mt-2 text-center drop-shadow">
+                Registration deadline has passed
+              </p>
             )}
-          </div>
-          <p className="text-white/80 mb-4 line-clamp-3 drop-shadow">{comp.description}</p>
-          <div className="flex items-center space-x-4 text-white/60 text-sm mb-6 drop-shadow">
-            <div className="flex items-center space-x-1">
-              <Calendar className="w-4 h-4" />
-              <span>Due: {new Date(comp.deadline).toLocaleDateString()}</span>
-            </div>
-            <div className="flex items-center space-x-1">
-              <Users className="w-4 h-4" />
-              <span>{comp.regCount} registered</span>
-            </div>
-          </div>
-          <div className="flex space-x-3">
-            <Button
-              onClick={() => onRegister(comp)}
-              disabled={comp.isExpired}
-              className={`flex-1 font-semibold py-2 rounded-xl transition-all ${
-                comp.isRegistered
-                  ? 'bg-green-500 hover:bg-green-600 text-white'
-                  : comp.isExpired
-                  ? 'bg-gray-400 cursor-not-allowed text-white'
-                  : 'bg-gradient-to-r from-yellow-400 to-orange-500 hover:from-yellow-500 hover:to-orange-600 text-white'
-              }`}
-            >
-              {comp.isRegistered ? 'Registered ✓' : comp.isExpired ? 'Expired' : 'Register Now'}
-            </Button>
-          </div>
-          {comp.isExpired && (
-            <p className="text-red-400 text-sm mt-2 text-center drop-shadow">
-              Registration deadline has passed
-            </p>
-          )}
-        </motion.div>
-      ))}
+          </motion.div>
+        );
+      })}
     </div>
   );
 };

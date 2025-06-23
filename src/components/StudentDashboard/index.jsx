@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { supabase } from '@/lib/supabaseClient';
@@ -9,6 +8,16 @@ import CompetitionsView from '@/components/StudentDashboard/CompetitionsView';
 import PollsView from '@/components/StudentDashboard/PollsView';
 import ForumView from '@/components/StudentDashboard/ForumView';
 import { Loader2 } from 'lucide-react';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 const StudentDashboard = ({ user }) => {
   const [competitions, setCompetitions] = useState([]);
@@ -16,6 +25,8 @@ const StudentDashboard = ({ user }) => {
   const [forumPosts, setForumPosts] = useState([]);
   const [activeTab, setActiveTab] = useState('competitions');
   const [loadingData, setLoadingData] = useState(true);
+  const [registrationDialog, setRegistrationDialog] = useState({ isOpen: false, competition: null });
+  const [registrationForm, setRegistrationForm] = useState({ isOpen: false, competition: null, fields: [], values: {} });
 
   const fetchData = async (tableName, setDataFunction, errorMessage) => {
     const { data, error } = await supabase
@@ -44,33 +55,90 @@ const StudentDashboard = ({ user }) => {
     }
   }, [user]);
 
-  const handleRegisterForCompetition = async (compId) => {
-    const compToUpdate = competitions.find(comp => comp.id === compId);
+  const handleRegisterForCompetition = async (comp) => {
+    const compToUpdate = competitions.find(c => c.id === comp.id);
     if (!compToUpdate) return;
 
+    // Check if already registered
+    if (compToUpdate.registrations?.some(reg => reg.user_id === user.id)) {
+      toast({ title: "Already Registered", description: "You are already registered for this competition.", variant: "destructive" });
+      return;
+    }
+
+    // Check if deadline has passed
+    if (new Date(compToUpdate.deadline) < new Date()) {
+      toast({ title: "Registration Closed", description: "The registration deadline for this competition has passed.", variant: "destructive" });
+      return;
+    }
+
+    // Check if competition has registration fields
+    if (compToUpdate.registration_fields && compToUpdate.registration_fields.length > 0) {
+      setRegistrationForm({
+        isOpen: true,
+        competition: compToUpdate,
+        fields: compToUpdate.registration_fields,
+        values: compToUpdate.registration_fields.reduce((acc, f) => ({ ...acc, [f.label]: '' }), {})
+      });
+      return;
+    }
+
+    // Show confirmation dialog for simple registration
+    setRegistrationDialog({ isOpen: true, competition: compToUpdate });
+  };
+
+  const handleConfirmRegistration = async () => {
+    const competition = registrationDialog.competition;
+    if (!competition) return;
+    
     const newRegistration = {
       user_id: user.id,
       user_name: user.name,
       user_email: user.email,
-      registered_at: new Date().toISOString()
+      registered_at: new Date().toISOString(),
+      details: {}
     };
-    
-    const updatedRegistrations = [...(compToUpdate.registrations || []), newRegistration];
-
+    const updatedRegistrations = [...(competition.registrations || []), newRegistration];
     const { error } = await supabase
       .from('competitions')
       .update({ registrations: updatedRegistrations })
-      .eq('id', compId);
-
+      .eq('id', competition.id);
     if (error) {
       toast({ title: "Registration Error", description: error.message, variant: "destructive" });
     } else {
-      setCompetitions(competitions.map(comp => comp.id === compId ? { ...comp, registrations: updatedRegistrations } : comp));
-      toast({
-        title: "Registration Successful! 🎉",
-        description: "You've been registered for the competition",
-      });
+      setCompetitions(competitions.map(c => c.id === competition.id ? { ...c, registrations: updatedRegistrations } : c));
+      toast({ title: "Successfully Registered! 🎉", description: "You have been registered for the competition." });
+      if (competition.form_link) {
+        window.open(competition.form_link, '_blank');
+      }
     }
+    setRegistrationDialog({ isOpen: false, competition: null });
+  };
+
+  const handleRegistrationFormSubmit = async () => {
+    const competition = registrationForm.competition;
+    if (!competition) return;
+    const newRegistration = {
+      user_id: user.id,
+      user_name: user.name,
+      user_email: user.email,
+      registered_at: new Date().toISOString(),
+      details: registrationForm.values
+    };
+    const updatedRegistrations = [...(competition.registrations || []), newRegistration];
+    const { error } = await supabase
+      .from('competitions')
+      .update({ registrations: updatedRegistrations })
+      .eq('id', competition.id);
+    if (error) {
+      toast({ title: "Registration Error", description: error.message, variant: "destructive" });
+    } else {
+      setCompetitions(competitions.map(c => c.id === competition.id ? { ...c, registrations: updatedRegistrations } : c));
+      toast({ title: "Successfully Registered! 🎉", description: "You have been registered for the competition." });
+      if (competition.form_link) {
+        window.open(competition.form_link, '_blank');
+      }
+    }
+    setRegistrationForm({ isOpen: false, competition: null, fields: [], values: {} });
   };
 
   const handleVoteInPoll = async (pollId, optionIndex) => {
@@ -218,6 +286,80 @@ const StudentDashboard = ({ user }) => {
           />
         )}
       </motion.div>
+
+      <AlertDialog 
+        open={registrationDialog.isOpen} 
+        onOpenChange={(isOpen) => {
+          if (!isOpen) setRegistrationDialog({ isOpen: false, competition: null });
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Confirm Registration</AlertDialogTitle>
+            <AlertDialogDescription>
+              {registrationDialog.competition && (
+                <>
+                  Are you sure you want to register for "{registrationDialog.competition.title}"?
+                  {registrationDialog.competition.form_link && (
+                    <p className="mt-2">
+                      After registration, you'll be redirected to the registration form to provide additional details.
+                    </p>
+                  )}
+                </>
+              )}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={handleConfirmRegistration}
+              className="bg-gradient-to-r from-green-400 to-green-600 hover:from-green-500 hover:to-green-700 text-white"
+            >
+              Confirm Registration
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      {registrationForm.isOpen && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+          <div className="glass-effect bg-white/20 backdrop-blur-xl rounded-xl p-8 w-full max-w-md shadow-xl border border-white/30">
+            <h2 className="text-xl font-bold mb-4 text-white drop-shadow">Competition Registration</h2>
+            <form onSubmit={e => { e.preventDefault(); handleRegistrationFormSubmit(); }} className="space-y-4">
+              {registrationForm.fields.map((field, idx) => (
+                <div key={idx}>
+                  <label className="block text-white mb-1 font-medium drop-shadow">{field.label}</label>
+                  <input
+                    type={field.type}
+                    value={registrationForm.values[field.label] || ''}
+                    onChange={e => setRegistrationForm({
+                      ...registrationForm,
+                      values: { ...registrationForm.values, [field.label]: e.target.value }
+                    })}
+                    className="w-full border rounded p-2 bg-white/80 text-gray-900 focus:ring-2 focus:ring-blue-500 placeholder-gray-700"
+                    required
+                  />
+                </div>
+              ))}
+              <div className="flex justify-end gap-2">
+                <button 
+                  type="button" 
+                  onClick={() => setRegistrationForm({ isOpen: false, competition: null, fields: [], values: {} })} 
+                  className="px-4 py-2 bg-white/30 text-white rounded hover:bg-white/40"
+                >
+                  Cancel
+                </button>
+                <button 
+                  type="submit" 
+                  className="px-4 py-2 bg-gradient-to-r from-yellow-400 to-orange-500 text-white rounded font-semibold hover:from-yellow-500 hover:to-orange-600 shadow"
+                >
+                  Register
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </motion.div>
   );
 };
