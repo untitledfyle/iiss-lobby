@@ -10,6 +10,7 @@ const CreateCompetitionModal = ({ isOpen, onClose, onSubmit, initialData = null,
     description: '',
     deadline: '',
     category: 'academic',
+    grade_range: { min: 1, max: 12 },
     registration_fields: []
   });
 
@@ -31,6 +32,7 @@ const CreateCompetitionModal = ({ isOpen, onClose, onSubmit, initialData = null,
         description: '',
         deadline: '',
         category: 'academic',
+        grade_range: { min: 1, max: 12 },
         registration_fields: []
       });
       onClose();
@@ -170,6 +172,58 @@ const CreateCompetitionModal = ({ isOpen, onClose, onSubmit, initialData = null,
                   className="w-full bg-white/10 border border-white/20 rounded-xl p-4 text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
                   required
                 />
+              </div>
+
+              <div>
+                <label className="block text-white/80 text-sm font-medium mb-2">
+                  Eligible Grade Range *
+                </label>
+                <div className="flex items-center space-x-4">
+                  <div className="flex-1">
+                    <label className="block text-white/60 text-xs mb-1">Minimum Grade</label>
+                    <select
+                      value={formData.grade_range.min}
+                      onChange={(e) => setFormData({ 
+                        ...formData, 
+                        grade_range: { 
+                          ...formData.grade_range, 
+                          min: parseInt(e.target.value) 
+                        } 
+                      })}
+                      className="w-full bg-white/10 border border-white/20 rounded-xl p-3 text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    >
+                      {Array.from({ length: 12 }, (_, i) => i + 1).map(grade => (
+                        <option key={grade} value={grade} className="bg-gray-800 text-white">
+                          Grade {grade}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div className="text-white/60 text-lg font-bold">to</div>
+                  <div className="flex-1">
+                    <label className="block text-white/60 text-xs mb-1">Maximum Grade</label>
+                    <select
+                      value={formData.grade_range.max}
+                      onChange={(e) => setFormData({ 
+                        ...formData, 
+                        grade_range: { 
+                          ...formData.grade_range, 
+                          max: parseInt(e.target.value) 
+                        } 
+                      })}
+                      className="w-full bg-white/10 border border-white/20 rounded-xl p-3 text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    >
+                      {Array.from({ length: 12 }, (_, i) => i + 1).map(grade => (
+                        <option key={grade} value={grade} className="bg-gray-800 text-white">
+                          Grade {grade}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+                <p className="text-white/50 text-xs mt-2">
+                  Only students in grades {formData.grade_range.min}-{formData.grade_range.max} can register for this competition
+                </p>
               </div>
 
               <div>
