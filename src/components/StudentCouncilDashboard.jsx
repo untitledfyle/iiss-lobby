@@ -706,6 +706,156 @@ const StudentCouncilDashboard = ({ user }) => {
           </motion.div>
         )}
       </div>
+
+      {/* Modals and Dialogs */}
+      {showCreateComp && (
+        <CreateCompetitionModal
+          isOpen={showCreateComp}
+          onClose={() => setShowCreateComp(false)}
+          onSubmit={handleCreateCompetition}
+        />
+      )}
+
+      {showCreatePoll && (
+        <CreatePollModal
+          isOpen={showCreatePoll}
+          onClose={() => setShowCreatePoll(false)}
+          onSubmit={handleCreatePoll}
+        />
+      )}
+
+      {selectedCompetition && (
+        <CompetitionDetailsModal
+          isOpen={!!selectedCompetition}
+          onClose={() => setSelectedCompetition(null)}
+          competition={selectedCompetition}
+          user={user}
+          onRegister={() => handleRegisterForCompetition(selectedCompetition.id)}
+        />
+      )}
+
+      {selectedPoll && (
+        <PollResultsModal
+          isOpen={!!selectedPoll}
+          onClose={() => setSelectedPoll(null)}
+          poll={selectedPoll}
+          user={user}
+        />
+      )}
+
+      {showEditComp && editingCompetition && (
+        <CreateCompetitionModal
+          isOpen={showEditComp}
+          onClose={() => { setShowEditComp(false); setEditingCompetition(null); }}
+          onSubmit={handleEditCompetition}
+          competition={editingCompetition}
+          isEditing={true}
+        />
+      )}
+
+      {showEditPoll && editingPoll && (
+        <CreatePollModal
+          isOpen={showEditPoll}
+          onClose={() => { setShowEditPoll(false); setEditingPoll(null); }}
+          onSubmit={handleEditPoll}
+          poll={editingPoll}
+          isEditing={true}
+        />
+      )}
+
+      {/* Registration Confirmation Dialog */}
+      <AlertDialog open={registrationDialog.isOpen} onOpenChange={(open) => !open && setRegistrationDialog({ isOpen: false, competition: null, action: null })}>
+        <AlertDialogContent className="glass-effect border-white/20">
+          <AlertDialogHeader>
+            <AlertDialogTitle className="text-white">
+              {registrationDialog.action === 'register' ? 'Confirm Registration' : 'Confirm Deletion'}
+            </AlertDialogTitle>
+            <AlertDialogDescription className="text-white/70">
+              {registrationDialog.action === 'register' 
+                ? `Are you sure you want to register for "${registrationDialog.competition?.title}"?`
+                : `Are you sure you want to delete "${registrationDialog.competition?.title}"? This action cannot be undone.`
+              }
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel className="glass-effect border-white/30 text-white hover:bg-white/20">
+              Cancel
+            </AlertDialogCancel>
+            <AlertDialogAction 
+              className={registrationDialog.action === 'register' 
+                ? "bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white"
+                : "bg-red-500 hover:bg-red-600 text-white"
+              }
+              onClick={() => {
+                if (registrationDialog.action === 'register') {
+                  handleConfirmRegistration();
+                } else if (registrationDialog.action === 'delete') {
+                  handleDeleteCompetition(registrationDialog.competition.id);
+                }
+              }}
+            >
+              {registrationDialog.action === 'register' ? 'Register' : 'Delete'}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      {/* Registration Form Dialog */}
+      <AlertDialog open={registrationForm.isOpen} onOpenChange={(open) => !open && setRegistrationForm({ isOpen: false, competition: null, fields: [], values: {} })}>
+        <AlertDialogContent className="glass-effect border-white/20 max-w-md">
+          <AlertDialogHeader>
+            <AlertDialogTitle className="text-white">Registration Form</AlertDialogTitle>
+            <AlertDialogDescription className="text-white/70">
+              Please fill out the required information for "{registrationForm.competition?.title}"
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <div className="space-y-4 py-4">
+            {registrationForm.fields.map((field, index) => (
+              <div key={index}>
+                <label className="block text-sm font-medium text-white mb-2">
+                  {field.label}
+                  {field.required && <span className="text-red-400 ml-1">*</span>}
+                </label>
+                <input
+                  type={field.type || 'text'}
+                  value={registrationForm.values[field.label] || ''}
+                  onChange={(e) => setRegistrationForm(prev => ({
+                    ...prev,
+                    values: { ...prev.values, [field.label]: e.target.value }
+                  }))}
+                  className="w-full px-3 py-2 bg-white/10 border border-white/20 rounded-lg text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  placeholder={field.placeholder || `Enter ${field.label.toLowerCase()}`}
+                  required={field.required}
+                />
+              </div>
+            ))}
+          </div>
+          <AlertDialogFooter>
+            <AlertDialogCancel className="glass-effect border-white/30 text-white hover:bg-white/20">
+              Cancel
+            </AlertDialogCancel>
+            <AlertDialogAction 
+              className="bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white"
+              onClick={handleRegistrationFormSubmit}
+            >
+              Submit Registration
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      {/* Forum Tab Content */}
+      {activeTab === 'forum' && (
+        <div className="col-span-full">
+          <ForumView
+            posts={forumPosts}
+            user={user}
+            onDeletePost={handleDeleteForumPost}
+            onLikePost={handleLikeForumPost}
+            onSubmitPost={handleSubmitForumPost}
+          />
+        </div>
+      )}
     </motion.div>
   );
 };
