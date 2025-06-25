@@ -848,11 +848,12 @@ const StudentCouncilDashboard = ({ user }) => {
       {activeTab === 'forum' && (
         <div className="col-span-full">
           <ForumView
-            posts={forumPosts}
-            user={user}
-            onDeletePost={handleDeleteForumPost}
-            onLikePost={handleLikeForumPost}
+            forumPosts={forumPosts}
             onSubmitPost={handleSubmitForumPost}
+            onLikePost={handleLikeForumPost}
+            onDeletePost={handleDeleteForumPost}
+            isCouncil={true}
+            currentUser={user}
           />
         </div>
       )}
