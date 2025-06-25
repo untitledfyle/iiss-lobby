@@ -177,14 +177,33 @@ const StudentCouncilDashboard = ({ user }) => {
   const handleRegisterForCompetition = async (compId) => {
     const competition = competitions.find(c => c.id === compId);
     if (!competition) return;
+    
+    // Check if registration deadline has passed
     if (new Date(competition.deadline) < new Date()) {
       toast({ title: "Registration Closed", description: "The registration deadline for this competition has passed.", variant: "destructive" });
       return;
     }
+    
+    // Check if user is already registered
     if (competition.registrations?.some(reg => reg.user_id === user.id)) {
       toast({ title: "Already Registered", description: "You are already registered for this competition.", variant: "destructive" });
       return;
     }
+    
+    // Check grade eligibility
+    const userGrade = user.grade || 12; // Default to 12 if grade is not set
+    const gradeRange = competition.grade_range || { min: 1, max: 12 };
+    
+    if (userGrade < gradeRange.min || userGrade > gradeRange.max) {
+      toast({ 
+        title: "Grade Not Eligible", 
+        description: `This competition is only open to students in grades ${gradeRange.min}-${gradeRange.max}. You are in grade ${userGrade}.`, 
+        variant: "destructive" 
+      });
+      return;
+    }
+    
+    // Check if competition has registration fields
     if (competition.registration_fields && competition.registration_fields.length > 0) {
       setRegistrationForm({
         isOpen: true,
@@ -194,6 +213,7 @@ const StudentCouncilDashboard = ({ user }) => {
       });
       return;
     }
+    
     // Show confirmation dialog for simple registration
     setRegistrationDialog({ isOpen: true, competition, action: 'register' });
   };
@@ -530,6 +550,11 @@ const StudentCouncilDashboard = ({ user }) => {
                       <div className="flex items-center space-x-1">
                         <Users className="w-4 h-4" />
                         <span>{comp.registrations?.length || 0} registered</span>
+                      </div>
+                      <div className="flex items-center space-x-1">
+                        <span className="bg-blue-500/20 text-blue-300 px-2 py-1 rounded-full text-xs">
+                          Grades {comp.grade_range?.min || 1}-{comp.grade_range?.max || 12}
+                        </span>
                       </div>
                     </div>
 
