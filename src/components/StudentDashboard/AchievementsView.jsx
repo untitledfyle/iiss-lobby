@@ -1,12 +1,30 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
-import { Plus, Image as ImageIcon } from 'lucide-react';
+import { Plus, Image as ImageIcon, Loader2 } from 'lucide-react';
+import { supabase } from '@/lib/supabaseClient';
+
+const BUCKET = 'achievements';
 
 const AchievementsView = ({ isCouncil }) => {
   const [achievements, setAchievements] = useState([]);
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState({ image: null, description: '' });
   const [preview, setPreview] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [fetching, setFetching] = useState(true);
+
+  useEffect(() => {
+    const fetchAchievements = async () => {
+      setFetching(true);
+      const { data, error } = await supabase
+        .from('achievements')
+        .select('*')
+        .order('created_at', { ascending: false });
+      if (!error) setAchievements(data || []);
+      setFetching(false);
+    };
+    fetchAchievements();
+  }, []);
 
   const handleImageChange = (e) => {
     const file = e.target.files[0];
@@ -20,16 +38,39 @@ const AchievementsView = ({ isCouncil }) => {
     }
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (!form.image || !form.description.trim()) return;
-    setAchievements([
-      { image: preview, description: form.description, id: Date.now() },
-      ...achievements,
-    ]);
+    setLoading(true);
+    // 1. Upload image to Supabase Storage
+    const fileExt = form.image.name.split('.').pop();
+    const fileName = `${Date.now()}-${Math.random().toString(36).substring(2, 8)}.${fileExt}`;
+    const { data: uploadData, error: uploadError } = await supabase.storage
+      .from(BUCKET)
+      .upload(fileName, form.image);
+    if (uploadError) {
+      setLoading(false);
+      alert('Image upload failed!');
+      return;
+    }
+    // 2. Get public URL
+    const { data: publicUrlData } = supabase.storage.from(BUCKET).getPublicUrl(fileName);
+    const imageUrl = publicUrlData.publicUrl;
+    // 3. Insert into achievements table
+    const { data: insertData, error: insertError } = await supabase
+      .from('achievements')
+      .insert([{ image_url: imageUrl, description: form.description }])
+      .select();
+    if (insertError) {
+      setLoading(false);
+      alert('Failed to save achievement!');
+      return;
+    }
+    setAchievements([insertData[0], ...achievements]);
     setForm({ image: null, description: '' });
     setPreview(null);
     setShowForm(false);
+    setLoading(false);
   };
 
   return (
@@ -63,14 +104,19 @@ const AchievementsView = ({ isCouncil }) => {
             />
           </div>
           <div className="flex justify-end">
-            <Button type="submit" className="bg-gradient-to-r from-yellow-400 to-orange-500 text-white font-semibold px-8">
-              Save
+            <Button type="submit" className="bg-gradient-to-r from-yellow-400 to-orange-500 text-white font-semibold px-8" disabled={loading}>
+              {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : 'Save'}
             </Button>
           </div>
         </form>
       )}
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
-        {achievements.length === 0 ? (
+        {fetching ? (
+          <div className="col-span-full text-center py-12 glass-effect rounded-2xl">
+            <Loader2 className="w-16 h-16 text-white/30 mx-auto mb-4 animate-spin" />
+            <p className="text-white/60 text-lg">Loading achievements...</p>
+          </div>
+        ) : achievements.length === 0 ? (
           <div className="col-span-full text-center py-12 glass-effect rounded-2xl">
             <ImageIcon className="w-16 h-16 text-white/30 mx-auto mb-4" />
             <p className="text-white/60 text-lg">No achievements yet</p>
@@ -79,7 +125,7 @@ const AchievementsView = ({ isCouncil }) => {
         ) : (
           achievements.map((ach) => (
             <div key={ach.id} className="glass-effect rounded-2xl p-4 flex flex-col items-center">
-              <img src={ach.image} alt="Achievement" className="rounded-xl mb-3 max-h-40 object-contain" />
+              <img src={ach.image_url} alt="Achievement" className="rounded-xl mb-3 max-h-40 object-contain" />
               <p className="text-white/80 text-center">{ach.description}</p>
             </div>
           ))

@@ -11,13 +11,15 @@ import {
   ExternalLink,
   Eye,
   Vote,
-  Loader2
+  Loader2,
+  Image as ImageIcon
 } from 'lucide-react';
 import CreateCompetitionModal from '@/components/CreateCompetitionModal'; // Reverted to original path
 import CreatePollModal from '@/components/CreatePollModal'; // Reverted to original path
 import CompetitionDetailsModal from '@/components/CompetitionDetailsModal'; // Reverted to original path
 import PollResultsModal from '@/components/PollResultsModal'; // Reverted to original path
 import { supabase } from '@/lib/supabaseClient'; // Reverted to original path
+import AchievementsView from '@/components/StudentDashboard/AchievementsView';
 
 const TeacherDashboard = ({ user }) => {
   const [competitions, setCompetitions] = useState([]);
@@ -27,6 +29,7 @@ const TeacherDashboard = ({ user }) => {
   const [selectedCompetition, setSelectedCompetition] = useState(null);
   const [selectedPoll, setSelectedPoll] = useState(null);
   const [loadingData, setLoadingData] = useState(true);
+  const [activeTab, setActiveTab] = useState('competitions');
 
   const fetchCompetitions = async () => {
     // Select all columns, including the 'registrations' JSONB array
@@ -236,119 +239,154 @@ const TeacherDashboard = ({ user }) => {
         </Button>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8">
-        <motion.div
-          initial={{ opacity: 0, x: -50 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ delay: 0.3 }}
-          className="glass-effect rounded-2xl p-4 sm:p-6"
+      <div className="mb-8 flex gap-4">
+        <Button
+          variant={activeTab === 'competitions' ? 'secondary' : 'ghost'}
+          onClick={() => setActiveTab('competitions')}
+          className="flex items-center gap-2"
         >
-          <h2 className="text-xl sm:text-2xl font-bold text-white mb-6 flex items-center">
-            <Trophy className="w-5 h-5 sm:w-6 sm:h-6 mr-2 text-yellow-400" />
-            Competitions
-          </h2>
-          
-          <div className="space-y-4 max-h-[500px] overflow-y-auto pr-2 custom-scrollbar">
-            {competitions.length === 0 ? (
-              <div className="text-center py-8">
-                <Trophy className="w-10 h-10 sm:w-12 sm:h-12 text-white/30 mx-auto mb-4" />
-                <p className="text-white/60 text-sm sm:text-base">No competitions created yet</p>
-                <p className="text-white/40 text-xs sm:text-sm">Create your first competition to get started!</p>
-              </div>
-            ) : (
-              competitions.map((comp) => (
-                <motion.div
-                  key={comp.id}
-                  whileHover={{ scale: 1.02 }}
-                  className="glass-effect rounded-xl p-3 sm:p-4 border border-white/10 bg-white/20 backdrop-blur-xl text-white shadow"
-                >
-                  <div className="flex justify-between items-start mb-2">
-                    <h3 className="font-semibold text-white text-sm sm:text-base drop-shadow">{comp.title}</h3>
-                    <span className="text-xs text-white/80 bg-white/10 px-2 py-1 rounded-full drop-shadow">
-                      {comp.registrations?.length || 0} registered
-                    </span>
-                  </div>
-                  <p className="text-white/80 text-xs sm:text-sm mb-3 line-clamp-2 drop-shadow">{comp.description}</p>
-                  <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
-                    <span className="text-xs text-white/60 drop-shadow">
-                      Due: {new Date(comp.deadline).toLocaleDateString()}
-                    </span>
-                    <div className="flex gap-2">
+          <Trophy size={20} /> Competitions
+        </Button>
+        <Button
+          variant={activeTab === 'polls' ? 'secondary' : 'ghost'}
+          onClick={() => setActiveTab('polls')}
+          className="flex items-center gap-2"
+        >
+          <Vote size={20} /> Polls
+        </Button>
+        <Button
+          variant={activeTab === 'achievements' ? 'secondary' : 'ghost'}
+          onClick={() => setActiveTab('achievements')}
+          className="flex items-center gap-2"
+        >
+          <ImageIcon size={20} /> Achievements
+        </Button>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8">
+        {/* Achievements Tab Content */}
+        {activeTab === 'achievements' && (
+          <div className="col-span-full">
+            <AchievementsView isCouncil={true} />
+          </div>
+        )}
+
+        {activeTab === 'competitions' && (
+          <motion.div
+            initial={{ opacity: 0, x: -50 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ delay: 0.3 }}
+            className="glass-effect rounded-2xl p-4 sm:p-6"
+          >
+            <h2 className="text-xl sm:text-2xl font-bold text-white mb-6 flex items-center">
+              <Trophy className="w-5 h-5 sm:w-6 sm:h-6 mr-2 text-yellow-400" />
+              Competitions
+            </h2>
+            
+            <div className="space-y-4 max-h-[500px] overflow-y-auto pr-2 custom-scrollbar">
+              {competitions.length === 0 ? (
+                <div className="text-center py-8">
+                  <Trophy className="w-10 h-10 sm:w-12 sm:h-12 text-white/30 mx-auto mb-4" />
+                  <p className="text-white/60 text-sm sm:text-base">No competitions created yet</p>
+                  <p className="text-white/40 text-xs sm:text-sm">Create your first competition to get started!</p>
+                </div>
+              ) : (
+                competitions.map((comp) => (
+                  <motion.div
+                    key={comp.id}
+                    whileHover={{ scale: 1.02 }}
+                    className="glass-effect rounded-xl p-3 sm:p-4 border border-white/10 bg-white/20 backdrop-blur-xl text-white shadow"
+                  >
+                    <div className="flex justify-between items-start mb-2">
+                      <h3 className="font-semibold text-white text-sm sm:text-base drop-shadow">{comp.title}</h3>
+                      <span className="text-xs text-white/80 bg-white/10 px-2 py-1 rounded-full drop-shadow">
+                        {comp.registrations?.length || 0} registered
+                      </span>
+                    </div>
+                    <p className="text-white/80 text-xs sm:text-sm mb-3 line-clamp-2 drop-shadow">{comp.description}</p>
+                    <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
+                      <span className="text-xs text-white/60 drop-shadow">
+                        Due: {new Date(comp.deadline).toLocaleDateString()}
+                      </span>
+                      <div className="flex gap-2">
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => setSelectedCompetition(comp)}
+                          className="glass-effect border-gray-300 text-gray-900 hover:bg-gray-200 text-xs px-2 py-1"
+                        >
+                          <Eye className="w-3 h-3 sm:w-4 sm:h-4 mr-1" />
+                          View
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="destructive"
+                          onClick={() => handleDeleteCompetition(comp.id)}
+                          className="text-xs px-2 py-1"
+                        >
+                          Delete
+                        </Button>
+                      </div>
+                    </div>
+                  </motion.div>
+                ))
+              )}
+            </div>
+          </motion.div>
+        )}
+
+        {activeTab === 'polls' && (
+          <motion.div
+            initial={{ opacity: 0, x: 50 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ delay: 0.4 }}
+            className="glass-effect rounded-2xl p-4 sm:p-6"
+          >
+            <h2 className="text-xl sm:text-2xl font-bold text-white mb-6 flex items-center">
+              <BarChart3 className="w-5 h-5 sm:w-6 sm:h-6 mr-2 text-blue-400" />
+              Polls
+            </h2>
+            
+            <div className="space-y-4 max-h-[500px] overflow-y-auto pr-2 custom-scrollbar">
+              {polls.length === 0 ? (
+                <div className="text-center py-8">
+                  <BarChart3 className="w-10 h-10 sm:w-12 sm:h-12 text-white/30 mx-auto mb-4" />
+                  <p className="text-white/60 text-sm sm:text-base">No polls created yet</p>
+                  <p className="text-white/40 text-xs sm:text-sm">Create your first poll to gather feedback!</p>
+                </div>
+              ) : (
+                polls.map((poll) => (
+                  <motion.div
+                    key={poll.id}
+                    whileHover={{ scale: 1.02 }}
+                    className="glass-effect rounded-xl p-3 sm:p-4 border border-white/10 bg-white/20 backdrop-blur-xl text-white shadow"
+                  >
+                    <div className="flex justify-between items-start mb-2">
+                      <h3 className="font-semibold text-white text-sm sm:text-base drop-shadow">{poll.question}</h3>
+                      <span className="text-xs text-white/80 bg-white/10 px-2 py-1 rounded-full drop-shadow">
+                        {Object.keys(poll.votes || {}).length} votes
+                      </span>
+                    </div>
+                    <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
+                      <span className="text-xs text-white/60 drop-shadow">
+                        Created: {new Date(poll.created_at).toLocaleDateString()}
+                      </span>
                       <Button
                         size="sm"
                         variant="outline"
-                        onClick={() => setSelectedCompetition(comp)}
+                        onClick={() => setSelectedPoll(poll)}
                         className="glass-effect border-gray-300 text-gray-900 hover:bg-gray-200 text-xs px-2 py-1"
                       >
-                        <Eye className="w-3 h-3 sm:w-4 sm:h-4 mr-1" />
-                        View
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="destructive"
-                        onClick={() => handleDeleteCompetition(comp.id)}
-                        className="text-xs px-2 py-1"
-                      >
-                        Delete
+                        <Vote className="w-3 h-3 sm:w-4 sm:h-4 mr-1" />
+                        Results
                       </Button>
                     </div>
-                  </div>
-                </motion.div>
-              ))
-            )}
-          </div>
-        </motion.div>
-
-        <motion.div
-          initial={{ opacity: 0, x: 50 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ delay: 0.4 }}
-          className="glass-effect rounded-2xl p-4 sm:p-6"
-        >
-          <h2 className="text-xl sm:text-2xl font-bold text-white mb-6 flex items-center">
-            <BarChart3 className="w-5 h-5 sm:w-6 sm:h-6 mr-2 text-blue-400" />
-            Polls
-          </h2>
-          
-          <div className="space-y-4 max-h-[500px] overflow-y-auto pr-2 custom-scrollbar">
-            {polls.length === 0 ? (
-              <div className="text-center py-8">
-                <BarChart3 className="w-10 h-10 sm:w-12 sm:h-12 text-white/30 mx-auto mb-4" />
-                <p className="text-white/60 text-sm sm:text-base">No polls created yet</p>
-                <p className="text-white/40 text-xs sm:text-sm">Create your first poll to gather feedback!</p>
-              </div>
-            ) : (
-              polls.map((poll) => (
-                <motion.div
-                  key={poll.id}
-                  whileHover={{ scale: 1.02 }}
-                  className="glass-effect rounded-xl p-3 sm:p-4 border border-white/10 bg-white/20 backdrop-blur-xl text-white shadow"
-                >
-                  <div className="flex justify-between items-start mb-2">
-                    <h3 className="font-semibold text-white text-sm sm:text-base drop-shadow">{poll.question}</h3>
-                    <span className="text-xs text-white/80 bg-white/10 px-2 py-1 rounded-full drop-shadow">
-                      {Object.keys(poll.votes || {}).length} votes
-                    </span>
-                  </div>
-                  <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
-                    <span className="text-xs text-white/60 drop-shadow">
-                      Created: {new Date(poll.created_at).toLocaleDateString()}
-                    </span>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={() => setSelectedPoll(poll)}
-                      className="glass-effect border-gray-300 text-gray-900 hover:bg-gray-200 text-xs px-2 py-1"
-                    >
-                      <Vote className="w-3 h-3 sm:w-4 sm:h-4 mr-1" />
-                      Results
-                    </Button>
-                  </div>
-                </motion.div>
-              ))
-            )}
-          </div>
-        </motion.div>
+                  </motion.div>
+                ))
+              )}
+            </div>
+          </motion.div>
+        )}
       </div>
 
       <CreateCompetitionModal
