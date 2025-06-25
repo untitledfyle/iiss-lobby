@@ -13,7 +13,8 @@ import {
   Vote,
   ShieldCheck,
   MessageSquare,
-  CheckCircle
+  CheckCircle,
+  ImageIcon
 } from 'lucide-react';
 import {
   AlertDialog,
@@ -34,6 +35,7 @@ import { supabase } from '@/lib/supabaseClient';
 import ForumView from '@/components/StudentDashboard/ForumView';
 import CompetitionsView from '@/components/StudentDashboard/CompetitionsView';
 import CompetitionCard from '@/components/CompetitionCard';
+import AchievementsView from '@/components/StudentDashboard/AchievementsView';
 
 const StudentCouncilDashboard = ({ user }) => {
   const [competitions, setCompetitions] = useState([]);
@@ -499,6 +501,13 @@ const StudentCouncilDashboard = ({ user }) => {
         >
           <MessageSquare size={20} /> Forum
         </Button>
+        <Button
+          variant={activeTab === 'achievements' ? 'secondary' : 'ghost'}
+          onClick={() => setActiveTab('achievements')}
+          className="flex items-center gap-2"
+        >
+          <ImageIcon size={20} /> Achievements
+        </Button>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
@@ -880,6 +889,13 @@ const StudentCouncilDashboard = ({ user }) => {
             isCouncil={true}
             currentUser={user}
           />
+        </div>
+      )}
+
+      {/* Achievements Tab Content */}
+      {activeTab === 'achievements' && (
+        <div className="col-span-full">
+          <AchievementsView isCouncil={true} />
         </div>
       )}
     </motion.div>
