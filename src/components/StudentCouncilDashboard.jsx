@@ -748,8 +748,8 @@ const StudentCouncilDashboard = ({ user }) => {
           isOpen={showEditComp}
           onClose={() => { setShowEditComp(false); setEditingCompetition(null); }}
           onSubmit={handleEditCompetition}
-          competition={editingCompetition}
-          isEditing={true}
+          initialData={editingCompetition}
+          isEdit={true}
         />
       )}
 
@@ -758,8 +758,8 @@ const StudentCouncilDashboard = ({ user }) => {
           isOpen={showEditPoll}
           onClose={() => { setShowEditPoll(false); setEditingPoll(null); }}
           onSubmit={handleEditPoll}
-          poll={editingPoll}
-          isEditing={true}
+          initialData={editingPoll}
+          isEdit={true}
         />
       )}
 
