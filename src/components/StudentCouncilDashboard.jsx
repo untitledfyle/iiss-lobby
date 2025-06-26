@@ -345,14 +345,15 @@ const StudentCouncilDashboard = ({ user }) => {
     }
   };
 
-  const handleSubmitForumPost = async (newPostContent) => {
-    if (!newPostContent.trim()) return false;
+  const handleSubmitForumPost = async (newPostContent, images = []) => {
+    if (!newPostContent.trim() && images.length === 0) return false;
     const post = {
       content: newPostContent,
       author_name: user.name,
       author_id: user.id,
       likes: 0,
-      replies: []
+      replies: [],
+      images: images
     };
     const { data, error } = await supabase
       .from('forum_posts')

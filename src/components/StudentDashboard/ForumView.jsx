@@ -3,14 +3,38 @@ import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/use-toast';
 import { Send, Heart, MessageCircle, MessageSquare, Trash2 } from 'lucide-react';
+import { supabase } from '@/lib/supabase';
 
 const ForumView = ({ forumPosts, onSubmitPost, onLikePost, onDeletePost, isCouncil, currentUser }) => {
   const [newPost, setNewPost] = useState('');
+  const [images, setImages] = useState([]);
+  const [imagePreviews, setImagePreviews] = useState([]);
+
+  const handleImageChange = (e) => {
+    const files = Array.from(e.target.files);
+    setImages(files);
+    setImagePreviews(files.map(file => URL.createObjectURL(file)));
+  };
 
   const handleSubmit = async () => {
-    const success = await onSubmitPost(newPost);
+    let uploadedImages = [];
+    if (images.length > 0) {
+      for (let i = 0; i < images.length; i++) {
+        const file = images[i];
+        const fileExt = file.name.split('.').pop();
+        const fileName = `${Date.now()}-${i}-${Math.random().toString(36).substring(2, 8)}.${fileExt}`;
+        const { data, error } = await supabase.storage.from('forum').upload(fileName, file);
+        if (!error) {
+          const { data: publicUrlData } = supabase.storage.from('forum').getPublicUrl(fileName);
+          uploadedImages.push({ url: publicUrlData.publicUrl, alt: file.name });
+        }
+      }
+    }
+    const success = await onSubmitPost(newPost, uploadedImages);
     if (success) {
       setNewPost('');
+      setImages([]);
+      setImagePreviews([]);
     }
   };
 
@@ -30,6 +54,14 @@ const ForumView = ({ forumPosts, onSubmitPost, onLikePost, onDeletePost, isCounc
             className="w-full bg-white/10 border border-white/20 rounded-xl p-4 text-white placeholder-white/50 resize-none focus:outline-none focus:ring-2 focus:ring-blue-500"
             rows={4}
           />
+          <input type="file" accept="image/*" multiple onChange={handleImageChange} className="block w-full text-white mt-2" />
+          {imagePreviews.length > 0 && (
+            <div className="flex flex-wrap gap-2 mt-2">
+              {imagePreviews.map((src, idx) => (
+                <img key={idx} src={src} alt="Preview" className="w-20 h-20 object-cover rounded-lg" />
+              ))}
+            </div>
+          )}
           <Button
             onClick={handleSubmit}
             disabled={!newPost.trim()}
@@ -66,6 +98,13 @@ const ForumView = ({ forumPosts, onSubmitPost, onLikePost, onDeletePost, isCounc
                 </div>
               </div>
               <p className="text-white/80 mb-4 whitespace-pre-wrap">{post.content}</p>
+              {post.images && post.images.length > 0 && (
+                <div className="flex flex-wrap gap-2 mb-2">
+                  {post.images.map((img, idx) => (
+                    <img key={idx} src={img.url} alt={img.alt || 'Forum image'} className="w-24 h-24 object-cover rounded-lg" />
+                  ))}
+                </div>
+              )}
               <div className="flex items-center space-x-4">
                 <button
                   onClick={() => onLikePost(post.id)}
