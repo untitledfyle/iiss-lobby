@@ -37,6 +37,7 @@ const AchievementsView = ({ isCouncil }) => {
   const [loading, setLoading] = useState(false);
   const [fetching, setFetching] = useState(true);
   const [deleteDialog, setDeleteDialog] = useState({ isOpen: false, achievement: null });
+  const [carouselIndex, setCarouselIndex] = useState({});
 
   useEffect(() => {
     const fetchAchievements = async () => {
@@ -277,29 +278,65 @@ const AchievementsView = ({ isCouncil }) => {
 
     switch (layout) {
       case 'carousel':
+        const idx = carouselIndex[achievement.id] || 0;
+        const showPrev = idx > 0;
+        const showNext = idx < images.length - 1;
         return (
-          <div className="relative overflow-hidden rounded-xl">
-            <div className="flex overflow-x-auto snap-x snap-mandatory">
-              {images.map((image, index) => (
-                <div key={index} className="flex-shrink-0 w-full snap-start">
-                  <img 
-                    src={image.url} 
-                    alt={image.alt || `Image ${index + 1}`}
-                    className="w-full h-48 object-cover"
-                    onError={(e) => {
-                      e.target.src = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgdmlld0JveD0iMCAwIDIwMCAyMDAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSIyMDAiIGhlaWdodD0iMjAwIiBmaWxsPSIjMzM0MTU1Ii8+CjxwYXRoIGQ9Ik0xMDAgNzBDMTE2LjU2OSA3MCAxMzAgODMuNDMxIDMwIDEwMEMxMzAgMTE2LjU2OSAxMTYuNTY5IDEzMCAxMDAgMTMwQzgzLjQzMSAxMzAgNzAgMTE2LjU2OSA3MCAxMEM3MCA4My40MzEgODMuNDMxIDcwIDEwMCA3MFoiIGZpbGw9IiM2QjcyODAiLz4KPC9zdmc+';
-                    }}
-                  />
-                </div>
-              ))}
+          <div className="relative overflow-hidden rounded-xl group">
+            <div className="w-full h-48 flex items-center justify-center">
+              <img
+                src={images[idx]?.url}
+                alt={images[idx]?.alt || `Image ${idx + 1}`}
+                className="w-full h-48 object-cover rounded-xl select-none"
+                draggable={false}
+                onError={e => {
+                  e.target.src = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgdmlld0JveD0iMCAwIDIwMCAyMDAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSIyMDAiIGhlaWdodD0iMjAwIiBmaWxsPSIjMzM0MTU1Ii8+CjxwYXRoIGQ9Ik0xMDAgNzBDMTE2LjU2OSA3MCAxMzAgODMuNDMxIDMwIDEwMEMxMzAgMTE2LjU2OSAxMTYuNTY5IDEzMCAxMDAgMTMwQzgzLjQzMSAxMzAgNzAgMTE2LjU2OSA3MCAxMEM3MCA4My40MzEgODMuNDMxIDcwIDEwMCA3MFoiIGZpbGw9IiM2QjcyODAiLz4KPC9zdmc+';
+                }}
+              />
             </div>
+            {/* Navigation Buttons */}
+            {showPrev && (
+              <button
+                type="button"
+                className="absolute left-2 top-1/2 -translate-y-1/2 bg-black/40 hover:bg-black/70 text-white rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity z-10"
+                style={{ width: 24, height: 24 }}
+                onClick={e => {
+                  e.stopPropagation();
+                  setCarouselIndex(prev => ({ ...prev, [achievement.id]: idx - 1 }));
+                }}
+                aria-label="Previous"
+              >
+                <svg width="16" height="16" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7"/></svg>
+              </button>
+            )}
+            {showNext && (
+              <button
+                type="button"
+                className="absolute right-2 top-1/2 -translate-y-1/2 bg-black/40 hover:bg-black/70 text-white rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity z-10"
+                style={{ width: 24, height: 24 }}
+                onClick={e => {
+                  e.stopPropagation();
+                  setCarouselIndex(prev => ({ ...prev, [achievement.id]: idx + 1 }));
+                }}
+                aria-label="Next"
+              >
+                <svg width="16" height="16" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7"/></svg>
+              </button>
+            )}
+            {/* Dots */}
             {images.length > 1 && (
-              <div className="absolute bottom-2 left-1/2 transform -translate-x-1/2 flex space-x-1">
-                {images.map((_, index) => (
-                  <div key={index} className="w-2 h-2 bg-white/50 rounded-full"></div>
+              <div className="absolute bottom-2 left-1/2 transform -translate-x-1/2 flex space-x-1 z-10">
+                {images.map((_, i) => (
+                  <div
+                    key={i}
+                    className={`w-2 h-2 rounded-full ${i === idx ? 'bg-white' : 'bg-white/50'}`}
+                    style={{ transition: 'background 0.2s' }}
+                  />
                 ))}
               </div>
             )}
+            {/* Hide scrollbar */}
+            <style>{`.group::-webkit-scrollbar{display:none}`}</style>
           </div>
         );
 
