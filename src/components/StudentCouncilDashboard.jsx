@@ -46,9 +46,7 @@ const StudentCouncilDashboard = ({ user }) => {
   const [selectedPoll, setSelectedPoll] = useState(null);
   const [loadingData, setLoadingData] = useState(true);
   const [showEditComp, setShowEditComp] = useState(false);
-  const [showEditPoll, setShowEditPoll] = useState(false);
   const [editingCompetition, setEditingCompetition] = useState(null);
-  const [editingPoll, setEditingPoll] = useState(null);
   const [forumPosts, setForumPosts] = useState([]);
   const [activeTab, setActiveTab] = useState('competitions');
   const [registrationDialog, setRegistrationDialog] = useState({ isOpen: false, competition: null, action: null });
@@ -271,35 +269,6 @@ const StudentCouncilDashboard = ({ user }) => {
       }
     }
     setRegistrationForm({ isOpen: false, competition: null, fields: [], values: {} });
-  };
-
-  const handleEditPoll = async (pollData) => {
-    const { data, error } = await supabase
-      .from('polls')
-      .update(pollData)
-      .eq('id', editingPoll.id)
-      .select();
-    if (error) {
-      toast({ title: "Error updating poll", description: error.message, variant: "destructive" });
-    } else if (data) {
-      setPolls(polls.map(p => p.id === editingPoll.id ? data[0] : p));
-      toast({ title: "Poll Updated!", description: `${pollData.question} has been updated.` });
-      setShowEditPoll(false);
-      setEditingPoll(null);
-    }
-  };
-
-  const handleDeletePoll = async (pollId) => {
-    const { error } = await supabase
-      .from('polls')
-      .delete()
-      .eq('id', pollId);
-    if (error) {
-      toast({ title: "Error deleting poll", description: error.message, variant: "destructive" });
-    } else {
-      setPolls(polls.filter(p => p.id !== pollId));
-      toast({ title: "Poll Deleted!" });
-    }
   };
 
   const handleVoteInPoll = async (pollId, optionIndex) => {
@@ -589,7 +558,19 @@ const StudentCouncilDashboard = ({ user }) => {
                       </Button>
                       
                       <Button
-                        onClick={() => { setEditingCompetition(comp); setShowEditComp(true); }}
+                        onClick={() => {
+                          const isExpired = new Date(comp.deadline) < new Date();
+                          if (isExpired) {
+                            toast({
+                              title: "Competition Expired",
+                              description: "You cannot edit a competition after it has expired.",
+                              variant: "destructive"
+                            });
+                            return;
+                          }
+                          setEditingCompetition(comp);
+                          setShowEditComp(true);
+                        }}
                         variant="outline"
                         className="glass-effect border-white/30 text-white hover:bg-white/20"
                       >
@@ -723,9 +704,6 @@ const StudentCouncilDashboard = ({ user }) => {
                       <p className="text-white/60 text-sm mb-4 text-center">Click on an option to vote</p>
                     ) : null}
                     <div className="flex gap-2 mt-auto">
-                      <Button size="sm" variant="outline" className="glass-effect border-white/30 text-white hover:bg-white/20" onClick={() => { setEditingPoll(poll); setShowEditPoll(true); }}>
-                        Edit
-                      </Button>
                       <Button size="sm" className="bg-red-500 hover:bg-red-600 text-white" variant="destructive" onClick={() => handleDeletePoll(poll.id)}>
                         Delete
                       </Button>
@@ -783,16 +761,6 @@ const StudentCouncilDashboard = ({ user }) => {
           onClose={() => { setShowEditComp(false); setEditingCompetition(null); }}
           onSubmit={handleEditCompetition}
           initialData={editingCompetition}
-          isEdit={true}
-        />
-      )}
-
-      {showEditPoll && editingPoll && (
-        <CreatePollModal
-          isOpen={showEditPoll}
-          onClose={() => { setShowEditPoll(false); setEditingPoll(null); }}
-          onSubmit={handleEditPoll}
-          initialData={editingPoll}
           isEdit={true}
         />
       )}
