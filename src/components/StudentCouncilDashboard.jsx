@@ -31,7 +31,7 @@ import CreatePollModal from '@/components/CreatePollModal';
 import CompetitionDetailsModal from '@/components/CompetitionDetailsModal';
 import PollResultsModal from '@/components/PollResultsModal';
 import PollCard from '@/components/PollCard';
-import { supabase } from '@/lib/supabase';
+import { supabase } from '@/lib/supabaseClient';
 import ForumView from '@/components/StudentDashboard/ForumView';
 import CompetitionsView from '@/components/StudentDashboard/CompetitionsView';
 import CompetitionCard from '@/components/CompetitionCard';
