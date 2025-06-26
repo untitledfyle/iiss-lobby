@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
-import { Plus, Image as ImageIcon, Loader2, Trash2, Edit, Calendar } from 'lucide-react';
+import { Plus, Image as ImageIcon, Loader2, Trash2, Edit, Calendar, Grid, Layout, ArrowUp, ArrowDown, X } from 'lucide-react';
 import { supabase } from '@/lib/supabaseClient';
 import { toast } from '@/components/ui/use-toast';
 import {
@@ -13,14 +13,27 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 const BUCKET = 'achievements';
 
 const AchievementsView = ({ isCouncil }) => {
   const [achievements, setAchievements] = useState([]);
   const [showForm, setShowForm] = useState(false);
-  const [form, setForm] = useState({ image: null, description: '' });
-  const [preview, setPreview] = useState(null);
+  const [form, setForm] = useState({ 
+    images: [], 
+    description: '', 
+    title: '', 
+    category: 'general',
+    layout_type: 'grid' 
+  });
+  const [previews, setPreviews] = useState([]);
   const [loading, setLoading] = useState(false);
   const [fetching, setFetching] = useState(true);
   const [deleteDialog, setDeleteDialog] = useState({ isOpen: false, achievement: null });
@@ -57,31 +70,80 @@ const AchievementsView = ({ isCouncil }) => {
   }, []);
 
   const handleImageChange = (e) => {
-    const file = e.target.files[0];
-    if (file && file.size > 5 * 1024 * 1024) { // 5MB limit
+    const files = Array.from(e.target.files);
+    
+    // Validate file sizes and limit to 10 images
+    const validFiles = files.filter(file => {
+      if (file.size > 5 * 1024 * 1024) {
+        toast({ 
+          title: "File too large", 
+          description: `${file.name} is larger than 5MB`, 
+          variant: "destructive" 
+        });
+        return false;
+      }
+      return true;
+    });
+
+    if (validFiles.length === 0) return;
+
+    // Check total image limit
+    if (previews.length + validFiles.length > 10) {
       toast({ 
-        title: "File too large", 
-        description: "Please select an image smaller than 5MB", 
+        title: "Too many images", 
+        description: "Maximum 10 images allowed", 
         variant: "destructive" 
       });
       return;
     }
-    setForm({ ...form, image: file });
-    if (file) {
-      const reader = new FileReader();
-      reader.onloadend = () => setPreview(reader.result);
-      reader.readAsDataURL(file);
-    } else {
-      setPreview(null);
+
+    // Create previews for new images
+    const newPreviews = validFiles.map((file, index) => ({
+      id: Date.now() + index,
+      file,
+      preview: URL.createObjectURL(file),
+      alt: file.name
+    }));
+
+    setPreviews([...previews, ...newPreviews]);
+    setForm(prev => ({
+      ...prev,
+      images: [...prev.images, ...validFiles]
+    }));
+  };
+
+  const removeImage = (index) => {
+    setPreviews(prev => {
+      const newPreviews = prev.filter((_, i) => i !== index);
+      return newPreviews;
+    });
+    setForm(prev => ({
+      ...prev,
+      images: prev.images.filter((_, i) => i !== index)
+    }));
+  };
+
+  const moveImage = (fromIndex, direction) => {
+    const newPreviews = [...previews];
+    const newImages = [...form.images];
+    
+    const toIndex = direction === 'up' ? fromIndex - 1 : fromIndex + 1;
+    
+    if (toIndex >= 0 && toIndex < newPreviews.length) {
+      [newPreviews[fromIndex], newPreviews[toIndex]] = [newPreviews[toIndex], newPreviews[fromIndex]];
+      [newImages[fromIndex], newImages[toIndex]] = [newImages[toIndex], newImages[fromIndex]];
+      
+      setPreviews(newPreviews);
+      setForm(prev => ({ ...prev, images: newImages }));
     }
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!form.image || !form.description.trim()) {
+    if (form.images.length === 0 || !form.description.trim()) {
       toast({ 
         title: "Missing information", 
-        description: "Please provide both an image and description", 
+        description: "Please provide at least one image and description", 
         variant: "destructive" 
       });
       return;
@@ -89,25 +151,43 @@ const AchievementsView = ({ isCouncil }) => {
     
     setLoading(true);
     try {
-      // 1. Upload image to Supabase Storage
-      const fileExt = form.image.name.split('.').pop();
-      const fileName = `${Date.now()}-${Math.random().toString(36).substring(2, 8)}.${fileExt}`;
-      const { data: uploadData, error: uploadError } = await supabase.storage
-        .from(BUCKET)
-        .upload(fileName, form.image);
+      // Upload all images
+      const uploadedImages = [];
       
-      if (uploadError) {
-        throw new Error('Image upload failed: ' + uploadError.message);
+      for (let i = 0; i < form.images.length; i++) {
+        const file = form.images[i];
+        const fileExt = file.name.split('.').pop();
+        const fileName = `${Date.now()}-${i}-${Math.random().toString(36).substring(2, 8)}.${fileExt}`;
+        
+        const { data: uploadData, error: uploadError } = await supabase.storage
+          .from(BUCKET)
+          .upload(fileName, file);
+        
+        if (uploadError) {
+          throw new Error(`Image upload failed: ${uploadError.message}`);
+        }
+
+        const { data: publicUrlData } = supabase.storage.from(BUCKET).getPublicUrl(fileName);
+        
+        uploadedImages.push({
+          url: publicUrlData.publicUrl,
+          alt: previews[i]?.alt || `Image ${i + 1}`,
+          order: i
+        });
       }
 
-      // 2. Get public URL
-      const { data: publicUrlData } = supabase.storage.from(BUCKET).getPublicUrl(fileName);
-      const imageUrl = publicUrlData.publicUrl;
+      // Insert into achievements table
+      const achievementData = {
+        images: uploadedImages,
+        description: form.description,
+        title: form.title || null,
+        category: form.category,
+        layout_type: form.layout_type
+      };
 
-      // 3. Insert into achievements table
       const { data: insertData, error: insertError } = await supabase
         .from('achievements')
-        .insert([{ image_url: imageUrl, description: form.description }])
+        .insert([achievementData])
         .select();
       
       if (insertError) {
@@ -115,8 +195,14 @@ const AchievementsView = ({ isCouncil }) => {
       }
 
       setAchievements([insertData[0], ...achievements]);
-      setForm({ image: null, description: '' });
-      setPreview(null);
+      setForm({ 
+        images: [], 
+        description: '', 
+        title: '', 
+        category: 'general',
+        layout_type: 'grid' 
+      });
+      setPreviews([]);
       setShowForm(false);
       
       toast({
@@ -136,17 +222,19 @@ const AchievementsView = ({ isCouncil }) => {
 
   const handleDeleteAchievement = async (achievement) => {
     try {
-      // Extract filename from URL for storage deletion
-      const urlParts = achievement.image_url.split('/');
-      const fileName = urlParts[urlParts.length - 1];
-      
-      // Delete from storage
-      const { error: storageError } = await supabase.storage
-        .from(BUCKET)
-        .remove([fileName]);
-      
-      if (storageError) {
-        console.warn('Failed to delete image from storage:', storageError);
+      // Delete all images from storage
+      const imageUrls = achievement.images || [];
+      for (const image of imageUrls) {
+        const urlParts = image.url.split('/');
+        const fileName = urlParts[urlParts.length - 1];
+        
+        const { error: storageError } = await supabase.storage
+          .from(BUCKET)
+          .remove([fileName]);
+        
+        if (storageError) {
+          console.warn('Failed to delete image from storage:', storageError);
+        }
       }
 
       // Delete from database
@@ -183,6 +271,87 @@ const AchievementsView = ({ isCouncil }) => {
     });
   };
 
+  const renderImages = (achievement) => {
+    const images = achievement.images || [];
+    const layout = achievement.layout_type || 'grid';
+
+    switch (layout) {
+      case 'carousel':
+        return (
+          <div className="relative overflow-hidden rounded-xl">
+            <div className="flex overflow-x-auto snap-x snap-mandatory">
+              {images.map((image, index) => (
+                <div key={index} className="flex-shrink-0 w-full snap-start">
+                  <img 
+                    src={image.url} 
+                    alt={image.alt || `Image ${index + 1}`}
+                    className="w-full h-48 object-cover"
+                    onError={(e) => {
+                      e.target.src = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgdmlld0JveD0iMCAwIDIwMCAyMDAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSIyMDAiIGhlaWdodD0iMjAwIiBmaWxsPSIjMzM0MTU1Ii8+CjxwYXRoIGQ9Ik0xMDAgNzBDMTE2LjU2OSA3MCAxMzAgODMuNDMxIDMwIDEwMEMxMzAgMTE2LjU2OSAxMTYuNTY5IDEzMCAxMDAgMTMwQzgzLjQzMSAxMzAgNzAgMTE2LjU2OSA3MCAxMEM3MCA4My40MzEgODMuNDMxIDcwIDEwMCA3MFoiIGZpbGw9IiM2QjcyODAiLz4KPC9zdmc+';
+                    }}
+                  />
+                </div>
+              ))}
+            </div>
+            {images.length > 1 && (
+              <div className="absolute bottom-2 left-1/2 transform -translate-x-1/2 flex space-x-1">
+                {images.map((_, index) => (
+                  <div key={index} className="w-2 h-2 bg-white/50 rounded-full"></div>
+                ))}
+              </div>
+            )}
+          </div>
+        );
+
+      case 'masonry':
+        return (
+          <div className="columns-2 gap-2">
+            {images.map((image, index) => (
+              <div key={index} className="break-inside-avoid mb-2">
+                <img 
+                  src={image.url} 
+                  alt={image.alt || `Image ${index + 1}`}
+                  className="w-full rounded-lg"
+                  onError={(e) => {
+                    e.target.src = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgdmlld0JveD0iMCAwIDIwMCAyMDAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSIyMDAiIGhlaWdodD0iMjAwIiBmaWxsPSIjMzM0MTU1Ii8+CjxwYXRoIGQ9Ik0xMDAgNzBDMTE2LjU2OSA3MCAxMzAgODMuNDMxIDMwIDEwMEMxMzAgMTE2LjU2OSAxMTYuNTY5IDEzMCAxMDAgMTMwQzgzLjQzMSAxMzAgNzAgMTE2LjU2OSA3MCAxMEM3MCA4My40MzEgODMuNDMxIDcwIDEwMCA3MFoiIGZpbGw9IiM2QjcyODAiLz4KPC9zdmc+';
+                  }}
+                />
+              </div>
+            ))}
+          </div>
+        );
+
+      case 'single':
+        return images.length > 0 ? (
+          <img 
+            src={images[0].url} 
+            alt={images[0].alt || "Achievement image"}
+            className="w-full h-48 object-cover rounded-xl"
+            onError={(e) => {
+              e.target.src = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgdmlld0JveD0iMCAwIDIwMCAyMDAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSIyMDAiIGhlaWdodD0iMjAwIiBmaWxsPSIjMzM0MTU1Ii8+CjxwYXRoIGQ9Ik0xMDAgNzBDMTE2LjU2OSA3MCAxMzAgODMuNDMxIDMwIDEwMEMxMzAgMTE2LjU2OSAxMTYuNTY5IDEzMCAxMDAgMTMwQzgzLjQzMSAxMzAgNzAgMTE2LjU2OSA3MCAxMEM3MCA4My40MzEgODMuNDMxIDcwIDEwMCA3MFoiIGZpbGw9IiM2QjcyODAiLz4KPC9zdmc+';
+            }}
+          />
+        ) : null;
+
+      default: // grid
+        return (
+          <div className="grid grid-cols-2 gap-2">
+            {images.map((image, index) => (
+              <img 
+                key={index}
+                src={image.url} 
+                alt={image.alt || `Image ${index + 1}`}
+                className="w-full h-24 object-cover rounded-lg"
+                onError={(e) => {
+                  e.target.src = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgdmlld0JveD0iMCAwIDIwMCAyMDAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSIyMDAiIGhlaWdodD0iMjAwIiBmaWxsPSIjMzM0MTU1Ii8+CjxwYXRoIGQ9Ik0xMDAgNzBDMTE2LjU2OSA3MCAxMzAgODMuNDMxIDMwIDEwMEMxMzAgMTE2LjU2OSAxMTYuNTY5IDEzMCAxMDAgMTMwQzgzLjQzMSAxMzAgNzAgMTE2LjU2OSA3MCAxMEM3MCA4My40MzEgODMuNDMxIDcwIDEwMCA3MFoiIGZpbGw9IiM2QjcyODAiLz4KPC9zdmc+';
+                }}
+              />
+            ))}
+          </div>
+        );
+    }
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex justify-between items-center mb-4">
@@ -201,18 +370,112 @@ const AchievementsView = ({ isCouncil }) => {
 
       {showForm && (
         <form onSubmit={handleSubmit} className="glass-effect rounded-2xl p-6 space-y-4 mb-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-white/80 text-sm font-medium mb-2">Title (Optional)</label>
+              <input
+                type="text"
+                value={form.title}
+                onChange={(e) => setForm({ ...form, title: e.target.value })}
+                className="w-full bg-white/10 border border-white/20 rounded-xl p-3 text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-yellow-500"
+                placeholder="Achievement title..."
+              />
+            </div>
+            <div>
+              <label className="block text-white/80 text-sm font-medium mb-2">Category</label>
+              <Select value={form.category} onValueChange={(value) => setForm({ ...form, category: value })}>
+                <SelectTrigger className="bg-white/10 border-white/20 text-white">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="general">General</SelectItem>
+                  <SelectItem value="academic">Academic</SelectItem>
+                  <SelectItem value="sports">Sports</SelectItem>
+                  <SelectItem value="arts">Arts</SelectItem>
+                  <SelectItem value="technology">Technology</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+
           <div>
-            <label className="block text-white/80 text-sm font-medium mb-2">Image *</label>
+            <label className="block text-white/80 text-sm font-medium mb-2">Images *</label>
             <input 
               type="file" 
               accept="image/*" 
+              multiple
               onChange={handleImageChange} 
               className="block w-full text-white" 
               required
             />
-            <p className="text-white/60 text-xs mt-1">Maximum file size: 5MB</p>
-            {preview && <img src={preview} alt="Preview" className="mt-2 rounded-xl max-h-40" />}
+            <p className="text-white/60 text-xs mt-1">Maximum 10 images, 5MB each. Drag to reorder.</p>
+            
+            {previews.length > 0 && (
+              <div className="mt-4 space-y-2">
+                <p className="text-white/80 text-sm">Selected Images ({previews.length}/10):</p>
+                <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
+                  {previews.map((preview, index) => (
+                    <div key={preview.id} className="relative group">
+                      <img 
+                        src={preview.preview} 
+                        alt={preview.alt}
+                        className="w-full h-24 object-cover rounded-lg"
+                      />
+                      <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity rounded-lg flex items-center justify-center">
+                        <div className="flex space-x-1">
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="ghost"
+                            onClick={() => moveImage(index, 'up')}
+                            disabled={index === 0}
+                            className="text-white hover:bg-white/20"
+                          >
+                            <ArrowUp className="w-4 h-4" />
+                          </Button>
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="ghost"
+                            onClick={() => moveImage(index, 'down')}
+                            disabled={index === previews.length - 1}
+                            className="text-white hover:bg-white/20"
+                          >
+                            <ArrowDown className="w-4 h-4" />
+                          </Button>
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="ghost"
+                            onClick={() => removeImage(index)}
+                            className="text-white hover:bg-red-500/20"
+                          >
+                            <X className="w-4 h-4" />
+                          </Button>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
+
+          <div>
+            <label className="block text-white/80 text-sm font-medium mb-2">Layout Type</label>
+            <Select value={form.layout_type} onValueChange={(value) => setForm({ ...form, layout_type: value })}>
+              <SelectTrigger className="bg-white/10 border-white/20 text-white">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="grid">Grid (2x2)</SelectItem>
+                <SelectItem value="carousel">Carousel</SelectItem>
+                <SelectItem value="masonry">Masonry</SelectItem>
+                <SelectItem value="single">Single Image</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
           <div>
             <label className="block text-white/80 text-sm font-medium mb-2">Description *</label>
             <textarea
@@ -224,14 +487,21 @@ const AchievementsView = ({ isCouncil }) => {
               required
             />
           </div>
+
           <div className="flex justify-end gap-2">
             <Button 
               type="button" 
               variant="outline" 
               onClick={() => {
                 setShowForm(false);
-                setForm({ image: null, description: '' });
-                setPreview(null);
+                setForm({ 
+                  images: [], 
+                  description: '', 
+                  title: '', 
+                  category: 'general',
+                  layout_type: 'grid' 
+                });
+                setPreviews([]);
               }}
               className="border-white/30 text-white hover:bg-white/20"
             >
@@ -262,29 +532,35 @@ const AchievementsView = ({ isCouncil }) => {
           </div>
         ) : (
           achievements.map((ach) => (
-            <div key={ach.id} className="glass-effect rounded-2xl p-4 flex flex-col items-center relative group">
+            <div key={ach.id} className="glass-effect rounded-2xl p-4 flex flex-col relative group">
               {isCouncil && (
                 <Button
                   onClick={() => setDeleteDialog({ isOpen: true, achievement: ach })}
                   variant="ghost"
                   size="sm"
-                  className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity bg-red-500/20 hover:bg-red-500/40 text-red-400 hover:text-red-300"
+                  className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity bg-red-500/20 hover:bg-red-500/40 text-red-400 hover:text-red-300 z-10"
                 >
                   <Trash2 className="w-4 h-4" />
                 </Button>
               )}
-              <img 
-                src={ach.image_url} 
-                alt="Achievement" 
-                className="rounded-xl mb-3 max-h-40 object-contain w-full"
-                onError={(e) => {
-                  e.target.src = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgdmlld0JveD0iMCAwIDIwMCAyMDAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSIyMDAiIGhlaWdodD0iMjAwIiBmaWxsPSIjMzM0MTU1Ii8+CjxwYXRoIGQ9Ik0xMDAgNzBDMTE2LjU2OSA3MCAxMzAgODMuNDMxIDMwIDEwMEMxMzAgMTE2LjU2OSAxMTYuNTY5IDEzMCAxMDAgMTMwQzgzLjQzMSAxMzAgNzAgMTE2LjU2OSA3MCAxMEM3MCA4My40MzEgODMuNDMxIDcwIDEwMCA3MFoiIGZpbGw9IiM2QjcyODAiLz4KPC9zdmc+';
-                }}
-              />
-              <p className="text-white/80 text-center mb-2">{ach.description}</p>
-              <div className="flex items-center text-white/50 text-xs">
-                <Calendar className="w-3 h-3 mr-1" />
-                {formatDate(ach.created_at)}
+              
+              {renderImages(ach)}
+              
+              <div className="mt-3">
+                {ach.title && (
+                  <h3 className="text-white font-semibold mb-1">{ach.title}</h3>
+                )}
+                <p className="text-white/80 text-center mb-2">{ach.description}</p>
+                <div className="flex items-center justify-between text-white/50 text-xs">
+                  <div className="flex items-center">
+                    <Calendar className="w-3 h-3 mr-1" />
+                    {formatDate(ach.created_at)}
+                  </div>
+                  <div className="flex items-center">
+                    <Layout className="w-3 h-3 mr-1" />
+                    {ach.layout_type || 'grid'}
+                  </div>
+                </div>
               </div>
             </div>
           ))
