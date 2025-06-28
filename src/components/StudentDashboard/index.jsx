@@ -165,11 +165,12 @@ const StudentDashboard = ({ user }) => {
     }
   };
 
-  const handleSubmitForumPost = async (newPostContent) => {
-    if (!newPostContent.trim()) return;
+  const handleSubmitForumPost = async (newPostContent, images = []) => {
+    if (!newPostContent.trim()) return false;
     
     const post = {
       content: newPostContent,
+      images,
       author_name: user.name,
       author_id: user.id,
       likes: 0,
@@ -183,6 +184,7 @@ const StudentDashboard = ({ user }) => {
 
     if (error) {
       toast({ title: "Error sharing post", description: error.message, variant: "destructive" });
+      return false;
     } else if (data) {
       setForumPosts([data[0], ...forumPosts]);
       toast({
@@ -299,6 +301,8 @@ const StudentDashboard = ({ user }) => {
             forumPosts={forumPosts} 
             onSubmitPost={handleSubmitForumPost} 
             onLikePost={handleLikePost} 
+            currentUser={user}
+            isCouncil={user?.role === 'student-council' || user?.role === 'admin'}
           />
         )}
       </motion.div>
