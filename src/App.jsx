@@ -256,21 +256,22 @@ function App() {
                     {getRoleIcon(user.role)}
                   </div>
                 )}
-                <Notifications userId={user.id} />
                 <div>
                   <h1 className="text-xl font-bold text-white">{user.name}</h1>
                   <p className="text-sm text-white/70">{user.email} ({user.role.replace('-', ' ')})</p>
                 </div>
               </motion.div>
-              
-              <Button
-                onClick={handleLogout}
-                variant="outline"
-                className="glass-effect border-white/30 text-white hover:bg-white/20"
-              >
-                <LogOut className="w-4 h-4 mr-2" />
-                Logout
-              </Button>
+              <div className="flex items-center space-x-4">
+                <Notifications userId={user.id} />
+                <Button
+                  onClick={handleLogout}
+                  variant="outline"
+                  className="glass-effect border-white/30 text-white hover:bg-white/20"
+                >
+                  <LogOut className="w-4 h-4 mr-2" />
+                  Logout
+                </Button>
+              </div>
             </div>
           </motion.header>
 
