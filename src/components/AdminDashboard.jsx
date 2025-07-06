@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { supabase } from '@/lib/supabaseClient';
 import { toast } from '@/components/ui/use-toast';
 import { Users, BarChart3, Trophy, MessageSquare, Settings } from 'lucide-react';
+import Notifications from './Notifications';
 
 const AdminDashboard = ({ user }) => {
   const [stats, setStats] = useState({
@@ -84,23 +85,26 @@ const AdminDashboard = ({ user }) => {
       animate={{ opacity: 1 }}
       className="p-6 max-w-7xl mx-auto"
     >
-      <div className="mb-8">
-        <motion.h1
-          initial={{ x: -50 }}
-          animate={{ x: 0 }}
-          className="text-4xl font-bold text-white mb-2 flex items-center"
-        >
-          <Settings className="w-10 h-10 mr-3 text-indigo-400" />
-          Admin Dashboard
-        </motion.h1>
-        <motion.p
-          initial={{ x: -50 }}
-          animate={{ x: 0 }}
-          transition={{ delay: 0.1 }}
-          className="text-white/70"
-        >
-          Global overview of the IISS Portal.
-        </motion.p>
+      <div className="mb-8 flex items-center justify-between">
+        <div>
+          <motion.h1
+            initial={{ x: -50 }}
+            animate={{ x: 0 }}
+            className="text-4xl font-bold text-white mb-2 flex items-center"
+          >
+            <Settings className="w-10 h-10 mr-3 text-indigo-400" />
+            Admin Dashboard
+          </motion.h1>
+          <motion.p
+            initial={{ x: -50 }}
+            animate={{ x: 0 }}
+            transition={{ delay: 0.1 }}
+            className="text-white/70"
+          >
+            Global overview of the IISS Portal.
+          </motion.p>
+        </div>
+        <Notifications userId={user.id} />
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">

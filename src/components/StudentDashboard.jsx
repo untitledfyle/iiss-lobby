@@ -14,6 +14,7 @@ import {
 import CompetitionCard from '@/components/CompetitionCard'; // Reverted to original path
 import PollCard from '@/components/PollCard'; // Reverted to original path
 import { supabase } from '@/lib/supabaseClient'; // Reverted to original path
+import Notifications from './Notifications';
 
 const StudentDashboard = ({ user }) => {
   const [competitions, setCompetitions] = useState([]);
@@ -222,22 +223,25 @@ const StudentDashboard = ({ user }) => {
       animate={{ opacity: 1 }}
       className="p-6 max-w-7xl mx-auto"
     >
-      <div className="mb-8">
-        <motion.h1
-          initial={{ x: -50 }}
-          animate={{ x: 0 }}
-          className="text-4xl font-bold text-white mb-2"
-        >
-          Student Dashboard
-        </motion.h1>
-        <motion.p
-          initial={{ x: -50 }}
-          animate={{ x: 0 }}
-          transition={{ delay: 0.1 }}
-          className="text-white/70"
-        >
-          Participate in competitions, vote in polls, and share your thoughts
-        </motion.p>
+      <div className="mb-8 flex items-center justify-between">
+        <div>
+          <motion.h1
+            initial={{ x: -50, opacity: 0 }}
+            animate={{ x: 0, opacity: 1 }}
+            className="text-3xl sm:text-4xl font-bold text-white mb-2"
+          >
+            Student Dashboard
+          </motion.h1>
+          <motion.p
+            initial={{ x: -50, opacity: 0 }}
+            animate={{ x: 0, opacity: 1 }}
+            transition={{ delay: 0.1 }}
+            className="text-white/70"
+          >
+            View competitions, polls, forum, and your achievements
+          </motion.p>
+        </div>
+        <Notifications userId={user.id} />
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">

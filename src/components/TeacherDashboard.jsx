@@ -20,6 +20,7 @@ import CompetitionDetailsModal from '@/components/CompetitionDetailsModal'; // R
 import PollResultsModal from '@/components/PollResultsModal'; // Reverted to original path
 import { supabase } from '@/lib/supabaseClient'; // Reverted to original path
 import AchievementsView from '@/components/StudentDashboard/AchievementsView';
+import Notifications from './Notifications';
 
 const TeacherDashboard = ({ user }) => {
   const [competitions, setCompetitions] = useState([]);

@@ -36,6 +36,7 @@ import ForumView from '@/components/StudentDashboard/ForumView';
 import CompetitionsView from '@/components/StudentDashboard/CompetitionsView';
 import CompetitionCard from '@/components/CompetitionCard';
 import AchievementsView from '@/components/StudentDashboard/AchievementsView';
+import Notifications from './Notifications';
 
 const StudentCouncilDashboard = ({ user }) => {
   const [competitions, setCompetitions] = useState([]);
@@ -391,23 +392,26 @@ const StudentCouncilDashboard = ({ user }) => {
       animate={{ opacity: 1 }}
       className="p-6 max-w-7xl mx-auto"
     >
-      <div className="mb-8">
-        <motion.h1
-          initial={{ x: -50 }}
-          animate={{ x: 0 }}
-          className="text-4xl font-bold text-white mb-2 flex items-center"
-        >
-          <ShieldCheck className="w-10 h-10 mr-3 text-cyan-400" />
-          Student Council Dashboard
-        </motion.h1>
-        <motion.p
-          initial={{ x: -50 }}
-          animate={{ x: 0 }}
-          transition={{ delay: 0.1 }}
-          className="text-white/70"
-        >
-          Oversee and manage school activities, competitions, and polls.
-        </motion.p>
+      <div className="mb-8 flex items-center justify-between">
+        <div>
+          <motion.h1
+            initial={{ x: -50, opacity: 0 }}
+            animate={{ x: 0, opacity: 1 }}
+            className="text-3xl sm:text-4xl font-bold text-white mb-2 flex items-center"
+          >
+            <ShieldCheck className="w-10 h-10 mr-3 text-indigo-400" />
+            Student Council Dashboard
+          </motion.h1>
+          <motion.p
+            initial={{ x: -50, opacity: 0 }}
+            animate={{ x: 0, opacity: 1 }}
+            transition={{ delay: 0.1 }}
+            className="text-white/70"
+          >
+            Manage competitions, polls, forum, and achievements
+          </motion.p>
+        </div>
+        <Notifications userId={user.id} />
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
