@@ -119,6 +119,13 @@ const StudentCouncilDashboard = ({ user }) => {
         title: "Competition Created! 🏆",
         description: `${compData.title} has been created successfully`,
       });
+      // Send notification to all students
+      const { data: students } = await supabase.from('users').select('id').eq('role', 'student');
+      if (students) {
+        await supabase.from('notifications').insert(
+          students.map(s => ({ user_id: s.id, message: `A new competition "${compData.title}" has been created!`, read: false }))
+        );
+      }
     }
   };
 
@@ -142,6 +149,13 @@ const StudentCouncilDashboard = ({ user }) => {
         title: "Poll Created! 📊",
         description: `${pollData.question} has been created successfully`,
       });
+      // Send notification to all students
+      const { data: students } = await supabase.from('users').select('id').eq('role', 'student');
+      if (students) {
+        await supabase.from('notifications').insert(
+          students.map(s => ({ user_id: s.id, message: `A new poll "${pollData.question}" has been created!`, read: false }))
+        );
+      }
     }
   };
 
