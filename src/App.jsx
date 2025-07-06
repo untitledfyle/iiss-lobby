@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui/button';
@@ -23,6 +22,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
+import Notifications from './components/Notifications';
 
 function App() {
   const [user, setUser] = useState(null);
@@ -256,6 +256,7 @@ function App() {
                     {getRoleIcon(user.role)}
                   </div>
                 )}
+                <Notifications userId={user.id} />
                 <div>
                   <h1 className="text-xl font-bold text-white">{user.name}</h1>
                   <p className="text-sm text-white/70">{user.email} ({user.role.replace('-', ' ')})</p>
