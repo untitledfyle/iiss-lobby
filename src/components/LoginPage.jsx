@@ -7,11 +7,16 @@ import { supabase } from '@/lib/supabaseClient';
 
 const LoginPage = () => {
   const [isLoading, setIsLoading] = useState(false);
+  const [debugInfo, setDebugInfo] = useState('');
 
   const handleGoogleLogin = async () => {
+    console.log('Login button clicked');
+    setDebugInfo('Login button clicked...');
     setIsLoading(true);
     
     const redirectURL = window.location.origin;
+    console.log('Redirect URL:', redirectURL);
+    setDebugInfo(`Redirect URL: ${redirectURL}`);
 
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
@@ -24,12 +29,17 @@ const LoginPage = () => {
     });
 
     if (error) {
+      console.error('OAuth error:', error);
+      setDebugInfo(`OAuth error: ${error.message}`);
       toast({
         title: "Login Error",
         description: `Could not initiate Google Sign-In: ${error.message}`,
         variant: "destructive"
       });
       setIsLoading(false);
+    } else {
+      console.log('OAuth initiated successfully');
+      setDebugInfo('OAuth initiated successfully');
     }
   };
 
@@ -120,6 +130,12 @@ const LoginPage = () => {
             <p className="text-center text-xs text-white/60 mt-4">
               Only @iiss.ae email addresses are allowed
             </p>
+            
+            {debugInfo && (
+              <div className="mt-4 p-2 bg-white/10 rounded text-xs text-white/80">
+                Debug: {debugInfo}
+              </div>
+            )}
           </motion.div>
         </div>
       </motion.div>
