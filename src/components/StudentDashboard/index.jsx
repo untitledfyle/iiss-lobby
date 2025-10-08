@@ -28,6 +28,7 @@ const StudentDashboard = ({ user }) => {
   const [registrationDialog, setRegistrationDialog] = useState({ isOpen: false, competition: null });
   const [registrationForm, setRegistrationForm] = useState({ isOpen: false, competition: null, fields: [], values: {} });
   const [deleteDialog, setDeleteDialog] = useState({ isOpen: false, competition: null });
+  const [likedPosts, setLikedPosts] = useState({}); // per-session like guard
 
   const fetchData = async (tableName, setDataFunction, errorMessage) => {
     const { data, error } = await supabase
@@ -197,6 +198,9 @@ const StudentDashboard = ({ user }) => {
   };
 
   const handleLikePost = async (postId) => {
+    if (likedPosts[postId]) return; // already liked this session
+    setLikedPosts(prev => ({ ...prev, [postId]: true }));
+
     const postToUpdate = forumPosts.find(p => p.id === postId);
     if (!postToUpdate) return;
 
@@ -208,6 +212,8 @@ const StudentDashboard = ({ user }) => {
       .eq('id', postId);
 
     if (error) {
+      // rollback local guard on failure
+      setLikedPosts(prev => ({ ...prev, [postId]: false }));
       toast({ title: "Error liking post", description: error.message, variant: "destructive" });
     } else {
       setForumPosts(forumPosts.map(p => p.id === postId ? { ...p, likes: newLikes } : p));
@@ -282,12 +288,17 @@ const StudentDashboard = ({ user }) => {
         transition={{ duration: 0.3 }}
       >
         {activeTab === 'competitions' && (
-          <CompetitionsView 
-            competitions={competitions} 
-            user={user} 
-            onRegister={handleRegisterForCompetition} 
-            onDelete={(comp) => setDeleteDialog({ isOpen: true, competition: comp })}
-          />
+          (() => {
+            const canManage = user?.role === 'student-council' || user?.role === 'admin';
+            return (
+              <CompetitionsView 
+                competitions={competitions} 
+                user={user} 
+                onRegister={handleRegisterForCompetition} 
+                onDelete={canManage ? ((comp) => setDeleteDialog({ isOpen: true, competition: comp })) : undefined}
+              />
+            );
+          })()
         )}
         {activeTab === 'polls' && (
           <PollsView 

@@ -9,6 +9,9 @@ const ForumView = ({ forumPosts, onSubmitPost, onLikePost, onDeletePost, isCounc
   const [newPost, setNewPost] = useState('');
   const [images, setImages] = useState([]);
   const [imagePreviews, setImagePreviews] = useState([]);
+  const [isSharing, setIsSharing] = useState(false);
+  const [shareCooldown, setShareCooldown] = useState(false);
+  const [likedLocal, setLikedLocal] = useState({});
 
   const handleImageChange = (e) => {
     const files = Array.from(e.target.files);
@@ -17,6 +20,8 @@ const ForumView = ({ forumPosts, onSubmitPost, onLikePost, onDeletePost, isCounc
   };
 
   const handleSubmit = async () => {
+    if (isSharing || shareCooldown) return;
+    setIsSharing(true);
     let uploadedImages = [];
     if (images.length > 0) {
       for (let i = 0; i < images.length; i++) {
@@ -35,11 +40,19 @@ const ForumView = ({ forumPosts, onSubmitPost, onLikePost, onDeletePost, isCounc
       setNewPost('');
       setImages([]);
       setImagePreviews([]);
+      setShareCooldown(true);
     }
+    setIsSharing(false);
   };
 
   const canDeletePost = (post) => {
     return isCouncil || post.author_id === currentUser?.id;
+  };
+
+  const handleLikePost = (postId) => {
+    if (likedLocal[postId]) return;
+    setLikedLocal((prev) => ({ ...prev, [postId]: true }));
+    onLikePost(postId);
   };
 
   return (
@@ -64,11 +77,11 @@ const ForumView = ({ forumPosts, onSubmitPost, onLikePost, onDeletePost, isCounc
           )}
           <Button
             onClick={handleSubmit}
-            disabled={!newPost.trim()}
+            disabled={!newPost.trim() || isSharing || shareCooldown}
             className="bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white font-semibold px-6 py-2 rounded-xl"
           >
             <Send className="w-4 h-4 mr-2" />
-            Share Post
+            {shareCooldown ? 'Please wait…' : isSharing ? 'Sharing…' : 'Share Post'}
           </Button>
         </div>
       </div>
@@ -107,16 +120,15 @@ const ForumView = ({ forumPosts, onSubmitPost, onLikePost, onDeletePost, isCounc
               )}
               <div className="flex items-center space-x-4">
                 <button
-                  onClick={() => onLikePost(post.id)}
-                  className="flex items-center space-x-2 text-white/60 hover:text-red-400 transition-colors"
+                  onClick={() => handleLikePost(post.id)}
+                  disabled={!!likedLocal[post.id]}
+                  className={`flex items-center space-x-2 transition-colors ${likedLocal[post.id] ? 'text-red-400 cursor-not-allowed' : 'text-white/60 hover:text-red-400'}`}
                 >
                   <Heart className="w-4 h-4" />
                   <span>{post.likes || 0}</span>
                 </button>
                 <button
-                  onClick={() => toast({
-                    title: "🚧 This feature isn't implemented yet—but don't worry! You can request it in your next prompt! 🚀"
-                  })}
+                  onClick={() => toast({ title: "Replies not implemented yet" })}
                   className="flex items-center space-x-2 text-white/60 hover:text-blue-400 transition-colors"
                 >
                   <MessageCircle className="w-4 h-4" />
