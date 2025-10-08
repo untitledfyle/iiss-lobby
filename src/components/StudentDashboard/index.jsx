@@ -201,22 +201,17 @@ const StudentDashboard = ({ user }) => {
     if (likedPosts[postId]) return; // already liked this session
     setLikedPosts(prev => ({ ...prev, [postId]: true }));
 
-    const postToUpdate = forumPosts.find(p => p.id === postId);
-    if (!postToUpdate) return;
-
-    const newLikes = (postToUpdate.likes || 0) + 1;
-
-    const { error } = await supabase
-      .from('forum_posts')
-      .update({ likes: newLikes })
-      .eq('id', postId);
-
-    if (error) {
-      // rollback local guard on failure
-      setLikedPosts(prev => ({ ...prev, [postId]: false }));
-      toast({ title: "Error liking post", description: error.message, variant: "destructive" });
-    } else {
+    try {
+      const { data, error } = await supabase.rpc('like_forum_post', { p_post_id: postId });
+      if (error) throw error;
+      // data may be single row or array depending on supabase-js; normalize
+      const row = Array.isArray(data) ? data[0] : data;
+      if (!row) return;
+      const newLikes = row.likes;
       setForumPosts(forumPosts.map(p => p.id === postId ? { ...p, likes: newLikes } : p));
+    } catch (err) {
+      setLikedPosts(prev => ({ ...prev, [postId]: false }));
+      toast({ title: 'Error liking post', description: err.message, variant: 'destructive' });
     }
   };
 

@@ -41,6 +41,7 @@ const ForumView = ({ forumPosts, onSubmitPost, onLikePost, onDeletePost, isCounc
       setImages([]);
       setImagePreviews([]);
       setShareCooldown(true);
+      setTimeout(() => setShareCooldown(false), 5000);
     }
     setIsSharing(false);
   };
@@ -48,7 +49,7 @@ const ForumView = ({ forumPosts, onSubmitPost, onLikePost, onDeletePost, isCounc
   const canDeletePost = (post) => {
     return isCouncil || post.author_id === currentUser?.id;
   };
-
+{{ ... }}
   const handleLikePost = (postId) => {
     if (likedLocal[postId]) return;
     setLikedLocal((prev) => ({ ...prev, [postId]: true }));
