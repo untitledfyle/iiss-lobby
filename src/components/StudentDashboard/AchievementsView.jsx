@@ -159,6 +159,17 @@ const AchievementsView = ({ isCouncil }) => {
     
     setLoading(true);
     try {
+      // Ensure user is authenticated before attempting storage uploads
+      const { data: sessionData } = await supabase.auth.getSession();
+      if (!sessionData?.session) {
+        toast({ 
+          title: "Not signed in", 
+          description: "Please sign in again and retry the upload.", 
+          variant: "destructive" 
+        });
+        setLoading(false);
+        return;
+      }
       // Upload all images
       const uploadedImages = [];
       
@@ -166,22 +177,36 @@ const AchievementsView = ({ isCouncil }) => {
         const file = form.images[i];
         const fileName = generateUniqueFileName(file);
         
-        const { error: uploadError } = await supabase.storage
+        const { data: uploadData, error: uploadError } = await supabase.storage
           .from(BUCKET)
           .upload(fileName, file, {
             cacheControl: '3600',
-            upsert: false,
-            contentType: file.type || 'image/*'
+            upsert: false
           });
         
         if (uploadError) {
+          console.error('Supabase upload error:', uploadError);
           throw new Error(`Image upload failed: ${uploadError.message}`);
         }
 
-        const { data: publicUrlData } = supabase.storage.from(BUCKET).getPublicUrl(fileName);
-        
+        const path = uploadData?.path || fileName;
+        // Try public URL first (works only if bucket is public)
+        const { data: publicUrlData } = supabase.storage.from(BUCKET).getPublicUrl(path);
+        let finalUrl = publicUrlData?.publicUrl;
+        // If bucket is private, fall back to a long-lived signed URL
+        if (!finalUrl) {
+          const { data: signedData, error: signedError } = await supabase.storage
+            .from(BUCKET)
+            .createSignedUrl(path, 60 * 60 * 24 * 30); // 30 days
+          if (signedError) {
+            console.error('Failed to create signed URL:', signedError);
+            throw new Error('Failed to get image URL');
+          }
+          finalUrl = signedData?.signedUrl;
+        }
+
         uploadedImages.push({
-          url: publicUrlData.publicUrl,
+          url: finalUrl,
           alt: previews[i]?.alt || `Image ${i + 1}`,
           order: i
         });
