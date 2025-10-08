@@ -22,6 +22,13 @@ const ForumView = ({ forumPosts, onSubmitPost, onLikePost, onDeletePost, isCounc
   const handleSubmit = async () => {
     if (isSharing || shareCooldown) return;
     setIsSharing(true);
+    // Ensure user is authenticated before attempting storage uploads
+    const { data: sessionData } = await supabase.auth.getSession();
+    if (!sessionData?.session) {
+      toast({ title: 'Not signed in', description: 'Please sign in again and retry sharing.', variant: 'destructive' });
+      setIsSharing(false);
+      return;
+    }
     let uploadedImages = [];
     if (images.length > 0) {
       for (let i = 0; i < images.length; i++) {
