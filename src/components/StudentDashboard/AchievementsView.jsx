@@ -23,6 +23,13 @@ import {
 
 const BUCKET = 'achievements';
 
+// Generate a unique filename to avoid collisions
+const generateUniqueFileName = (file) => {
+  const ext = (file.name || '').split('.').pop() || 'jpg';
+  const rand = Math.random().toString(36).slice(2, 8);
+  return `ach_${Date.now()}_${rand}.${ext}`;
+};
+
 const AchievementsView = ({ isCouncil }) => {
   const [achievements, setAchievements] = useState([]);
   const [showForm, setShowForm] = useState(false);
@@ -157,12 +164,15 @@ const AchievementsView = ({ isCouncil }) => {
       
       for (let i = 0; i < form.images.length; i++) {
         const file = form.images[i];
-        const fileExt = file.name.split('.').pop();
-        const fileName = `${Date.now()}-${i}-${Math.random().toString(36).substring(2, 8)}.${fileExt}`;
+        const fileName = generateUniqueFileName(file);
         
-        const { data: uploadData, error: uploadError } = await supabase.storage
+        const { error: uploadError } = await supabase.storage
           .from(BUCKET)
-          .upload(fileName, file);
+          .upload(fileName, file, {
+            cacheControl: '3600',
+            upsert: false,
+            contentType: file.type || 'image/*'
+          });
         
         if (uploadError) {
           throw new Error(`Image upload failed: ${uploadError.message}`);
