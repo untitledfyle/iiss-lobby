@@ -43,19 +43,17 @@ const ForumView = ({ forumPosts, onSubmitPost, onLikePost, onDeletePost, isCounc
       setShareCooldown(true);
       setTimeout(() => setShareCooldown(false), 5000);
     }
-    setIsSharing(false);
   };
 
   const canDeletePost = (post) => {
     return isCouncil || post.author_id === currentUser?.id;
   };
-{{ ... }}
+
   const handleLikePost = (postId) => {
     if (likedLocal[postId]) return;
     setLikedLocal((prev) => ({ ...prev, [postId]: true }));
     onLikePost(postId);
   };
-
   return (
     <div className="space-y-6">
       <div className="glass-effect rounded-2xl p-6">
