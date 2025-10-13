@@ -302,7 +302,18 @@ const StudentCouncilDashboard = ({ user }) => {
       toast({ title: "Vote Recorded! 📊", description: "Thank you for participating in the poll" });
     }
   };
-
+const handleDeletePoll = async (pollId) => {
+  const { error } = await supabase
+    .from('polls')
+    .delete()
+    .eq('id', pollId);
+  if (error) {
+    toast({ title: "Error deleting poll", description: error.message, variant: "destructive" });
+  } else {
+    setPolls(polls.filter(p => p.id !== pollId));
+    toast({ title: "Poll Deleted!" });
+  }
+};
   const totalRegistrations = competitions.reduce((acc, comp) => acc + (comp.registrations?.length || 0), 0);
 
   const stats = [
