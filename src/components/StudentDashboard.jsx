@@ -179,25 +179,29 @@ const StudentDashboard = ({ user }) => {
       title: 'Available Competitions',
       value: competitions.length,
       icon: Trophy,
-      color: 'from-yellow-400 to-orange-500'
+      color: 'from-yellow-400 to-orange-500',
+      targetTab: 'competitions'
     },
     {
       title: 'Active Polls',
       value: polls.length,
       icon: BarChart3,
-      color: 'from-blue-400 to-purple-500'
+      color: 'from-blue-400 to-purple-500',
+      targetTab: 'polls'
     },
     {
       title: 'Forum Posts',
       value: forumPosts.length,
       icon: MessageSquare,
-      color: 'from-green-400 to-teal-500'
+      color: 'from-green-400 to-teal-500',
+      targetTab: 'forum'
     },
     {
       title: 'My Registrations',
       value: myRegistrationsCount,
       icon: Calendar,
-      color: 'from-pink-400 to-red-500'
+      color: 'from-pink-400 to-red-500',
+      targetTab: 'competitions'
     }
   ];
 
@@ -254,14 +258,32 @@ const StudentDashboard = ({ user }) => {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: index * 0.1 }}
-            className="glass-effect rounded-2xl p-6 card-hover"
+            className="glass-effect rounded-2xl p-6 card-hover cursor-pointer"
+            role="button"
+            tabIndex={0}
+            onClick={() => stat.targetTab && setActiveTab(stat.targetTab)}
+            onKeyDown={(e) => {
+              if ((e.key === 'Enter' || e.key === ' ') && stat.targetTab) {
+                e.preventDefault();
+                setActiveTab(stat.targetTab);
+              }
+            }}
+            aria-label={`Go to ${stat.title}`}
           >
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-white/70 text-sm">{stat.title}</p>
                 <p className="text-2xl font-bold text-white">{stat.value}</p>
               </div>
-              <div className={`w-12 h-12 rounded-xl bg-gradient-to-r ${stat.color} flex items-center justify-center`}>
+              <div
+                className={`w-12 h-12 rounded-xl bg-gradient-to-r ${stat.color} flex items-center justify-center`}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  stat.targetTab && setActiveTab(stat.targetTab);
+                }}
+                role="button"
+                aria-label={`${stat.title} icon`}
+              >
                 <stat.icon className="w-6 h-6 text-white" />
               </div>
             </div>
