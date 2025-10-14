@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button'; // Reverted to original path
 import { toast } from '@/components/ui/use-toast'; // Reverted to original path
+import TargetCursor from '@/components/TargetCursor';
 import { 
   Plus, 
   Trophy, 
@@ -201,6 +202,7 @@ const TeacherDashboard = ({ user }) => {
       animate={{ opacity: 1 }}
       className="p-4 sm:p-6 max-w-7xl mx-auto"
     >
+      <TargetCursor targetSelector="button, [role='button'], .card-hover, .cursor-pointer, a" />
       <div className="mb-8">
         <motion.h1
           initial={{ x: -50, opacity: 0 }}

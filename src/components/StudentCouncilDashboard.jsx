@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/use-toast';
+import TargetCursor from '@/components/TargetCursor';
 import { 
   Plus, 
   Trophy, 
@@ -420,6 +421,7 @@ const handleDeletePoll = async (pollId) => {
       animate={{ opacity: 1 }}
       className="p-6 max-w-7xl mx-auto"
     >
+      <TargetCursor targetSelector="button, [role='button'], .card-hover, .cursor-pointer, a" />
       <div className="mb-8 flex items-center justify-between">
         <div>
           <motion.h1
