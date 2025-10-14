@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/use-toast';
 import { GraduationCap, Users, BookOpen, Trophy } from 'lucide-react';
 import { supabase } from '@/lib/supabaseClient';
+import Galaxy from '@/components/Galaxy';
 
 const LoginPage = () => {
   const [isLoading, setIsLoading] = useState(false);
@@ -34,11 +35,8 @@ const LoginPage = () => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4">
-      <div className="absolute inset-0 overflow-hidden">
-        <div className="absolute -top-40 -right-40 w-80 h-80 bg-purple-500 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-pulse"></div>
-        <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-blue-500 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-pulse"></div>
-      </div>
+    <div className="relative min-h-screen flex items-center justify-center p-4">
+      <Galaxy transparent={true} mouseInteraction={true} />
 
       <motion.div
         initial={{ opacity: 0, y: 50 }}
