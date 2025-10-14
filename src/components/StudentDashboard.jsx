@@ -9,12 +9,14 @@ import {
   Calendar,
   Send,
   Heart,
-  MessageCircle
+  MessageCircle,
+  ImageIcon
 } from 'lucide-react';
 import CompetitionCard from '@/components/CompetitionCard'; // Reverted to original path
 import PollCard from '@/components/PollCard'; // Reverted to original path
 import { supabase } from '@/lib/supabaseClient'; // Reverted to original path
 import Notifications from './Notifications';
+import AchievementsView from '@/components/StudentDashboard/AchievementsView';
 
 const StudentDashboard = ({ user }) => {
   const [competitions, setCompetitions] = useState([]);
@@ -202,7 +204,8 @@ const StudentDashboard = ({ user }) => {
   const tabs = [
     { id: 'competitions', label: 'Competitions', icon: Trophy },
     { id: 'polls', label: 'Polls', icon: BarChart3 },
-    { id: 'forum', label: 'Student Forum', icon: MessageSquare }
+    { id: 'forum', label: 'Student Forum', icon: MessageSquare },
+    { id: 'achievements', label: 'Achievements', icon: ImageIcon }
   ];
 
   if (loadingData) {
@@ -404,6 +407,10 @@ const StudentDashboard = ({ user }) => {
               )}
             </div>
           </div>
+        )}
+
+        {activeTab === 'achievements' && (
+          <AchievementsView isCouncil={false} />
         )}
       </motion.div>
     </motion.div>
