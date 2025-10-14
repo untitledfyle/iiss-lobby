@@ -35,7 +35,7 @@ const LoginPage = () => {
   };
 
   return (
-    <div className="relative min-h-screen flex items-center justify-center p-4">
+    <div className="relative min-h-screen flex items-center justify-center p-4 bg-black overflow-hidden">
       <Galaxy transparent={true} mouseInteraction={true} />
 
       <motion.div
