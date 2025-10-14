@@ -161,7 +161,7 @@ void main() {
 
   if (uTransparent) {
     float alpha = length(col);
-    alpha = smoothstep(0.0, 0.3, alpha);
+    alpha = smoothstep(0.12, 0.4, alpha);
     alpha = min(alpha, 1.0);
     gl_FragColor = vec4(col, alpha);
   } else {

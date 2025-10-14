@@ -36,7 +36,16 @@ const LoginPage = () => {
 
   return (
     <div className="relative min-h-screen flex items-center justify-center p-4 bg-black overflow-hidden">
-      <Galaxy transparent={true} mouseInteraction={true} />
+      <Galaxy
+        transparent={true}
+        mouseInteraction={true}
+        glowIntensity={0.6}
+        twinkleIntensity={0.5}
+        saturation={0.1}
+        rotationSpeed={0.05}
+        starSpeed={0.5}
+        speed={1.0}
+      />
 
       <motion.div
         initial={{ opacity: 0, y: 50 }}
