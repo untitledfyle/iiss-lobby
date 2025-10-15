@@ -1,8 +1,8 @@
-import React, { useState } from 'react';
-import { motion } from 'framer-motion';
+import React, { useState, useMemo } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/use-toast';
-import { Send, Heart, MessageCircle, MessageSquare, Trash2 } from 'lucide-react';
+import { Send, Heart, MessageCircle, MessageSquare, Trash2, X, ChevronLeft, ChevronRight } from 'lucide-react';
 import { supabase } from '@/lib/supabaseClient';
 
 const ForumView = ({ forumPosts, onSubmitPost, onLikePost, onDeletePost, isCouncil, currentUser }) => {
@@ -12,6 +12,10 @@ const ForumView = ({ forumPosts, onSubmitPost, onLikePost, onDeletePost, isCounc
   const [isSharing, setIsSharing] = useState(false);
   const [shareCooldown, setShareCooldown] = useState(false);
   const [likedLocal, setLikedLocal] = useState({});
+  const [selectedPost, setSelectedPost] = useState(null);
+  const [showPostModal, setShowPostModal] = useState(false);
+  const [selectedTab, setSelectedTab] = useState('recent');
+  const [modalImageIndex, setModalImageIndex] = useState(0);
 
   const handleImageChange = (e) => {
     const files = Array.from(e.target.files);
@@ -61,6 +65,32 @@ const ForumView = ({ forumPosts, onSubmitPost, onLikePost, onDeletePost, isCounc
     setLikedLocal((prev) => ({ ...prev, [postId]: true }));
     onLikePost(postId);
   };
+  
+  const tabs = [
+    { key: 'recent', label: 'Recent' },
+    { key: 'trending', label: 'Trending' },
+    { key: 'discussions', label: 'Discussions' },
+    { key: 'media', label: 'Media' }
+  ];
+
+  const filteredPosts = useMemo(() => {
+    let arr = Array.isArray(forumPosts) ? [...forumPosts] : [];
+    switch (selectedTab) {
+      case 'trending':
+        return arr.sort((a, b) => (b.likes || 0) - (a.likes || 0));
+      case 'discussions':
+        return arr
+          .filter(p => (p.content?.length || 0) > 140)
+          .sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+      case 'media':
+        return arr
+          .filter(p => Array.isArray(p.images) && p.images.length > 0)
+          .sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+      case 'recent':
+      default:
+        return arr.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+    }
+  }, [forumPosts, selectedTab]);
   return (
     <div className="space-y-6">
       <div className="glass-effect rounded-2xl p-6">
@@ -92,68 +122,188 @@ const ForumView = ({ forumPosts, onSubmitPost, onLikePost, onDeletePost, isCounc
         </div>
       </div>
 
-      <div className="space-y-4 max-h-[600px] overflow-y-auto pr-2">
-        {forumPosts.length === 0 ? (
+      <div className="space-y-4">
+        <div className="flex items-center justify-between">
+          <div className="flex gap-2">
+            {tabs.map(t => (
+              <button
+                key={t.key}
+                onClick={() => setSelectedTab(t.key)}
+                className={`px-3 py-1.5 rounded-lg text-sm transition-colors ${selectedTab === t.key ? 'bg-white/20 text-white' : 'bg-white/10 text-white/70 hover:bg-white/20'}`}
+              >
+                {t.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {filteredPosts.length === 0 ? (
           <div className="text-center py-12 glass-effect rounded-2xl">
             <MessageSquare className="w-16 h-16 text-white/30 mx-auto mb-4" />
             <p className="text-white/60 text-lg">No posts yet</p>
             <p className="text-white/40">Be the first to share your thoughts!</p>
           </div>
         ) : (
-          forumPosts.map((post) => (
-            <motion.div
-              key={post.id}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="glass-effect rounded-2xl p-6"
-            >
-              <div className="flex justify-between items-start mb-4">
-                <div>
-                  <h4 className="font-semibold text-white">{post.author_name}</h4>
-                  <p className="text-white/50 text-sm">
-                    {new Date(post.created_at).toLocaleDateString()} at{' '}
-                    {new Date(post.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                  </p>
-                </div>
-              </div>
-              <p className="text-white/80 mb-4 whitespace-pre-wrap">{post.content}</p>
-              {post.images && post.images.length > 0 && (
-                <div className="flex flex-wrap gap-2 mb-2">
-                  {post.images.map((img, idx) => (
-                    <img key={idx} src={img.url} alt={img.alt || 'Forum image'} className="w-24 h-24 object-cover rounded-lg" />
-                  ))}
-                </div>
-              )}
-              <div className="flex items-center space-x-4">
-                <button
-                  onClick={() => handleLikePost(post.id)}
-                  disabled={!!likedLocal[post.id]}
-                  className={`flex items-center space-x-2 transition-colors ${likedLocal[post.id] ? 'text-red-400 cursor-not-allowed' : 'text-white/60 hover:text-red-400'}`}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {filteredPosts.map((post) => {
+              const hasImages = Array.isArray(post.images) && post.images.length > 0;
+              const firstImg = hasImages ? post.images[0].url : null;
+              const snippet = (post.content || '').slice(0, 140);
+              return (
+                <motion.div
+                  key={post.id}
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  whileHover={{ y: -4 }}
+                  transition={{ duration: 0.2 }}
+                  className="glass-effect rounded-2xl overflow-hidden cursor-pointer border border-white/10"
+                  onClick={() => { setSelectedPost(post); setModalImageIndex(0); setShowPostModal(true); }}
                 >
-                  <Heart className="w-4 h-4" />
-                  <span>{post.likes || 0}</span>
-                </button>
-                <button
-                  onClick={() => toast({ title: "Replies not implemented yet" })}
-                  className="flex items-center space-x-2 text-white/60 hover:text-blue-400 transition-colors"
-                >
-                  <MessageCircle className="w-4 h-4" />
-                  <span>Reply</span>
-                </button>
-                {canDeletePost(post) && onDeletePost && (
-                  <button
-                    onClick={() => onDeletePost(post.id)}
-                    className="flex items-center space-x-2 text-white/60 hover:text-red-500 transition-colors"
-                  >
-                    <Trash2 className="w-4 h-4 mr-1" />
-                    <span>Delete</span>
-                  </button>
-                )}
-              </div>
-            </motion.div>
-          ))
+                  {hasImages && (
+                    <div className="relative h-40">
+                      <img src={firstImg} alt="Post" className="w-full h-full object-cover" loading="lazy" />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
+                      <div className="absolute bottom-2 left-3 right-3 text-white text-xs truncate">
+                        {snippet}
+                      </div>
+                    </div>
+                  )}
+                  <div className="p-4">
+                    <div className="flex items-start justify-between mb-2">
+                      <div>
+                        <h4 className="font-semibold text-white leading-tight">{post.author_name}</h4>
+                        <p className="text-white/50 text-xs">
+                          {new Date(post.created_at).toLocaleDateString()} · {new Date(post.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                        </p>
+                      </div>
+                    </div>
+                    {!hasImages && (
+                      <p className="text-white/80 text-sm mb-3 line-clamp-3">{snippet}</p>
+                    )}
+                    <div className="flex items-center gap-4 text-white/70 text-sm">
+                      <button
+                        onClick={(e) => { e.stopPropagation(); handleLikePost(post.id); }}
+                        disabled={!!likedLocal[post.id]}
+                        className={`flex items-center gap-1 ${likedLocal[post.id] ? 'text-red-400 cursor-not-allowed' : 'hover:text-red-400'}`}
+                      >
+                        <Heart className="w-4 h-4" />
+                        <span>{post.likes || 0}</span>
+                      </button>
+                      <button
+                        onClick={(e) => { e.stopPropagation(); toast({ title: 'Replies not implemented yet' }); }}
+                        className="flex items-center gap-1 hover:text-blue-400"
+                      >
+                        <MessageCircle className="w-4 h-4" />
+                        <span>Reply</span>
+                      </button>
+                      {canDeletePost(post) && onDeletePost && (
+                        <button
+                          onClick={(e) => { e.stopPropagation(); onDeletePost(post.id); }}
+                          className="flex items-center gap-1 hover:text-red-500"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                          <span>Delete</span>
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                </motion.div>
+              );
+            })}
+          </div>
         )}
       </div>
+
+      {/* Full post modal */}
+      <AnimatePresence>
+        {showPostModal && selectedPost && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4"
+            onClick={() => setShowPostModal(false)}
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.95 }}
+              transition={{ duration: 0.15 }}
+              className="bg-gray-800 rounded-2xl w-full max-w-3xl max-h-[85vh] overflow-hidden glass-effect border border-white/20"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="flex items-center justify-between p-4 border-b border-white/20">
+                <div>
+                  <h4 className="text-white font-semibold">{selectedPost.author_name}</h4>
+                  <p className="text-white/50 text-xs">
+                    {new Date(selectedPost.created_at).toLocaleDateString()} · {new Date(selectedPost.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                  </p>
+                </div>
+                <button className="text-white/70 hover:text-white" onClick={() => setShowPostModal(false)}><X className="w-5 h-5" /></button>
+              </div>
+              <div className="p-4 space-y-4 overflow-y-auto max-h-[75vh]">
+                <p className="text-white/80 whitespace-pre-wrap">{selectedPost.content}</p>
+                {Array.isArray(selectedPost.images) && selectedPost.images.length > 0 && (
+                  <div className="relative">
+                    <img
+                      src={selectedPost.images[modalImageIndex]?.url}
+                      alt={selectedPost.images[modalImageIndex]?.alt || 'Post image'}
+                      className="w-full max-h-[60vh] object-contain rounded-lg"
+                      loading="lazy"
+                    />
+                    {selectedPost.images.length > 1 && (
+                      <div className="absolute inset-0 flex items-center justify-between px-2">
+                        <button
+                          className="bg-black/50 hover:bg-black/70 text-white p-2 rounded"
+                          onClick={() => setModalImageIndex((i) => (i - 1 + selectedPost.images.length) % selectedPost.images.length)}
+                          aria-label="Previous image"
+                        >
+                          <ChevronLeft className="w-5 h-5" />
+                        </button>
+                        <button
+                          className="bg-black/50 hover:bg-black/70 text-white p-2 rounded"
+                          onClick={() => setModalImageIndex((i) => (i + 1) % selectedPost.images.length)}
+                          aria-label="Next image"
+                        >
+                          <ChevronRight className="w-5 h-5" />
+                        </button>
+                      </div>
+                    )}
+                    {selectedPost.images.length > 1 && (
+                      <div className="mt-2 text-center text-white/60 text-xs">
+                        Image {modalImageIndex + 1} of {selectedPost.images.length}
+                      </div>
+                    )}
+                  </div>
+                )}
+                <div className="flex items-center gap-4 text-white/70 text-sm">
+                  <button
+                    onClick={() => handleLikePost(selectedPost.id)}
+                    disabled={!!likedLocal[selectedPost.id]}
+                    className={`flex items-center gap-1 ${likedLocal[selectedPost.id] ? 'text-red-400 cursor-not-allowed' : 'hover:text-red-400'}`}
+                  >
+                    <Heart className="w-4 h-4" />
+                    <span>{selectedPost.likes || 0}</span>
+                  </button>
+                  {canDeletePost(selectedPost) && onDeletePost && (
+                    <button
+                      onClick={() => onDeletePost(selectedPost.id)}
+                      className="flex items-center gap-1 hover:text-red-500"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                      <span>Delete</span>
+                    </button>
+                  )}
+                </div>
+                {/* Replies placeholder */}
+                <div className="mt-2 p-3 rounded-xl bg-white/5 border border-white/10">
+                  <p className="text-white/60 text-sm">Replies coming soon.</p>
+                </div>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 };
