@@ -11,7 +11,11 @@ const CreateCompetitionModal = ({ isOpen, onClose, onSubmit, initialData = null,
     deadline: '',
     category: 'academic',
     grade_range: { min: 1, max: 12 },
-    registration_fields: []
+    registration_fields: [
+      { label: 'Name', type: 'text' },
+      { label: 'Grade Section', type: 'text' },
+      { label: 'Admin No.', type: 'text' }
+    ]
   });
 
   React.useEffect(() => {
@@ -33,7 +37,11 @@ const CreateCompetitionModal = ({ isOpen, onClose, onSubmit, initialData = null,
         deadline: '',
         category: 'academic',
         grade_range: { min: 1, max: 12 },
-        registration_fields: []
+        registration_fields: [
+          { label: 'Name', type: 'text' },
+          { label: 'Grade Section', type: 'text' },
+          { label: 'Admin No.', type: 'text' }
+        ]
       });
       onClose();
     }

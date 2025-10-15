@@ -38,7 +38,10 @@ const AchievementsView = ({ isCouncil }) => {
     description: '', 
     title: '', 
     category: 'general',
-    layout_type: 'grid' 
+    layout_type: 'grid',
+    student_name: '',
+    grade_section: '',
+    admin_no: '' 
   });
   const [previews, setPreviews] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -148,10 +151,10 @@ const AchievementsView = ({ isCouncil }) => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (form.images.length === 0 || !form.description.trim()) {
+    if (form.images.length === 0 || !form.description.trim() || !form.student_name.trim() || !form.grade_section.trim() || !form.admin_no.trim()) {
       toast({ 
         title: "Missing information", 
-        description: "Please provide at least one image and description", 
+        description: "Please fill Name, Grade Section, Admin No., Description, and add at least one image", 
         variant: "destructive" 
       });
       return;
@@ -218,7 +221,10 @@ const AchievementsView = ({ isCouncil }) => {
         description: form.description,
         title: form.title || null,
         category: form.category,
-        layout_type: form.layout_type
+        layout_type: form.layout_type,
+        student_name: form.student_name,
+        grade_section: form.grade_section,
+        admin_no: form.admin_no
       };
 
       const { data: insertData, error: insertError } = await supabase
@@ -236,7 +242,10 @@ const AchievementsView = ({ isCouncil }) => {
         description: '', 
         title: '', 
         category: 'general',
-        layout_type: 'grid' 
+        layout_type: 'grid',
+        student_name: '',
+        grade_section: '',
+        admin_no: '' 
       });
       setPreviews([]);
       setShowForm(false);
@@ -470,6 +479,42 @@ const AchievementsView = ({ isCouncil }) => {
             </div>
           </div>
 
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div>
+              <label className="block text-white/80 text-sm font-medium mb-2">Name *</label>
+              <input
+                type="text"
+                value={form.student_name}
+                onChange={(e) => setForm({ ...form, student_name: e.target.value })}
+                className="w-full bg-white/10 border border-white/20 rounded-xl p-3 text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-yellow-500"
+                placeholder="Student full name"
+                required
+              />
+            </div>
+            <div>
+              <label className="block text-white/80 text-sm font-medium mb-2">Grade Section *</label>
+              <input
+                type="text"
+                value={form.grade_section}
+                onChange={(e) => setForm({ ...form, grade_section: e.target.value })}
+                className="w-full bg-white/10 border border-white/20 rounded-xl p-3 text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-yellow-500"
+                placeholder="e.g., Grade 10 - A"
+                required
+              />
+            </div>
+            <div>
+              <label className="block text-white/80 text-sm font-medium mb-2">Admin No. *</label>
+              <input
+                type="text"
+                value={form.admin_no}
+                onChange={(e) => setForm({ ...form, admin_no: e.target.value })}
+                className="w-full bg-white/10 border border-white/20 rounded-xl p-3 text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-yellow-500"
+                placeholder="Student admin no."
+                required
+              />
+            </div>
+          </div>
+
           <div>
             <label className="block text-white/80 text-sm font-medium mb-2">Images *</label>
             <input 
@@ -571,7 +616,10 @@ const AchievementsView = ({ isCouncil }) => {
                   description: '', 
                   title: '', 
                   category: 'general',
-                  layout_type: 'grid' 
+                  layout_type: 'grid',
+                  student_name: '',
+                  grade_section: '',
+                  admin_no: ''
                 });
                 setPreviews([]);
               }}
@@ -623,6 +671,11 @@ const AchievementsView = ({ isCouncil }) => {
                   <h3 className="text-white font-semibold mb-1">{ach.title}</h3>
                 )}
                 <p className="text-white/80 text-center mb-2">{ach.description}</p>
+                <div className="text-white/80 text-xs mb-2 flex flex-wrap gap-3 justify-center">
+                  <span><strong className="text-white/70">Name:</strong> {ach.student_name || '-'}</span>
+                  <span><strong className="text-white/70">Grade Section:</strong> {ach.grade_section || '-'}</span>
+                  <span><strong className="text-white/70">Admin No.:</strong> {ach.admin_no || '-'}</span>
+                </div>
                 <div className="flex items-center justify-between text-white/50 text-xs">
                   <div className="flex items-center">
                     <Calendar className="w-3 h-3 mr-1" />
