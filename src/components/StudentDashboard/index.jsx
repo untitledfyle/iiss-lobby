@@ -59,6 +59,43 @@ const StudentDashboard = ({ user }) => {
     }
   }, [user]);
 
+  // Fetch user's profile defaults and build common values
+  const getProfileDefaults = async () => {
+    let profile = null;
+    try {
+      const { data, error } = await supabase
+        .from('profiles')
+        .select('display_name, grade, section')
+        .eq('id', user.id)
+        .single();
+      if (!error) profile = data;
+    } catch (e) {
+      // ignore
+    }
+    const displayName = profile?.display_name || user.name || user.email || '';
+    const grade = profile?.grade || '';
+    const section = profile?.section || '';
+    const gradeSection = `${grade}${grade && section ? ' - ' : ''}${section}`.trim();
+    return { displayName, grade, section, gradeSection };
+  };
+
+  // Map defaults into a values object keyed by label
+  const buildPrefilledValues = async (fields) => {
+    const { displayName, grade, section, gradeSection } = await getProfileDefaults();
+    const values = {};
+    (fields || []).forEach((field) => {
+      const label = (field?.label || '').toString().trim();
+      const lower = label.toLowerCase();
+      if (!label) return;
+      if (['name', 'full name'].includes(lower)) values[label] = displayName;
+      else if (lower === 'grade') values[label] = grade;
+      else if (lower === 'section') values[label] = section;
+      else if (lower === 'grade section' || lower === 'grade-section') values[label] = gradeSection;
+      else values[label] = '';
+    });
+    return values;
+  };
+
   const handleRegisterForCompetition = async (comp) => {
     const compToUpdate = competitions.find(c => c.id === comp.id);
     if (!compToUpdate) return;
@@ -77,11 +114,12 @@ const StudentDashboard = ({ user }) => {
 
     // Check if competition has registration fields
     if (compToUpdate.registration_fields && compToUpdate.registration_fields.length > 0) {
+      const values = await buildPrefilledValues(compToUpdate.registration_fields);
       setRegistrationForm({
         isOpen: true,
         competition: compToUpdate,
         fields: compToUpdate.registration_fields,
-        values: compToUpdate.registration_fields.reduce((acc, f) => ({ ...acc, [f.label]: '' }), {})
+        values
       });
       return;
     }
@@ -93,10 +131,11 @@ const StudentDashboard = ({ user }) => {
   const handleConfirmRegistration = async () => {
     const competition = registrationDialog.competition;
     if (!competition) return;
-    
+    const { displayName } = await getProfileDefaults();
+
     const newRegistration = {
       user_id: user.id,
-      user_name: user.name,
+      user_name: displayName || user.name,
       user_email: user.email,
       registered_at: new Date().toISOString(),
       details: {}
