@@ -67,7 +67,7 @@ const StudentCouncilDashboard = ({ user }) => {
   };
 
   // Storage bucket for competition attachments
-  const COMP_BUCKET = 'comps';
+  const COMP_BUCKET = 'forum';
   const generateUniqueKey = (file) => {
     const ext = (file.name || '').split('.').pop() || 'bin';
     const rand = Math.random().toString(36).slice(2, 8);

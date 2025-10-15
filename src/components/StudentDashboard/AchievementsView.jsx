@@ -21,7 +21,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
-const BUCKET = 'comps';
+const BUCKET = 'forum';
 
 // Generate a unique filename to avoid collisions
 const generateUniqueFileName = (file) => {
