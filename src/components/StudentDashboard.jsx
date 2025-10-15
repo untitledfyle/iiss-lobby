@@ -27,6 +27,12 @@ const StudentDashboard = ({ user }) => {
   const [activeTab, setActiveTab] = useState('competitions');
   const [loadingData, setLoadingData] = useState(true);
 
+  const handleNameClick = (e) => {
+    if (e.shiftKey) {
+      window.open('https://www.youtube.com/watch?v=xvFZjo5PgG0&list=RDxvFZjo5PgG0&start_radio=1', '_blank', 'noopener');
+    }
+  };
+
   const fetchCompetitions = async () => {
     const { data, error } = await supabase
       .from('competitions')
@@ -250,7 +256,17 @@ const StudentDashboard = ({ user }) => {
             View competitions, polls, forum, and gallery
           </motion.p>
         </div>
-        <Notifications userId={user.id} />
+        <div className="flex items-center gap-3">
+          <button
+            onClick={handleNameClick}
+            className="text-white/80 hover:text-white transition-colors text-sm"
+            aria-label="User name"
+            title="Shift+Click"
+          >
+            {user?.name || user?.email || 'User'}
+          </button>
+          <Notifications userId={user.id} />
+        </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
