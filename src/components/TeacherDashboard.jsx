@@ -478,7 +478,7 @@ const TeacherDashboard = ({ user }) => {
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Send Email to Grades</AlertDialogTitle>
-            <AlertDialogDescription>Only teachers can send. Placeholders supported: {{name}}, {{grade}}, {{section}}, {{adminNo}}.</AlertDialogDescription>
+            <AlertDialogDescription>{'Only teachers can send. Placeholders supported: {{name}}, {{grade}}, {{section}}, {{adminNo}}.'}</AlertDialogDescription>
           </AlertDialogHeader>
           <div className="space-y-3">
             <div className="grid grid-cols-2 gap-2">
