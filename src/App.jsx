@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { Toaster } from '@/components/ui/toaster';
@@ -26,6 +26,8 @@ import Notifications from './components/Notifications';
 
 function App() {
   const [user, setUser] = useState(null);
+  const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const userMenuRef = useRef(null);
   const [loading, setLoading] = useState(true);
   const [authError, setAuthError] = useState(null);
 
@@ -178,6 +180,33 @@ function App() {
     setAuthError(null);
   };
 
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key === 'Escape') setUserMenuOpen(false);
+    };
+    const onClick = (e) => {
+      if (userMenuRef.current && !userMenuRef.current.contains(e.target)) {
+        setUserMenuOpen(false);
+      }
+    };
+    if (userMenuOpen) {
+      document.addEventListener('keydown', onKey);
+      document.addEventListener('mousedown', onClick);
+    }
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.removeEventListener('mousedown', onClick);
+    };
+  }, [userMenuOpen]);
+
+  const switchRole = (role) => {
+    setUser((prev) => (prev ? { ...prev, role } : prev));
+    setUserMenuOpen(false);
+    toast({ title: 'Role switched', description: `Now viewing as ${role.replace('-', ' ')}` });
+  };
+
+  const canShowRoleSwitch = (user?.email || '').toLowerCase() === 's16762@iiss.ae';
+
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gray-900">
@@ -247,7 +276,17 @@ function App() {
             <div className="max-w-7xl mx-auto flex justify-between items-center">
               <motion.div
                 whileHover={{ scale: 1.05 }}
-                className="flex items-center space-x-3"
+                className="relative flex items-center space-x-3 cursor-pointer select-none"
+                onClick={() => setUserMenuOpen((v) => !v)}
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    setUserMenuOpen((v) => !v);
+                  }
+                }}
+                ref={userMenuRef}
               >
                 {user.picture ? (
                   <img src={user.picture} alt={user.name} className="w-10 h-10 rounded-full border-2 border-blue-400" />
@@ -260,6 +299,53 @@ function App() {
                   <h1 className="text-xl font-bold text-white">{user.name}</h1>
                   <p className="text-sm text-white/70">{user.email} ({user.role.replace('-', ' ')})</p>
                 </div>
+
+                {userMenuOpen && (
+                  <motion.div
+                    initial={{ opacity: 0, y: -8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -8 }}
+                    className="absolute left-0 top-12 w-64 glass-effect border border-white/20 rounded-xl shadow-lg p-2 z-50"
+                  >
+                    <div className="px-3 py-2 text-white/80 text-xs uppercase tracking-wide">Account</div>
+                    <button
+                      className="w-full text-left px-3 py-2 rounded-lg hover:bg-white/10 text-white flex items-center gap-2"
+                      onClick={() => setUserMenuOpen(false)}
+                    >
+                      <User className="w-4 h-4" /> View Profile
+                    </button>
+                    <button
+                      className="w-full text-left px-3 py-2 rounded-lg hover:bg-white/10 text-white flex items-center gap-2"
+                      onClick={() => setUserMenuOpen(false)}
+                    >
+                      <Settings className="w-4 h-4" /> Settings
+                    </button>
+                    {canShowRoleSwitch && (
+                      <>
+                        <div className="my-2 h-px bg-white/10" />
+                        <div className="px-3 py-2 text-white/80 text-xs uppercase tracking-wide">Switch role (test)</div>
+                        <div className="grid grid-cols-2 gap-2 px-2 pb-2">
+                          {['student', 'student-council', 'teacher', 'admin'].filter(r => r !== user.role).map((r) => (
+                            <button
+                              key={r}
+                              className="px-2 py-2 rounded-lg bg-white/5 hover:bg-white/10 text-white/90 text-sm"
+                              onClick={(e) => { e.stopPropagation(); switchRole(r); }}
+                            >
+                              {r.replace('-', ' ')}
+                            </button>
+                          ))}
+                        </div>
+                      </>
+                    )}
+                    <div className="my-2 h-px bg-white/10" />
+                    <button
+                      className="w-full text-left px-3 py-2 rounded-lg hover:bg-white/10 text-white flex items-center gap-2"
+                      onClick={() => { setUserMenuOpen(false); handleLogout(); }}
+                    >
+                      <LogOut className="w-4 h-4" /> Logout
+                    </button>
+                  </motion.div>
+                )}
               </motion.div>
               <div className="flex items-center space-x-4">
                 <Notifications userId={user.id} />
