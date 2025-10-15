@@ -9,32 +9,61 @@ const ProfilePage = ({ user, onClose, onSaved }) => {
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
-    const md = user?.metadata || user?.user_metadata || {};
-    setForm({
-      display_name: md.display_name || user?.name || '',
-      grade: md.grade || '',
-      section: md.section || ''
-    });
+    let isMounted = true;
+    const load = async () => {
+      if (!user?.id) return;
+      const { data, error } = await supabase
+        .from('profiles')
+        .select('display_name, grade, section')
+        .eq('id', user.id)
+        .single();
+      if (error && error.code !== 'PGRST116') {
+        // ignore not found; otherwise show error
+        console.warn('Load profile error:', error.message);
+      }
+      if (!isMounted) return;
+      const md = user?.metadata || user?.user_metadata || {};
+      setForm({
+        display_name: data?.display_name ?? md.display_name ?? user?.name ?? '',
+        grade: data?.grade ?? md.grade ?? '',
+        section: data?.section ?? md.section ?? ''
+      });
+    };
+    load();
+    return () => { isMounted = false; };
   }, [user]);
 
   const handleSave = async (e) => {
     e.preventDefault();
     setSaving(true);
     try {
-      const { error } = await supabase.auth.updateUser({
-        data: {
-          display_name: form.display_name,
-          grade: form.grade,
-          section: form.section,
-          full_name: form.display_name || user?.name || null,
-        }
-      });
-      if (error) throw error;
+      const payload = {
+        id: user.id,
+        display_name: form.display_name,
+        grade: form.grade,
+        section: form.section,
+      };
+      const { data: upserted, error: upsertError, status: upsertStatus } = await supabase
+        .from('profiles')
+        .upsert(payload, { onConflict: 'id' })
+        .select(); // ensure returning rows for confirmation
+      if (upsertError) throw upsertError;
+
+      // Verify by reading back (helps catch RLS/policy issues visually)
+      const { data: verify, error: verifyError } = await supabase
+        .from('profiles')
+        .select('display_name, grade, section')
+        .eq('id', user.id)
+        .single();
+      if (verifyError) throw verifyError;
+
       toast({ title: 'Profile updated', description: 'Your defaults were saved.' });
       onSaved?.({ ...form });
       onClose?.();
     } catch (err) {
-      toast({ title: 'Update failed', description: err.message, variant: 'destructive' });
+      console.error('[ProfilePage] Save error:', err);
+      const msg = (err && (err.message || err.error_description)) || 'Unknown error';
+      toast({ title: 'Update failed', description: msg, variant: 'destructive' });
     } finally {
       setSaving(false);
     }
