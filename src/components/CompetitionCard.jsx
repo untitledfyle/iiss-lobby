@@ -69,12 +69,44 @@ useEffect(() => {
       return;
     }
 
-    // Ensure user.name and user.email are available. Provide fallbacks if not.
+    // Load user defaults from profiles (display_name, grade, section)
+    let profile = null;
+    try {
+      const { data, error } = await supabase
+        .from('profiles')
+        .select('display_name, grade, section')
+        .eq('id', user.id)
+        .single();
+      if (!error) profile = data;
+    } catch (e) {
+      console.warn('CompetitionCard: could not load profile defaults', e);
+    }
+
+    const displayName = profile?.display_name || user.name || user.email || 'Anonymous User';
+    const grade = profile?.grade || '';
+    const section = profile?.section || '';
+    const gradeSection = `${grade}${grade && section ? ' - ' : ''}${section}`.trim();
+
+    // Prefill details object based on competition.registration_fields labels
+    const details = {};
+    const regFields = Array.isArray(competition.registration_fields) ? competition.registration_fields : [];
+    regFields.forEach((field) => {
+      const label = (field?.label || '').toString().trim().toLowerCase();
+      if (!label) return;
+      if (['name', 'full name'].includes(label)) details[field.label] = displayName;
+      else if (label === 'grade') details[field.label] = grade;
+      else if (label === 'section') details[field.label] = section;
+      else if (label === 'grade section' || label === 'grade-section') details[field.label] = gradeSection;
+      // leave other fields empty for manual fill if needed in future
+    });
+
+    // Build registration payload
     const registration = {
       user_id: user.id,
-      user_name: user.name || user.email || 'Anonymous User', // Fallback
-      user_email: user.email || 'no_email@example.com', // Fallback
+      user_name: displayName,
+      user_email: user.email || 'no_email@example.com',
       registered_at: new Date().toISOString(),
+      details: Object.keys(details).length ? details : undefined,
     };
 
     console.log("CompetitionCard: Attempting to register with payload:", registration);
