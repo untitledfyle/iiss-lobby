@@ -283,7 +283,7 @@ function App() {
           <motion.header
             initial={{ y: -100 }}
             animate={{ y: 0 }}
-            className="glass-effect border-b border-white/20 p-4 sticky top-0 z-40"
+            className={`glass-effect border-b border-white/20 p-4 sticky top-0 z-40 ${userMenuOpen ? 'pointer-events-none' : ''}`}
           >
             <div className="max-w-7xl mx-auto flex justify-between items-center">
               <motion.div
@@ -311,99 +311,6 @@ function App() {
                   <h1 className="text-xl font-bold text-white">{user.name}</h1>
                   <p className="text-sm text-white/70">{user.email} ({user.role.replace('-', ' ')})</p>
                 </div>
-                <AnimatePresence>
-                {userMenuOpen && (
-                  <>
-                    {/* Backdrop */}
-                    <motion.div
-                      key="user-backdrop"
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 1 }}
-                      exit={{ opacity: 0 }}
-                      className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50"
-                      aria-hidden
-                      onClick={() => setUserMenuOpen(false)}
-                    />
-                    {/* Sidebar */}
-                    <motion.aside
-                      key="user-sidebar"
-                      ref={userSidebarRef}
-                      initial={{ x: '-100%' }}
-                      animate={{ x: 0 }}
-                      exit={{ x: '-100%' }}
-                      transition={{ type: 'tween', duration: 0.25 }}
-                      className="fixed left-0 top-0 h-full w-72 bg-gray-900 border-r border-white/20 z-60 p-4 flex flex-col"
-                      role="dialog"
-                      aria-label="User menu"
-                    >
-                      <div className="flex items-center justify-between mb-4">
-                        <div className="flex items-center gap-3">
-                          {user.picture ? (
-                            <img src={user.picture} alt={user.name} className="w-10 h-10 rounded-full border-2 border-blue-400" />
-                          ) : (
-                            <div className="w-10 h-10 bg-gradient-to-r from-blue-500 to-purple-600 rounded-full flex items-center justify-center border-2 border-blue-400">
-                              {getRoleIcon(user.role)}
-                            </div>
-                          )}
-                          <div>
-                            <div className="text-white font-semibold leading-tight">{user.name}</div>
-                            <div className="text-white/70 text-xs leading-tight">{user.email}</div>
-                          </div>
-                        </div>
-                        <button
-                          className="text-white/70 hover:text-white"
-                          onClick={() => setUserMenuOpen(false)}
-                          aria-label="Close menu"
-                        >
-                          ✕
-                        </button>
-                      </div>
-
-                      <div className="text-white/80 text-xs uppercase tracking-wide px-1 mb-2">Account</div>
-                      <button
-                        className="w-full text-left px-3 py-2 rounded-lg hover:bg-white/10 text-white flex items-center gap-2"
-                        onClick={() => setUserMenuOpen(false)}
-                      >
-                        <User className="w-4 h-4" /> View Profile
-                      </button>
-                      <button
-                        className="w-full text-left px-3 py-2 rounded-lg hover:bg-white/10 text-white flex items-center gap-2"
-                        onClick={() => setUserMenuOpen(false)}
-                      >
-                        <Settings className="w-4 h-4" /> Settings
-                      </button>
-
-                      {canShowRoleSwitch && (
-                        <>
-                          <div className="my-3 h-px bg-white/10" />
-                          <div className="text-white/80 text-xs uppercase tracking-wide px-1 mb-2">Switch role (test)</div>
-                          <div className="grid grid-cols-2 gap-2 px-1">
-                            {['student', 'student-council', 'teacher', 'admin'].filter(r => r !== user.role).map((r) => (
-                              <button
-                                key={r}
-                                className="px-2 py-2 rounded-lg bg-white/5 hover:bg-white/10 text-white/90 text-sm"
-                                onClick={(e) => { e.stopPropagation(); switchRole(r); }}
-                              >
-                                {r.replace('-', ' ')}
-                              </button>
-                            ))}
-                          </div>
-                        </>
-                      )}
-
-                      <div className="mt-auto pt-3">
-                        <div className="my-2 h-px bg-white/10" />
-                        <button
-                          className="w-full text-left px-3 py-2 rounded-lg hover:bg-white/10 text-white flex items-center gap-2"
-                          onClick={() => { setUserMenuOpen(false); handleLogout(); }}
-                        >
-                          <LogOut className="w-4 h-4" /> Logout
-                        </button>
-                      </div>
-                    </motion.aside>
-                  </>
-                )}
-                </AnimatePresence>
               </motion.div>
               <div className="flex items-center space-x-4">
                 <Notifications userId={user.id} />
@@ -418,6 +325,100 @@ function App() {
               </div>
             </div>
           </motion.header>
+
+          {/* Root-level sidebar overlay */}
+          <AnimatePresence>
+            {userMenuOpen && (
+              <>
+                <motion.div
+                  key="user-backdrop"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  className="fixed inset-0 bg-black/50 backdrop-blur-sm z-[50]"
+                  aria-hidden
+                  onClick={() => setUserMenuOpen(false)}
+                />
+                <motion.aside
+                  key="user-sidebar"
+                  ref={userSidebarRef}
+                  initial={{ x: '-100%' }}
+                  animate={{ x: 0 }}
+                  exit={{ x: '-100%' }}
+                  transition={{ type: 'tween', duration: 0.25 }}
+                  style={{ willChange: 'transform' }}
+                  className="fixed left-0 top-0 h-full w-72 bg-gray-900 border-r border-white/20 z-[60] p-4 flex flex-col pointer-events-auto"
+                  role="dialog"
+                  aria-label="User menu"
+                >
+                  <div className="flex items-center justify-between mb-4">
+                    <div className="flex items-center gap-3">
+                      {user.picture ? (
+                        <img src={user.picture} alt={user.name} className="w-10 h-10 rounded-full border-2 border-blue-400" />
+                      ) : (
+                        <div className="w-10 h-10 bg-gradient-to-r from-blue-500 to-purple-600 rounded-full flex items-center justify-center border-2 border-blue-400">
+                          {getRoleIcon(user.role)}
+                        </div>
+                      )}
+                      <div>
+                        <div className="text-white font-semibold leading-tight">{user.name}</div>
+                        <div className="text-white/70 text-xs leading-tight">{user.email}</div>
+                      </div>
+                    </div>
+                    <button
+                      className="text-white/70 hover:text-white"
+                      onClick={() => setUserMenuOpen(false)}
+                      aria-label="Close menu"
+                    >
+                      ✕
+                    </button>
+                  </div>
+
+                  <div className="text-white/80 text-xs uppercase tracking-wide px-1 mb-2">Account</div>
+                  <button
+                    className="w-full text-left px-3 py-2 rounded-lg hover:bg-white/10 text-white flex items-center gap-2"
+                    onClick={() => setUserMenuOpen(false)}
+                  >
+                    <User className="w-4 h-4" /> View Profile
+                  </button>
+                  <button
+                    className="w-full text-left px-3 py-2 rounded-lg hover:bg-white/10 text-white flex items-center gap-2"
+                    onClick={() => setUserMenuOpen(false)}
+                  >
+                    <Settings className="w-4 h-4" /> Settings
+                  </button>
+
+                  {canShowRoleSwitch && (
+                    <>
+                      <div className="my-3 h-px bg-white/10" />
+                      <div className="text-white/80 text-xs uppercase tracking-wide px-1 mb-2">Switch role (test)</div>
+                      <div className="grid grid-cols-2 gap-2 px-1">
+                        {['student', 'student-council', 'teacher', 'admin'].filter(r => r !== user.role).map((r) => (
+                          <button
+                            key={r}
+                            className="px-2 py-2 rounded-lg bg-white/5 hover:bg-white/10 text-white/90 text-sm"
+                            onClick={(e) => { e.stopPropagation(); switchRole(r); }}
+                          >
+                            {r.replace('-', ' ')}
+                          </button>
+                        ))}
+                      </div>
+                    </>
+                  )}
+
+                  <div className="mt-auto pt-3">
+                    <div className="my-2 h-px bg-white/10" />
+                    <button
+                      className="w-full text-left px-3 py-2 rounded-lg hover:bg-white/10 text-white flex items-center gap-2"
+                      onClick={() => { setUserMenuOpen(false); handleLogout(); }}
+                    >
+                      <LogOut className="w-4 h-4" /> Logout
+                    </button>
+                  </div>
+                </motion.aside>
+              </>
+            )}
+          </AnimatePresence>
 
           <AnimatePresence mode="wait">
             {renderDashboard()}
