@@ -7,6 +7,7 @@ import StudentTabs from '@/components/StudentDashboard/StudentTabs';
 import CompetitionsView from '@/components/StudentDashboard/CompetitionsView';
 import PollsView from '@/components/StudentDashboard/PollsView';
 import ForumView from '@/components/StudentDashboard/ForumView';
+import TargetCursor from '@/components/TargetCursor';
 import { Loader2 } from 'lucide-react';
 import {
   AlertDialog,
@@ -249,6 +250,7 @@ const StudentDashboard = ({ user }) => {
       animate={{ opacity: 1 }}
       className="p-4 sm:p-6 max-w-7xl mx-auto"
     >
+      <TargetCursor targetSelector="button, [role='button'], .card-hover, .cursor-pointer, a" />
       <div className="mb-8">
         <motion.h1
           initial={{ x: -50, opacity: 0 }}

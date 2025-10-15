@@ -16,6 +16,19 @@ const TargetCursor = ({ targetSelector = '.cursor-target', spinDuration = 2, hid
     []
   );
 
+  // Disable cursor animation on mobile/touch devices
+  const isMobile = useMemo(() => {
+    if (typeof window === 'undefined') return false;
+    const hasCoarsePointer = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+    const hasTouchStart = 'ontouchstart' in window;
+    const hasMaxTouchPoints = typeof navigator !== 'undefined' && navigator.maxTouchPoints > 0;
+    return Boolean(hasCoarsePointer || hasTouchStart || hasMaxTouchPoints);
+  }, []);
+
+  if (isMobile) {
+    return null;
+  }
+
   const moveCursor = useCallback((x, y) => {
     if (!cursorRef.current) return;
     gsap.to(cursorRef.current, {
