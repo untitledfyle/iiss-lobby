@@ -13,6 +13,7 @@ import { supabase } from '@/lib/supabaseClient';
 import teacherEmails from '@/config/teacherEmails';
 import studentCouncilEmails from '@/config/studentCouncilEmails';
 import adminEmails from '@/config/adminEmails';
+import ProfileModal from '@/components/ProfileModal';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -31,6 +32,7 @@ function App() {
   const userSidebarRef = useRef(null);
   const [loading, setLoading] = useState(true);
   const [authError, setAuthError] = useState(null);
+  const [profileOpen, setProfileOpen] = useState(false);
 
   const determineUserRole = (email) => {
     const lowerEmail = email.toLowerCase();
@@ -377,7 +379,7 @@ function App() {
                   <div className="text-white/80 text-xs uppercase tracking-wide px-1 mb-2">Account</div>
                   <button
                     className="w-full text-left px-3 py-2 rounded-lg hover:bg-white/10 text-white flex items-center gap-2"
-                    onClick={() => setUserMenuOpen(false)}
+                    onClick={() => { setUserMenuOpen(false); setProfileOpen(true); }}
                   >
                     <User className="w-4 h-4" /> View Profile
                   </button>
@@ -423,6 +425,16 @@ function App() {
           <AnimatePresence mode="wait">
             {renderDashboard()}
           </AnimatePresence>
+
+          {/* Profile Modal */}
+          <ProfileModal
+            isOpen={profileOpen}
+            onClose={() => setProfileOpen(false)}
+            user={user}
+            onSaved={({ display_name }) => {
+              setUser((prev) => (prev ? { ...prev, name: display_name || prev.name } : prev));
+            }}
+          />
         </>
       )}
       <Toaster />
