@@ -437,14 +437,14 @@ const AchievementsView = ({ isCouncil }) => {
     <div className="space-y-6">
       <div className="flex justify-between items-center mb-4">
         <h2 className="text-2xl font-bold text-white flex items-center">
-          <ImageIcon className="w-7 h-7 mr-2 text-yellow-400" /> Achievements
+          <ImageIcon className="w-7 h-7 mr-2 text-yellow-400" /> Gallery
         </h2>
         {isCouncil && (
           <Button 
             onClick={() => setShowForm((v) => !v)} 
             className="bg-gradient-to-r from-yellow-400 to-orange-500 text-white font-semibold px-6 py-2 rounded-xl flex items-center"
           >
-            <Plus className="w-5 h-5 mr-2" /> Add Achievement
+            <Plus className="w-5 h-5 mr-2" /> Add to Gallery
           </Button>
         )}
       </div>
@@ -459,7 +459,7 @@ const AchievementsView = ({ isCouncil }) => {
                 value={form.title}
                 onChange={(e) => setForm({ ...form, title: e.target.value })}
                 className="w-full bg-white/10 border border-white/20 rounded-xl p-3 text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-yellow-500"
-                placeholder="Achievement title..."
+                placeholder="Gallery title..."
               />
             </div>
             <div>
@@ -599,7 +599,7 @@ const AchievementsView = ({ isCouncil }) => {
               value={form.description}
               onChange={(e) => setForm({ ...form, description: e.target.value })}
               className="w-full bg-white/10 border border-white/20 rounded-xl p-4 text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-yellow-500 resize-none"
-              placeholder="Describe this achievement..."
+              placeholder="Describe this item..."
               rows={3}
               required
             />
@@ -642,13 +642,13 @@ const AchievementsView = ({ isCouncil }) => {
         {fetching ? (
           <div className="col-span-full text-center py-12 glass-effect rounded-2xl">
             <Loader2 className="w-16 h-16 text-white/30 mx-auto mb-4 animate-spin" />
-            <p className="text-white/60 text-lg">Loading achievements...</p>
+            <p className="text-white/60 text-lg">Loading gallery...</p>
           </div>
         ) : achievements.length === 0 ? (
           <div className="col-span-full text-center py-12 glass-effect rounded-2xl">
             <ImageIcon className="w-16 h-16 text-white/30 mx-auto mb-4" />
-            <p className="text-white/60 text-lg">No achievements yet</p>
-            <p className="text-white/40">Add your first achievement!</p>
+            <p className="text-white/60 text-lg">No gallery items yet</p>
+            <p className="text-white/40">Add your first photo!</p>
           </div>
         ) : (
           achievements.map((ach) => (
