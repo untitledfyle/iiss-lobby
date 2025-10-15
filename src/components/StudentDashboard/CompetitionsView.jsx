@@ -67,6 +67,23 @@ const CompetitionsView = ({ competitions, user, onRegister, onDelete }) => {
                 <span>{regCount} registered</span>
               </div>
             </div>
+            {Array.isArray(comp.attachments) && comp.attachments.length > 0 && (
+              <div className="mb-4">
+                <p className="text-white/70 text-sm mb-2 drop-shadow">Attachments</p>
+                <ul className="space-y-2">
+                  {comp.attachments.map((att, idx) => (
+                    <li key={idx} className="flex items-center justify-between bg-white/10 border border-white/20 rounded-lg px-3 py-2">
+                      <a href={att.url} target="_blank" rel="noopener noreferrer" className="text-blue-300 hover:underline truncate mr-3">
+                        {att.name || `Attachment ${idx + 1}`}
+                      </a>
+                      {att.size ? (
+                        <span className="text-white/60 text-xs">{Math.ceil(att.size/1024)} KB</span>
+                      ) : null}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
             <div className="flex space-x-3">
               <Button
                 onClick={() => onRegister(comp)}
