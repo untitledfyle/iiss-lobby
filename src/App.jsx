@@ -196,6 +196,14 @@ function App() {
     if (userMenuOpen) {
       document.addEventListener('keydown', onKey);
       document.addEventListener('mousedown', onClick);
+      // lock body scroll while sidebar is open
+      const prevOverflow = document.body.style.overflow;
+      document.body.style.overflow = 'hidden';
+      return () => {
+        document.removeEventListener('keydown', onKey);
+        document.removeEventListener('mousedown', onClick);
+        document.body.style.overflow = prevOverflow;
+      };
     }
     return () => {
       document.removeEventListener('keydown', onKey);
@@ -279,7 +287,7 @@ function App() {
           >
             <div className="max-w-7xl mx-auto flex justify-between items-center">
               <motion.div
-                whileHover={{ scale: 1.05 }}
+                whileHover={userMenuOpen ? undefined : { scale: 1.05 }}
                 className="relative flex items-center space-x-3 cursor-pointer select-none"
                 onClick={() => setUserMenuOpen((v) => !v)}
                 role="button"
@@ -303,24 +311,28 @@ function App() {
                   <h1 className="text-xl font-bold text-white">{user.name}</h1>
                   <p className="text-sm text-white/70">{user.email} ({user.role.replace('-', ' ')})</p>
                 </div>
+                <AnimatePresence>
                 {userMenuOpen && (
                   <>
                     {/* Backdrop */}
                     <motion.div
+                      key="user-backdrop"
                       initial={{ opacity: 0 }}
                       animate={{ opacity: 1 }}
                       exit={{ opacity: 0 }}
-                      className="fixed inset-0 bg-black/50 backdrop-blur-sm z-40"
+                      className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50"
                       aria-hidden
+                      onClick={() => setUserMenuOpen(false)}
                     />
                     {/* Sidebar */}
                     <motion.aside
+                      key="user-sidebar"
                       ref={userSidebarRef}
                       initial={{ x: '-100%' }}
                       animate={{ x: 0 }}
                       exit={{ x: '-100%' }}
                       transition={{ type: 'tween', duration: 0.25 }}
-                      className="fixed left-0 top-0 h-full w-72 glass-effect border-r border-white/20 z-50 p-4 flex flex-col"
+                      className="fixed left-0 top-0 h-full w-72 bg-gray-900 border-r border-white/20 z-60 p-4 flex flex-col"
                       role="dialog"
                       aria-label="User menu"
                     >
@@ -391,6 +403,7 @@ function App() {
                     </motion.aside>
                   </>
                 )}
+                </AnimatePresence>
               </motion.div>
               <div className="flex items-center space-x-4">
                 <Notifications userId={user.id} />
