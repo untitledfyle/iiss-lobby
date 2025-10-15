@@ -76,12 +76,18 @@ const StudentDashboard = ({ user }) => {
     const grade = profile?.grade || '';
     const section = profile?.section || '';
     const gradeSection = `${grade}${grade && section ? ' - ' : ''}${section}`.trim();
-    return { displayName, grade, section, gradeSection };
+    // Extract Admin No from email pattern s<digits>@iiss.ae
+    let adminNo = '';
+    if (typeof user.email === 'string') {
+      const m = user.email.match(/^s(\d+)@iiss\.ae$/i);
+      if (m) adminNo = m[1];
+    }
+    return { displayName, grade, section, gradeSection, adminNo };
   };
 
   // Map defaults into a values object keyed by label
   const buildPrefilledValues = async (fields) => {
-    const { displayName, grade, section, gradeSection } = await getProfileDefaults();
+    const { displayName, grade, section, gradeSection, adminNo } = await getProfileDefaults();
     const values = {};
     (fields || []).forEach((field) => {
       const label = (field?.label || '').toString().trim();
@@ -91,6 +97,7 @@ const StudentDashboard = ({ user }) => {
       else if (lower === 'grade') values[label] = grade;
       else if (lower === 'section') values[label] = section;
       else if (lower === 'grade section' || lower === 'grade-section') values[label] = gradeSection;
+      else if (lower === 'admin no' || lower === 'admin number' || (lower.includes('admin') && (lower.includes('no') || lower.includes('number')))) values[label] = adminNo;
       else values[label] = '';
     });
     return values;
@@ -117,6 +124,7 @@ const StudentDashboard = ({ user }) => {
       ? compToUpdate.registration_fields
       : [
           { label: 'Name', type: 'text' },
+          { label: 'Admin No', type: 'text' },
           { label: 'Grade', type: 'text' },
           { label: 'Section', type: 'text' },
         ];

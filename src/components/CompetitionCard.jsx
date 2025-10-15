@@ -86,6 +86,12 @@ useEffect(() => {
     const grade = profile?.grade || '';
     const section = profile?.section || '';
     const gradeSection = `${grade}${grade && section ? ' - ' : ''}${section}`.trim();
+    // Extract Admin No from email pattern s<digits>@iiss.ae
+    let adminNo = '';
+    if (typeof user.email === 'string') {
+      const m = user.email.match(/^s(\d+)@iiss\.ae$/i);
+      if (m) adminNo = m[1];
+    }
 
     // Prefill details object based on competition.registration_fields labels
     const details = {};
@@ -97,6 +103,7 @@ useEffect(() => {
       else if (label === 'grade') details[field.label] = grade;
       else if (label === 'section') details[field.label] = section;
       else if (label === 'grade section' || label === 'grade-section') details[field.label] = gradeSection;
+      else if (label === 'admin no' || label === 'admin number' || (label.includes('admin') && (label.includes('no') || label.includes('number')))) details[field.label] = adminNo;
       // leave other fields empty for manual fill if needed in future
     });
 
