@@ -1,11 +1,12 @@
 import React from 'react';
-import { Trophy, BarChart3, MessageSquare } from 'lucide-react';
+import { Trophy, BarChart3, MessageSquare, Image as ImageIcon } from 'lucide-react';
 
 const StudentTabs = ({ activeTab, setActiveTab }) => {
   const tabs = [
     { id: 'competitions', label: 'Competitions', icon: Trophy },
     { id: 'polls', label: 'Polls', icon: BarChart3 },
     { id: 'forum', label: 'Student Forum', icon: MessageSquare },
+    { id: 'achievements', label: 'Achievements', icon: ImageIcon },
   ];
 
   return (

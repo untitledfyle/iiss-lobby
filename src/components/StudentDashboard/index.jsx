@@ -7,6 +7,7 @@ import StudentTabs from '@/components/StudentDashboard/StudentTabs';
 import CompetitionsView from '@/components/StudentDashboard/CompetitionsView';
 import PollsView from '@/components/StudentDashboard/PollsView';
 import ForumView from '@/components/StudentDashboard/ForumView';
+import AchievementsView from '@/components/StudentDashboard/AchievementsView';
 import TargetCursor from '@/components/TargetCursor';
 import { Loader2 } from 'lucide-react';
 import {
@@ -312,6 +313,9 @@ const StudentDashboard = ({ user }) => {
             currentUser={user}
             isCouncil={user?.role === 'student-council' || user?.role === 'admin'}
           />
+        )}
+        {activeTab === 'achievements' && (
+          <AchievementsView isCouncil={false} />
         )}
       </motion.div>
 
