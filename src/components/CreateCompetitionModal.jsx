@@ -15,7 +15,8 @@ const CreateCompetitionModal = ({ isOpen, onClose, onSubmit, initialData = null,
       { label: 'Name', type: 'text' },
       { label: 'Grade Section', type: 'text' },
       { label: 'Admin No.', type: 'text' }
-    ]
+    ],
+    attachmentsFiles: []
   });
 
   React.useEffect(() => {
@@ -41,7 +42,8 @@ const CreateCompetitionModal = ({ isOpen, onClose, onSubmit, initialData = null,
           { label: 'Name', type: 'text' },
           { label: 'Grade Section', type: 'text' },
           { label: 'Admin No.', type: 'text' }
-        ]
+        ],
+        attachmentsFiles: []
       });
       onClose();
     }
@@ -69,6 +71,22 @@ const CreateCompetitionModal = ({ isOpen, onClose, onSubmit, initialData = null,
       ...formData,
       registration_fields: formData.registration_fields.filter((_, i) => i !== idx)
     });
+  };
+
+  const handleAttachmentsChange = (e) => {
+    const files = Array.from(e.target.files || []);
+    // Optional: basic size limit 10MB per file
+    const valid = files.filter(f => f.size <= 10 * 1024 * 1024);
+    setFormData({
+      ...formData,
+      attachmentsFiles: [...(formData.attachmentsFiles || []), ...valid]
+    });
+  };
+
+  const handleRemoveAttachment = (index) => {
+    const next = [...(formData.attachmentsFiles || [])];
+    next.splice(index, 1);
+    setFormData({ ...formData, attachmentsFiles: next });
   };
 
   const categories = [
@@ -166,6 +184,30 @@ const CreateCompetitionModal = ({ isOpen, onClose, onSubmit, initialData = null,
                   rows={4}
                   required
                 />
+              </div>
+
+              <div>
+                <label className="block text-white/80 text-sm font-medium mb-2 flex items-center">
+                  <FileText className="w-4 h-4 mr-2" />
+                  Attachments (PDF, DOCX, images)
+                </label>
+                <input
+                  type="file"
+                  multiple
+                  accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,image/*,text/plain,application/zip,application/x-zip-compressed"
+                  onChange={handleAttachmentsChange}
+                  className="w-full text-white"
+                />
+                {(formData.attachmentsFiles || []).length > 0 && (
+                  <ul className="mt-2 space-y-1 text-white/80 text-sm">
+                    {formData.attachmentsFiles.map((f, idx) => (
+                      <li key={`${f.name}-${idx}`} className="flex items-center justify-between bg-white/10 border border-white/20 rounded-lg px-3 py-2">
+                        <span className="truncate mr-3">{f.name} <span className="text-white/50">({Math.ceil(f.size/1024)} KB)</span></span>
+                        <button type="button" onClick={() => handleRemoveAttachment(idx)} className="text-red-400 hover:text-red-500">Remove</button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </div>
 
               <div>

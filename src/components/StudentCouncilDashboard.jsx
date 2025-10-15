@@ -66,6 +66,14 @@ const StudentCouncilDashboard = ({ user }) => {
     }
   };
 
+  // Storage bucket for competition attachments
+  const COMP_BUCKET = 'comps';
+  const generateUniqueKey = (file) => {
+    const ext = (file.name || '').split('.').pop() || 'bin';
+    const rand = Math.random().toString(36).slice(2, 8);
+    return `competitions/${Date.now()}_${rand}.${ext}`;
+  };
+
   const fetchPolls = async () => {
     const { data, error } = await supabase
       .from('polls')
@@ -144,33 +152,70 @@ const StudentCouncilDashboard = ({ user }) => {
   };
 
   const handleCreateCompetition = async (compData) => {
-    const newComp = {
-      ...compData,
-      created_by: user.id,
-      registrations: [],
-      registration_fields: compData.registration_fields || []
-    };
-    
-    const { data, error } = await supabase
-      .from('competitions')
-      .insert([newComp])
-      .select();
-
-    if (error) {
-      toast({ title: "Error creating competition", description: error.message, variant: "destructive" });
-    } else if (data) {
-      setCompetitions([data[0], ...competitions]);
-      toast({
-        title: "Competition Created! 🏆",
-        description: `${compData.title} has been created successfully`,
-      });
-      // Send notification to all students
-      const { data: students } = await supabase.from('users').select('id').eq('role', 'student');
-      if (students) {
-        await supabase.from('notifications').insert(
-          students.map(s => ({ user_id: s.id, message: `A new competition "${compData.title}" has been created!`, read: false }))
-        );
+    try {
+      // Upload attachments if present
+      const files = Array.from(compData.attachmentsFiles || []);
+      const uploaded = [];
+      if (files.length > 0) {
+        // Ensure session exists for storage
+        const { data: sessionData } = await supabase.auth.getSession();
+        if (!sessionData?.session) {
+          toast({ title: 'Not signed in', description: 'Please sign in again and retry the upload.', variant: 'destructive' });
+          return;
+        }
+        for (let i = 0; i < files.length; i++) {
+          const file = files[i];
+          const key = generateUniqueKey(file);
+          const { data: up, error: upErr } = await supabase.storage.from(COMP_BUCKET).upload(key, file, { cacheControl: '3600', upsert: false });
+          if (upErr) {
+            throw new Error(`Attachment upload failed: ${upErr.message}`);
+          }
+          const path = up?.path || key;
+          const { data: pub } = supabase.storage.from(COMP_BUCKET).getPublicUrl(path);
+          const url = pub?.publicUrl;
+          if (!url) {
+            const { data: signed, error: sErr } = await supabase.storage.from(COMP_BUCKET).createSignedUrl(path, 60 * 60 * 24 * 30);
+            if (sErr) throw new Error('Failed generating attachment URL');
+            uploaded.push({ name: file.name, size: file.size, type: file.type, url: signed.signedUrl });
+          } else {
+            uploaded.push({ name: file.name, size: file.size, type: file.type, url });
+          }
+        }
       }
+
+      const newComp = {
+        ...compData,
+        attachmentsFiles: undefined,
+        attachments: uploaded,
+        created_by: user.id,
+        registrations: [],
+        registration_fields: compData.registration_fields || []
+      };
+
+      const { data, error } = await supabase
+        .from('competitions')
+        .insert([newComp])
+        .select();
+
+      if (error) {
+        throw error;
+      }
+
+      if (data) {
+        setCompetitions([data[0], ...competitions]);
+        toast({
+          title: 'Competition Created! 🏆',
+          description: `${compData.title} has been created successfully`,
+        });
+        const { data: students } = await supabase.from('users').select('id').eq('role', 'student');
+        if (students) {
+          await supabase.from('notifications').insert(
+            students.map(s => ({ user_id: s.id, message: `A new competition "${compData.title}" has been created!`, read: false }))
+          );
+        }
+      }
+    } catch (err) {
+      toast({ title: 'Error creating competition', description: err.message || 'Failed to create competition', variant: 'destructive' });
     }
   };
 
@@ -500,7 +545,7 @@ const handleDeletePoll = async (pollId) => {
             transition={{ delay: 0.1 }}
             className="text-white/70"
           >
-            Manage competitions, polls, forum, and achievements
+            Manage competitions, polls, forum, and gallery
           </motion.p>
         </div>
         <Notifications userId={user.id} />
@@ -590,7 +635,7 @@ const handleDeletePoll = async (pollId) => {
           onClick={() => setActiveTab('achievements')}
           className="flex items-center gap-2"
         >
-          <ImageIcon size={20} /> Achievements
+          <ImageIcon size={20} /> Gallery
         </Button>
       </div>
 

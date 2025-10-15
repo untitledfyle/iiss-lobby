@@ -210,7 +210,7 @@ const StudentDashboard = ({ user }) => {
     { id: 'competitions', label: 'Competitions', icon: Trophy },
     { id: 'polls', label: 'Polls', icon: BarChart3 },
     { id: 'forum', label: 'Student Forum', icon: MessageSquare },
-    { id: 'achievements', label: 'Achievements', icon: ImageIcon }
+    { id: 'achievements', label: 'Gallery', icon: ImageIcon }
   ];
 
   if (loadingData) {
@@ -247,7 +247,7 @@ const StudentDashboard = ({ user }) => {
             transition={{ delay: 0.1 }}
             className="text-white/70"
           >
-            View competitions, polls, forum, and your achievements
+            View competitions, polls, forum, and gallery
           </motion.p>
         </div>
         <Notifications userId={user.id} />

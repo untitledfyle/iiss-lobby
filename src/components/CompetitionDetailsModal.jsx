@@ -80,6 +80,23 @@ const CompetitionDetailsModal = ({ competition, onClose }) => {
                       View Registration Form
                     </a>
                   )}
+                  {Array.isArray(competition.attachments) && competition.attachments.length > 0 && (
+                    <div className="mt-3">
+                      <h4 className="text-white font-semibold mb-2">Attachments</h4>
+                      <ul className="space-y-2">
+                        {competition.attachments.map((att, idx) => (
+                          <li key={idx} className="flex items-center justify-between bg-white/10 border border-white/20 rounded-lg px-3 py-2">
+                            <a href={att.url} target="_blank" rel="noopener noreferrer" className="text-blue-300 hover:underline truncate mr-3">
+                              {att.name || `Attachment ${idx + 1}`}
+                            </a>
+                            {att.size ? (
+                              <span className="text-white/60 text-xs">{Math.ceil(att.size/1024)} KB</span>
+                            ) : null}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
                 </div>
               </div>
 
