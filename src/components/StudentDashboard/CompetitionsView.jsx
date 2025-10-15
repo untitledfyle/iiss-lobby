@@ -25,6 +25,7 @@ const CompetitionsView = ({ competitions, user, onRegister, onDelete }) => {
   }
 
   return (
+    <>
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
       {competitions.map((comp) => {
         const isRegistered = comp.registrations?.some(reg => reg.user_id === user.id);
@@ -208,6 +209,7 @@ const CompetitionsView = ({ competitions, user, onRegister, onDelete }) => {
         </motion.div>
       )}
     </AnimatePresence>
+    </>
   );
 };
 
