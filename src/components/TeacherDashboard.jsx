@@ -22,6 +22,16 @@ import PollResultsModal from '@/components/PollResultsModal'; // Reverted to ori
 import { supabase } from '@/lib/supabaseClient'; // Reverted to original path
 import AchievementsView from '@/components/StudentDashboard/AchievementsView';
 import Notifications from './Notifications';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 
 const TeacherDashboard = ({ user }) => {
   const [competitions, setCompetitions] = useState([]);
@@ -32,6 +42,7 @@ const TeacherDashboard = ({ user }) => {
   const [selectedPoll, setSelectedPoll] = useState(null);
   const [loadingData, setLoadingData] = useState(true);
   const [activeTab, setActiveTab] = useState('competitions');
+  const [emailDialog, setEmailDialog] = useState({ isOpen: false, competition: null, subject: '', html: '', minGrade: 7, maxGrade: 12, sending: false, sent: 0, total: 0 });
 
   const fetchCompetitions = async () => {
     // Select all columns, including the 'registrations' JSONB array
@@ -359,6 +370,14 @@ const TeacherDashboard = ({ user }) => {
                         </Button>
                         <Button
                           size="sm"
+                          variant="outline"
+                          onClick={() => setEmailDialog({ isOpen: true, competition: comp, subject: '', html: '', minGrade: comp?.grade_range?.min ?? 7, maxGrade: comp?.grade_range?.max ?? 12, sending: false, sent: 0, total: 0 })}
+                          className="glass-effect border-gray-300 text-gray-900 hover:bg-gray-200 text-xs px-2 py-1"
+                        >
+                          Email Students
+                        </Button>
+                        <Button
+                          size="sm"
                           variant="destructive"
                           onClick={() => handleDeleteCompetition(comp.id)}
                           className="text-xs px-2 py-1"
@@ -454,6 +473,78 @@ const TeacherDashboard = ({ user }) => {
           onClose={() => setSelectedPoll(null)}
         />
       )}
+
+      <AlertDialog open={emailDialog.isOpen} onOpenChange={(open) => { if (!open) setEmailDialog({ isOpen: false, competition: null, subject: '', html: '', minGrade: 7, maxGrade: 12, sending: false, sent: 0, total: 0 }); }}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Send Email to Grades</AlertDialogTitle>
+            <AlertDialogDescription>Only teachers can send. Placeholders supported: {{name}}, {{grade}}, {{section}}, {{adminNo}}.</AlertDialogDescription>
+          </AlertDialogHeader>
+          <div className="space-y-3">
+            <div className="grid grid-cols-2 gap-2">
+              <div>
+                <label className="block text-sm text-white/80 mb-1">Min Grade</label>
+                <input type="number" value={emailDialog.minGrade} onChange={(e)=>setEmailDialog(v=>({...v,minGrade: Number(e.target.value)||0}))} className="w-full px-3 py-2 bg-white/10 border border-white/20 rounded-lg text-white" min={1} max={12} />
+              </div>
+              <div>
+                <label className="block text-sm text-white/80 mb-1">Max Grade</label>
+                <input type="number" value={emailDialog.maxGrade} onChange={(e)=>setEmailDialog(v=>({...v,maxGrade: Number(e.target.value)||0}))} className="w-full px-3 py-2 bg-white/10 border border-white/20 rounded-lg text-white" min={1} max={12} />
+              </div>
+            </div>
+            <div>
+              <label className="block text-sm text-white/80 mb-1">Subject</label>
+              <input type="text" value={emailDialog.subject} onChange={(e)=>setEmailDialog(v=>({...v,subject: e.target.value}))} className="w-full px-3 py-2 bg-white/10 border border-white/20 rounded-lg text-white" placeholder="Subject" />
+            </div>
+            <div>
+              <label className="block text-sm text-white/80 mb-1">HTML</label>
+              <textarea value={emailDialog.html} onChange={(e)=>setEmailDialog(v=>({...v,html: e.target.value}))} className="w-full px-3 py-2 bg-white/10 border border-white/20 rounded-lg text-white h-40" placeholder="HTML with placeholders"></textarea>
+            </div>
+            {emailDialog.sending && (
+              <div className="text-white/80 text-sm">Sending {emailDialog.sent} / {emailDialog.total}</div>
+            )}
+          </div>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={emailDialog.sending}>Cancel</AlertDialogCancel>
+            <AlertDialogAction disabled={emailDialog.sending} onClick={async()=>{
+              const minG = Number(emailDialog.minGrade)||0; const maxG = Number(emailDialog.maxGrade)||0;
+              if (!emailDialog.subject.trim() || !emailDialog.html.trim()) { toast({ title: 'Missing fields', description: 'Subject and HTML are required', variant: 'destructive' }); return; }
+              if (minG<=0 || maxG<=0 || minG>maxG) { toast({ title: 'Invalid grade range', description: 'Check min/max grades', variant: 'destructive' }); return; }
+              try {
+                setEmailDialog(v=>({...v,sending:true,sent:0,total:0}));
+                const profRes = await supabase.from('profiles').select('id, display_name, grade, section').gte('grade', minG).lte('grade', maxG);
+                if (profRes.error) throw profRes.error;
+                const ids = (profRes.data||[]).map(p=>p.id);
+                if (!ids.length) { toast({ title: 'No recipients', description: 'No profiles in this grade range', variant: 'destructive' }); setEmailDialog(v=>({...v,sending:false})); return; }
+                const usersRes = await supabase.from('users').select('id, email, role').in('id', ids).eq('role','student');
+                if (usersRes.error) throw usersRes.error;
+                const profById = Object.fromEntries((profRes.data||[]).map(p=>[p.id,p]));
+                const recipients = (usersRes.data||[]).filter(u=>/^[^@]+@iiss\.ae$/i.test(u.email)).map(u=>{
+                  const p = profById[u.id]||{}; const m = (u.email||'').match(/^s(\d+)@iiss\.ae$/i); const adminNo = m?m[1]:''; return { email: u.email, name: p.display_name||u.email, grade: p.grade||'', section: p.section||'', adminNo };
+                });
+                if (!recipients.length) { toast({ title: 'No recipients', description: 'No matching student emails', variant: 'destructive' }); setEmailDialog(v=>({...v,sending:false})); return; }
+                setEmailDialog(v=>({...v,total: recipients.length}));
+                const url = import.meta.env.VITE_APPS_SCRIPT_URL; const token = import.meta.env.VITE_APPS_SCRIPT_TOKEN;
+                if (!url || !token) { throw new Error('Missing Apps Script URL/token'); }
+                const render = (tpl, data)=> tpl.replace(/{{\s*(\w+)\s*}}/g,(m,k)=> (data[k]??''));
+                let sent = 0;
+                for (const r of recipients) {
+                  const html = render(emailDialog.html, r);
+                  const res = await fetch(`${url}?token=${encodeURIComponent(token)}`, { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify({ to: r.email, subject: emailDialog.subject, html }) });
+                  const j = await res.json().catch(()=>({ ok:false }));
+                  sent += 1; setEmailDialog(v=>({...v,sent}));
+                  if (!j.ok) { console.warn('send failed', r.email, j); }
+                  await new Promise(rf=>setTimeout(rf, 200));
+                }
+                toast({ title: 'Emails sent', description: `Sent ${sent}/${recipients.length}` });
+              } catch (e) {
+                toast({ title: 'Send error', description: e.message||String(e), variant: 'destructive' });
+              } finally {
+                setEmailDialog({ isOpen: false, competition: null, subject: '', html: '', minGrade: 7, maxGrade: 12, sending: false, sent: 0, total: 0 });
+              }
+            }}>Send</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </motion.div>
   );
 };
