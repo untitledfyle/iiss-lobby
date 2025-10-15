@@ -183,9 +183,9 @@ const StudentCouncilDashboard = ({ user }) => {
         }
       }
 
+      const { attachmentsFiles: _omit, ...base } = compData || {};
       const newComp = {
-        ...compData,
-        attachmentsFiles: undefined,
+        ...base,
         attachments: uploaded,
         created_by: user.id,
         registrations: [],
@@ -250,9 +250,11 @@ const StudentCouncilDashboard = ({ user }) => {
   };
 
   const handleEditCompetition = async (compData) => {
+    // Ensure we don't send transient UI-only fields
+    const { attachmentsFiles: _omit, ...payload } = compData || {};
     const { data, error } = await supabase
       .from('competitions')
-      .update(compData)
+      .update(payload)
       .eq('id', editingCompetition.id)
       .select();
     if (error) {
