@@ -87,7 +87,7 @@ const StudentDashboard = ({ user }) => {
       const label = (field?.label || '').toString().trim();
       const lower = label.toLowerCase();
       if (!label) return;
-      if (['name', 'full name'].includes(lower)) values[label] = displayName;
+      if (['name', 'full name'].includes(lower) || lower.includes('name')) values[label] = displayName;
       else if (lower === 'grade') values[label] = grade;
       else if (lower === 'section') values[label] = section;
       else if (lower === 'grade section' || lower === 'grade-section') values[label] = gradeSection;
@@ -112,20 +112,22 @@ const StudentDashboard = ({ user }) => {
       return;
     }
 
-    // Check if competition has registration fields
-    if (compToUpdate.registration_fields && compToUpdate.registration_fields.length > 0) {
-      const values = await buildPrefilledValues(compToUpdate.registration_fields);
-      setRegistrationForm({
-        isOpen: true,
-        competition: compToUpdate,
-        fields: compToUpdate.registration_fields,
-        values
-      });
-      return;
-    }
-
-    // Show confirmation dialog for simple registration
-    setRegistrationDialog({ isOpen: true, competition: compToUpdate });
+    // Determine fields to show (custom or default), then open required form
+    const fields = (compToUpdate.registration_fields && compToUpdate.registration_fields.length > 0)
+      ? compToUpdate.registration_fields
+      : [
+          { label: 'Name', type: 'text' },
+          { label: 'Grade', type: 'text' },
+          { label: 'Section', type: 'text' },
+        ];
+    const values = await buildPrefilledValues(fields);
+    setRegistrationForm({
+      isOpen: true,
+      competition: compToUpdate,
+      fields,
+      values
+    });
+    return;
   };
 
   const handleConfirmRegistration = async () => {
@@ -160,9 +162,20 @@ const StudentDashboard = ({ user }) => {
   const handleRegistrationFormSubmit = async () => {
     const competition = registrationForm.competition;
     if (!competition) return;
+    // Validate all fields are filled
+    const emptyKey = Object.entries(registrationForm.values).find(([k, v]) => !String(v || '').trim());
+    if (emptyKey) {
+      toast({ title: "Missing Required Field", description: `Please fill "${emptyKey[0]}" before submitting.`, variant: "destructive" });
+      return;
+    }
+    const { displayName } = await getProfileDefaults();
+    // Prefer the form 'Name' field if present, else displayName, else user.name
+    const nameFieldKey = Object.keys(registrationForm.values).find(k => k.toLowerCase() === 'name' || k.toLowerCase() === 'full name' || k.toLowerCase().includes('name'));
+    const resolvedName = (nameFieldKey ? registrationForm.values[nameFieldKey] : '') || displayName || user.name;
+
     const newRegistration = {
       user_id: user.id,
-      user_name: user.name,
+      user_name: resolvedName,
       user_email: user.email,
       registered_at: new Date().toISOString(),
       details: registrationForm.values

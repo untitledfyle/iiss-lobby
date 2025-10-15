@@ -99,6 +99,43 @@ const StudentCouncilDashboard = ({ user }) => {
     loadData();
   }, []);
 
+  // Fetch user's profile defaults and build common values
+  const getProfileDefaults = async () => {
+    let profile = null;
+    try {
+      const { data, error } = await supabase
+        .from('profiles')
+        .select('display_name, grade, section')
+        .eq('id', user.id)
+        .single();
+      if (!error) profile = data;
+    } catch (e) {
+      // ignore
+    }
+    const displayName = profile?.display_name || user.name || user.email || '';
+    const grade = profile?.grade || '';
+    const section = profile?.section || '';
+    const gradeSection = `${grade}${grade && section ? ' - ' : ''}${section}`.trim();
+    return { displayName, grade, section, gradeSection };
+  };
+
+  // Map defaults into a values object keyed by label
+  const buildPrefilledValues = async (fields) => {
+    const { displayName, grade, section, gradeSection } = await getProfileDefaults();
+    const values = {};
+    (fields || []).forEach((field) => {
+      const label = (field?.label || '').toString().trim();
+      const lower = label.toLowerCase();
+      if (!label) return;
+      if (['name', 'full name'].includes(lower) || lower.includes('name')) values[label] = displayName;
+      else if (lower === 'grade') values[label] = grade;
+      else if (lower === 'section') values[label] = section;
+      else if (lower === 'grade section' || lower === 'grade-section') values[label] = gradeSection;
+      else values[label] = '';
+    });
+    return values;
+  };
+
   const handleCreateCompetition = async (compData) => {
     const newComp = {
       ...compData,
@@ -219,27 +256,32 @@ const StudentCouncilDashboard = ({ user }) => {
       return;
     }
     
-    // Check if competition has registration fields
-    if (competition.registration_fields && competition.registration_fields.length > 0) {
-      setRegistrationForm({
-        isOpen: true,
-        competition,
-        fields: competition.registration_fields,
-        values: competition.registration_fields.reduce((acc, f) => ({ ...acc, [f.label]: '' }), {})
-      });
-      return;
-    }
-    
-    // Show confirmation dialog for simple registration
-    setRegistrationDialog({ isOpen: true, competition, action: 'register' });
+    // Determine fields to show (custom or default), then open required form
+    const fields = (competition.registration_fields && competition.registration_fields.length > 0)
+      ? competition.registration_fields
+      : [
+          { label: 'Name', type: 'text' },
+          { label: 'Grade', type: 'text' },
+          { label: 'Section', type: 'text' },
+        ];
+    const values = await buildPrefilledValues(fields);
+    setRegistrationForm({
+      isOpen: true,
+      competition,
+      fields,
+      values
+    });
+    return;
   };
 
   const handleConfirmRegistration = async () => {
     const competition = registrationDialog.competition;
     if (!competition) return;
-    
+    const { displayName } = await getProfileDefaults();
+
     const newRegistration = {
       user_id: user.id,
+      user_name: displayName || user.name,
       user_email: user.email,
       registered_at: new Date().toISOString(),
       details: {}
@@ -264,8 +306,20 @@ const StudentCouncilDashboard = ({ user }) => {
   const handleRegistrationFormSubmit = async () => {
     const competition = registrationForm.competition;
     if (!competition) return;
+    // Validate all fields are filled
+    const emptyKey = Object.entries(registrationForm.values).find(([k, v]) => !String(v || '').trim());
+    if (emptyKey) {
+      toast({ title: "Missing Required Field", description: `Please fill "${emptyKey[0]}" before submitting.`, variant: "destructive" });
+      return;
+    }
+    const { displayName } = await getProfileDefaults();
+    // Prefer the form 'Name' field if present, else displayName, else user.name
+    const nameFieldKey = Object.keys(registrationForm.values).find(k => k.toLowerCase() === 'name' || k.toLowerCase() === 'full name' || k.toLowerCase().includes('name'));
+    const resolvedName = (nameFieldKey ? registrationForm.values[nameFieldKey] : '') || displayName || user.name;
+
     const newRegistration = {
       user_id: user.id,
+      user_name: resolvedName,
       user_email: user.email,
       registered_at: new Date().toISOString(),
       details: registrationForm.values
