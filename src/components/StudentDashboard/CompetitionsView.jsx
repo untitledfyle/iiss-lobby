@@ -1,6 +1,6 @@
-import React from 'react';
-import { motion } from 'framer-motion';
-import { Trophy, CheckCircle, Calendar, Users } from 'lucide-react';
+import React, { useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Trophy, CheckCircle, Calendar, Users, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 const CompetitionsView = ({ competitions, user, onRegister, onDelete }) => {
@@ -11,6 +11,8 @@ const CompetitionsView = ({ competitions, user, onRegister, onDelete }) => {
     arts: 'from-purple-400 to-purple-600',
     technology: 'from-orange-400 to-orange-600'
   };
+
+  const [selected, setSelected] = useState(null);
 
   if (competitions.length === 0) {
     return (
@@ -35,7 +37,8 @@ const CompetitionsView = ({ competitions, user, onRegister, onDelete }) => {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             whileHover={{ scale: 1.02 }}
-            className="glass-effect rounded-2xl p-6 card-hover bg-white/20 backdrop-blur-xl text-white shadow border border-white/20"
+            className="glass-effect rounded-2xl p-6 card-hover bg-white/20 backdrop-blur-xl text-white shadow border border-white/20 cursor-pointer"
+            onClick={() => setSelected(comp)}
           >
             <div className="flex items-start justify-between mb-4">
               <div className="flex items-center space-x-3">
@@ -86,7 +89,7 @@ const CompetitionsView = ({ competitions, user, onRegister, onDelete }) => {
             )}
             <div className="flex space-x-3">
               <Button
-                onClick={() => onRegister(comp)}
+                onClick={(e) => { e.stopPropagation(); onRegister(comp); }}
                 disabled={isExpired}
                 className={`flex-1 font-semibold py-2 rounded-xl transition-all ${
                   isRegistered
@@ -100,7 +103,7 @@ const CompetitionsView = ({ competitions, user, onRegister, onDelete }) => {
               </Button>
               {canManage && typeof onDelete === 'function' && (
                 <Button
-                  onClick={() => onDelete(comp)}
+                  onClick={(e) => { e.stopPropagation(); onDelete(comp); }}
                   variant="destructive"
                   className="bg-red-500 hover:bg-red-600 text-white"
                 >
@@ -117,6 +120,94 @@ const CompetitionsView = ({ competitions, user, onRegister, onDelete }) => {
         );
       })}
     </div>
+
+    {/* Expanded overlay modal */}
+    <AnimatePresence>
+      {selected && (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4"
+          onClick={() => setSelected(null)}
+        >
+          <motion.div
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.95 }}
+            transition={{ duration: 0.15 }}
+            className="bg-gray-900 text-white rounded-3xl w-full max-w-3xl max-h-[85vh] overflow-y-auto glass-effect border border-white/20"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between p-5 border-b border-white/15">
+              <div className="flex items-center gap-3">
+                <div className={`w-12 h-12 bg-gradient-to-r ${categoryColors[selected?.category] || categoryColors.academic} rounded-xl flex items-center justify-center`}>
+                  <Trophy className="w-6 h-6 text-white" />
+                </div>
+                <div>
+                  <h3 className="text-2xl font-bold drop-shadow">{selected?.title}</h3>
+                  <div className="text-white/60 text-xs capitalize">{selected?.category}</div>
+                </div>
+              </div>
+              <button className="text-white/70 hover:text-white" onClick={() => setSelected(null)} aria-label="Close">
+                <X className="w-6 h-6" />
+              </button>
+            </div>
+
+            <div className="p-5 space-y-5">
+              <p className="text-white/80 leading-relaxed">{selected?.description}</p>
+              <div className="flex items-center gap-4 text-white/70 text-sm">
+                <div className="flex items-center gap-2">
+                  <Calendar className="w-4 h-4" />
+                  <span>Due: {new Date(selected?.deadline).toLocaleDateString()}</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Users className="w-4 h-4" />
+                  <span>{selected?.registrations?.length || 0} registered</span>
+                </div>
+              </div>
+
+              {Array.isArray(selected?.attachments) && selected.attachments.length > 0 && (
+                <div>
+                  <p className="text-white/70 text-sm mb-2 drop-shadow">Attachments</p>
+                  <ul className="space-y-2">
+                    {selected.attachments.map((att, idx) => (
+                      <li key={idx} className="flex items-center justify-between bg-white/10 border border-white/20 rounded-lg px-3 py-2">
+                        <a href={att.url} target="_blank" rel="noopener noreferrer" className="text-blue-300 hover:underline truncate mr-3">
+                          {att.name || `Attachment ${idx + 1}`}
+                        </a>
+                        {att.size ? (
+                          <span className="text-white/60 text-xs">{Math.ceil(att.size/1024)} KB</span>
+                        ) : null}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              <div className="flex gap-3 pt-2">
+                <Button
+                  onClick={() => { onRegister(selected); }}
+                  className="flex-1 bg-gradient-to-r from-yellow-400 to-orange-500 hover:from-yellow-500 hover:to-orange-600 text-white font-semibold"
+                  disabled={new Date(selected?.deadline) < new Date()}
+                >
+                  Register Now
+                </Button>
+                {canManage && typeof onDelete === 'function' && (
+                  <Button
+                    onClick={() => { onDelete(selected); setSelected(null); }}
+                    variant="destructive"
+                    className="bg-red-500 hover:bg-red-600 text-white"
+                  >
+                    Delete
+                  </Button>
+                )}
+              </div>
+            </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 };
 
