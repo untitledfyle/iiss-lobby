@@ -221,7 +221,8 @@ const StudentCouncilDashboard = ({ user }) => {
               minGrade,
               maxGrade,
               title: compData.title,
-              url: window.location.origin + '/#competitions'
+              url: window.location.origin + '/#competitions',
+              replyTo: user?.email || undefined
             }
           });
         } catch (e) {
