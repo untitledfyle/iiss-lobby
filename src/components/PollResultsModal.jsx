@@ -1,8 +1,8 @@
-
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { X, BarChart3, Users } from 'lucide-react';
+import { supabase } from '@/lib/supabaseClient';
 
 const PollResultsModal = ({ poll, onClose }) => {
   if (!poll) return null;
@@ -12,6 +12,43 @@ const PollResultsModal = ({ poll, onClose }) => {
     const count = Object.values(poll.votes || {}).filter(vote => vote === index).length;
     return { option, count, percentage: totalVotes > 0 ? (count / totalVotes) * 100 : 0 };
   });
+
+  const [votersByOption, setVotersByOption] = useState({});
+  const [loadingVoters, setLoadingVoters] = useState(false);
+
+  useEffect(() => {
+    const loadVoters = async () => {
+      const votes = poll.votes || {};
+      const userIds = Object.keys(votes);
+      if (userIds.length === 0) { setVotersByOption({}); return; }
+      setLoadingVoters(true);
+      try {
+        // Fetch display names
+        const { data: profiles } = await supabase
+          .from('profiles')
+          .select('id, display_name')
+          .in('id', userIds);
+        const { data: users } = await supabase
+          .from('users')
+          .select('id, email')
+          .in('id', userIds);
+        const emailById = Object.fromEntries((users || []).map(u => [u.id, u.email]));
+        const nameById = Object.fromEntries((profiles || []).map(p => [p.id, p.display_name]));
+        const byOption = {};
+        for (const [uid, optIdx] of Object.entries(votes)) {
+          const name = nameById[uid] || emailById[uid] || uid;
+          if (!byOption[optIdx]) byOption[optIdx] = [];
+          byOption[optIdx].push({ id: uid, name });
+        }
+        // Sort names alphabetically per option for readability
+        Object.keys(byOption).forEach(k => byOption[k].sort((a,b)=>a.name.localeCompare(b.name)));
+        setVotersByOption(byOption);
+      } finally {
+        setLoadingVoters(false);
+      }
+    };
+    loadVoters();
+  }, [poll]);
 
   const colors = [
     'from-blue-400 to-blue-600',
@@ -63,7 +100,7 @@ const PollResultsModal = ({ poll, onClose }) => {
                 <span>{totalVotes} total votes</span>
               </div>
               <span>•</span>
-              <span>Created {new Date(poll.createdAt).toLocaleDateString()}</span>
+              <span>Created {new Date(poll.created_at || poll.createdAt).toLocaleDateString()}</span>
             </div>
           </div>
 
@@ -93,6 +130,30 @@ const PollResultsModal = ({ poll, onClose }) => {
                     transition={{ duration: 1, delay: index * 0.2 }}
                     className={`h-full bg-gradient-to-r ${colors[index % colors.length]} rounded-full`}
                   />
+                </div>
+
+                {/* Voters list */}
+                <div className="mt-3">
+                  {loadingVoters ? (
+                    <p className="text-white/60 text-sm">Loading voters…</p>
+                  ) : (
+                    <>
+                      {Array.isArray(votersByOption[index]) && votersByOption[index].length > 0 ? (
+                        <div className="mt-2">
+                          <p className="text-white/70 text-sm mb-1">Voters:</p>
+                          <div className="flex flex-wrap gap-2">
+                            {votersByOption[index].map(v => (
+                              <span key={v.id} className="px-2 py-1 rounded-full bg-white/10 text-white/80 text-xs">
+                                {v.name}
+                              </span>
+                            ))}
+                          </div>
+                        </div>
+                      ) : (
+                        <p className="text-white/50 text-xs mt-2">No voters for this option yet.</p>
+                      )}
+                    </>
+                  )}
                 </div>
               </motion.div>
             ))}
