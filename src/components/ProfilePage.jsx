@@ -107,6 +107,18 @@ const ProfilePage = ({ user, onClose, onSaved }) => {
           />
         </div>
 
+        <div>
+          <label className="block text-white/80 text-sm font-medium mb-2">Email (for notifications)</label>
+          <input
+            type="email"
+            value={form.email}
+            onChange={(e) => setForm({ ...form, email: e.target.value })}
+            placeholder="your@email.com"
+            className="w-full bg-white/10 border border-white/20 rounded-xl p-4 text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            required
+          />
+        </div>
+
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
             <label className="block text-white/80 text-sm font-medium mb-2 flex items-center gap-2">
