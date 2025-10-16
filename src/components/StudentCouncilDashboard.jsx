@@ -213,20 +213,25 @@ const StudentCouncilDashboard = ({ user }) => {
           title: 'Competition Created! 🏆',
           description: `${compData.title} has been created successfully`,
         });
-        try {
+        try{
           const minGrade = compData?.grade_range?.min ?? 1;
           const maxGrade = compData?.grade_range?.max ?? 12;
-          await supabase.functions.invoke('notify-competition', {
+          const { data, error } = await supabase.functions.invoke('notify-competition', {
             body: {
               minGrade,
               maxGrade,
               title: compData.title,
-              url: window.location.origin + '/#competitions',
-              replyTo: user?.email || undefined
+              url: `${window.location.origin}/#competitions`
             }
           });
+          if (error) {
+            console.error('Error calling notify-competition:', error);
+          } else {
+            console.log('Email notification sent:', data);
+          }
         } catch (e) {
-          // Non-blocking: creation succeeded even if email notify fails
+          console.error('Exception in notify-competition:', e);
+          // Non-blocking: competition creation succeeded even if notification fails
         }
       }
     } catch (err) {
