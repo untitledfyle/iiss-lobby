@@ -13,7 +13,8 @@ import {
   Eye,
   Vote,
   Loader2,
-  Image as ImageIcon
+  Image as ImageIcon,
+  MessageSquare
 } from 'lucide-react';
 import CreateCompetitionModal from '@/components/CreateCompetitionModal'; // Reverted to original path
 import CreatePollModal from '@/components/CreatePollModal'; // Reverted to original path
@@ -21,6 +22,7 @@ import CompetitionDetailsModal from '@/components/CompetitionDetailsModal'; // R
 import PollResultsModal from '@/components/PollResultsModal'; // Reverted to original path
 import { supabase } from '@/lib/supabaseClient'; // Reverted to original path
 import AchievementsView from '@/components/StudentDashboard/AchievementsView';
+import ForumView from '@/components/StudentDashboard/ForumView';
 import Notifications from './Notifications';
 import {
   AlertDialog,
@@ -36,6 +38,7 @@ import {
 const TeacherDashboard = ({ user }) => {
   const [competitions, setCompetitions] = useState([]);
   const [polls, setPolls] = useState([]);
+  const [forumPosts, setForumPosts] = useState([]);
   const [showCreateComp, setShowCreateComp] = useState(false);
   const [showCreatePoll, setShowCreatePoll] = useState(false);
   const [selectedCompetition, setSelectedCompetition] = useState(null);
@@ -69,10 +72,22 @@ const TeacherDashboard = ({ user }) => {
     }
   };
 
+  const fetchForumPosts = async () => {
+    const { data, error } = await supabase
+      .from('forum_posts')
+      .select('*')
+      .order('created_at', { ascending: false });
+    if (error) {
+      toast({ title: 'Error fetching forum posts', description: error.message, variant: 'destructive' });
+    } else {
+      setForumPosts(data || []);
+    }
+  };
+
   useEffect(() => {
     const loadData = async () => {
       setLoadingData(true);
-      await Promise.all([fetchCompetitions(), fetchPolls()]);
+      await Promise.all([fetchCompetitions(), fetchPolls(), fetchForumPosts()]);
       setLoadingData(false);
     };
     if (user) {
@@ -193,6 +208,59 @@ const TeacherDashboard = ({ user }) => {
     }
   ];
 
+  const handleDeleteForumPost = async (postId) => {
+    const { error } = await supabase
+      .from('forum_posts')
+      .delete()
+      .eq('id', postId);
+    if (error) {
+      toast({ title: 'Error deleting post', description: error.message, variant: 'destructive' });
+    } else {
+      setForumPosts(forumPosts.filter(p => p.id !== postId));
+      toast({ title: 'Post Deleted!' });
+    }
+  };
+
+  const handleLikeForumPost = async (postId) => {
+    const postToUpdate = forumPosts.find(p => p.id === postId);
+    if (!postToUpdate) return;
+    const newLikes = (postToUpdate.likes || 0) + 1;
+    const { error } = await supabase
+      .from('forum_posts')
+      .update({ likes: newLikes })
+      .eq('id', postId);
+    if (error) {
+      toast({ title: 'Error liking post', description: error.message, variant: 'destructive' });
+    } else {
+      setForumPosts(forumPosts.map(p => p.id === postId ? { ...p, likes: newLikes } : p));
+    }
+  };
+
+  const handleSubmitForumPost = async (newPostContent, images = []) => {
+    if (!newPostContent.trim() && images.length === 0) return false;
+    const post = {
+      content: newPostContent,
+      author_name: user.name,
+      author_id: user.id,
+      likes: 0,
+      replies: [],
+      images: images
+    };
+    const { data, error } = await supabase
+      .from('forum_posts')
+      .insert([post])
+      .select();
+    if (error) {
+      toast({ title: 'Error sharing post', description: error.message, variant: 'destructive' });
+      return false;
+    } else if (data) {
+      setForumPosts([data[0], ...forumPosts]);
+      toast({ title: 'Post Shared! ', description: 'Your thoughts have been shared with the community' });
+      return true;
+    }
+    return false;
+  };
+
   if (loadingData) {
      return (
       <div className="min-h-screen flex items-center justify-center">
@@ -305,6 +373,13 @@ const TeacherDashboard = ({ user }) => {
           <Vote size={20} /> Polls
         </Button>
         <Button
+          variant={activeTab === 'forum' ? 'secondary' : 'ghost'}
+          onClick={() => setActiveTab('forum')}
+          className="flex items-center gap-2"
+        >
+          <MessageSquare size={20} /> Forum
+        </Button>
+        <Button
           variant={activeTab === 'achievements' ? 'secondary' : 'ghost'}
           onClick={() => setActiveTab('achievements')}
           className="flex items-center gap-2"
@@ -318,6 +393,20 @@ const TeacherDashboard = ({ user }) => {
         {activeTab === 'achievements' && (
           <div className="col-span-full">
             <AchievementsView isCouncil={true} />
+          </div>
+        )}
+
+        {/* Forum Tab Content */}
+        {activeTab === 'forum' && (
+          <div className="col-span-full">
+            <ForumView
+              forumPosts={forumPosts}
+              onSubmitPost={handleSubmitForumPost}
+              onLikePost={handleLikeForumPost}
+              onDeletePost={handleDeleteForumPost}
+              isCouncil={true}
+              currentUser={user}
+            />
           </div>
         )}
 
