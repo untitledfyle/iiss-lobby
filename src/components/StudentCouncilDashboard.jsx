@@ -221,7 +221,7 @@ const StudentCouncilDashboard = ({ user }) => {
               minGrade,
               maxGrade,
               title: compData.title,
-              url: `${window.location.origin}/#competitions`
+              url: `${window.location.origin}`
             }
           });
           if (error) {
