@@ -384,7 +384,7 @@ const TeacherDashboard = ({ user }) => {
           onClick={() => setActiveTab('achievements')}
           className="flex items-center gap-2"
         >
-          <ImageIcon size={20} /> Gallery
+          <ImageIcon size={20} /> Achievements
         </Button>
       </div>
 

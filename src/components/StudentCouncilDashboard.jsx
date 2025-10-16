@@ -553,7 +553,7 @@ const handleDeletePoll = async (pollId) => {
             transition={{ delay: 0.1 }}
             className="text-white/70"
           >
-            Manage competitions, polls, forum, and gallery
+            Manage competitions, polls, forum, and achievements
           </motion.p>
         </div>
         <div className="flex items-center gap-3">
@@ -653,7 +653,7 @@ const handleDeletePoll = async (pollId) => {
           onClick={() => setActiveTab('achievements')}
           className="flex items-center gap-2"
         >
-          <ImageIcon size={20} /> Gallery
+          <ImageIcon size={20} /> Achievements
         </Button>
       </div>
 

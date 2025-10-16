@@ -216,7 +216,7 @@ const StudentDashboard = ({ user }) => {
     { id: 'competitions', label: 'Competitions', icon: Trophy },
     { id: 'polls', label: 'Polls', icon: BarChart3 },
     { id: 'forum', label: 'Student Forum', icon: MessageSquare },
-    { id: 'achievements', label: 'Gallery', icon: ImageIcon }
+    { id: 'achievements', label: 'Achievements', icon: ImageIcon }
   ];
 
   if (loadingData) {
@@ -253,7 +253,7 @@ const StudentDashboard = ({ user }) => {
             transition={{ delay: 0.1 }}
             className="text-white/70"
           >
-            View competitions, polls, forum, and gallery
+            View competitions, polls, forum, and achievements
           </motion.p>
         </div>
         <div className="flex items-center gap-3">
