@@ -213,6 +213,20 @@ const StudentCouncilDashboard = ({ user }) => {
           title: 'Competition Created! 🏆',
           description: `${compData.title} has been created successfully`,
         });
+        try {
+          const minGrade = compData?.grade_range?.min ?? 1;
+          const maxGrade = compData?.grade_range?.max ?? 12;
+          await supabase.functions.invoke('notify-competition', {
+            body: {
+              minGrade,
+              maxGrade,
+              title: compData.title,
+              url: window.location.origin + '/#competitions'
+            }
+          });
+        } catch (e) {
+          // Non-blocking: creation succeeded even if email notify fails
+        }
         const { data: students } = await supabase.from('users').select('id').eq('role', 'student');
         if (students) {
           await supabase.from('notifications').insert(

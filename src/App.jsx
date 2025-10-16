@@ -23,7 +23,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
-import Notifications from './components/Notifications';
+ 
 
 function App() {
   const [user, setUser] = useState(null);
@@ -315,7 +315,6 @@ function App() {
                 </div>
               </motion.div>
               <div className="flex items-center space-x-4">
-                <Notifications userId={user.id} />
                 <Button
                   onClick={handleLogout}
                   variant="outline"
