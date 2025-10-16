@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useRef } from 'react';
+import React, { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/use-toast';
@@ -16,7 +16,6 @@ const ForumView = ({ forumPosts, onSubmitPost, onLikePost, onDeletePost, isCounc
   const [showPostModal, setShowPostModal] = useState(false);
   const [selectedTab, setSelectedTab] = useState('recent');
   const [modalImageIndex, setModalImageIndex] = useState(0);
-  const composerRef = useRef(null);
   const [showComposeModal, setShowComposeModal] = useState(false);
 
   const handleImageChange = (e) => {
@@ -99,35 +98,6 @@ const ForumView = ({ forumPosts, onSubmitPost, onLikePost, onDeletePost, isCounc
   };
   return (
     <div className="space-y-6">
-      <div className="glass-effect rounded-2xl p-6">
-        <h3 className="text-xl font-bold text-white mb-4">Share Your Thoughts</h3>
-        <div className="space-y-4">
-          <textarea
-            value={newPost}
-            onChange={(e) => setNewPost(e.target.value)}
-            placeholder="What's on your mind? Share your worries, thoughts, or suggestions..."
-            className="w-full bg-white/10 border border-white/20 rounded-xl p-4 text-white placeholder-white/50 resize-none focus:outline-none focus:ring-2 focus:ring-blue-500"
-            rows={4}
-            ref={composerRef}
-          />
-          <input type="file" accept="image/*" multiple onChange={handleImageChange} className="block w-full text-white mt-2" />
-          {imagePreviews.length > 0 && (
-            <div className="flex flex-wrap gap-2 mt-2">
-              {imagePreviews.map((src, idx) => (
-                <img key={idx} src={src} alt="Preview" className="w-20 h-20 object-cover rounded-lg" />
-              ))}
-            </div>
-          )}
-          <Button
-            onClick={handleSubmit}
-            disabled={!newPost.trim() || isSharing || shareCooldown}
-            className="bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white font-semibold px-6 py-2 rounded-xl"
-          >
-            <Send className="w-4 h-4 mr-2" />
-            {shareCooldown ? 'Please wait…' : isSharing ? 'Sharing…' : 'Share Post'}
-          </Button>
-        </div>
-      </div>
 
       <div className="space-y-4">
         <div className="flex items-center justify-between">
