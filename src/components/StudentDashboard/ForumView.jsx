@@ -1,8 +1,8 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/use-toast';
-import { Send, Heart, MessageCircle, MessageSquare, Trash2, X, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Send, Heart, MessageCircle, MessageSquare, Trash2, X, ChevronLeft, ChevronRight, Plus } from 'lucide-react';
 import { supabase } from '@/lib/supabaseClient';
 
 const ForumView = ({ forumPosts, onSubmitPost, onLikePost, onDeletePost, isCouncil, currentUser }) => {
@@ -16,6 +16,8 @@ const ForumView = ({ forumPosts, onSubmitPost, onLikePost, onDeletePost, isCounc
   const [showPostModal, setShowPostModal] = useState(false);
   const [selectedTab, setSelectedTab] = useState('recent');
   const [modalImageIndex, setModalImageIndex] = useState(0);
+  const composerRef = useRef(null);
+  const [showComposeModal, setShowComposeModal] = useState(false);
 
   const handleImageChange = (e) => {
     const files = Array.from(e.target.files);
@@ -53,6 +55,7 @@ const ForumView = ({ forumPosts, onSubmitPost, onLikePost, onDeletePost, isCounc
       setImagePreviews([]);
       setShareCooldown(true);
       setTimeout(() => setShareCooldown(false), 5000);
+      setShowComposeModal(false);
     }
   };
 
@@ -91,6 +94,9 @@ const ForumView = ({ forumPosts, onSubmitPost, onLikePost, onDeletePost, isCounc
         return arr.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
     }
   }, [forumPosts, selectedTab]);
+  const openComposer = () => {
+    setShowComposeModal(true);
+  };
   return (
     <div className="space-y-6">
       <div className="glass-effect rounded-2xl p-6">
@@ -102,6 +108,7 @@ const ForumView = ({ forumPosts, onSubmitPost, onLikePost, onDeletePost, isCounc
             placeholder="What's on your mind? Share your worries, thoughts, or suggestions..."
             className="w-full bg-white/10 border border-white/20 rounded-xl p-4 text-white placeholder-white/50 resize-none focus:outline-none focus:ring-2 focus:ring-blue-500"
             rows={4}
+            ref={composerRef}
           />
           <input type="file" accept="image/*" multiple onChange={handleImageChange} className="block w-full text-white mt-2" />
           {imagePreviews.length > 0 && (
@@ -213,6 +220,70 @@ const ForumView = ({ forumPosts, onSubmitPost, onLikePost, onDeletePost, isCounc
           </div>
         )}
       </div>
+
+      <AnimatePresence>
+        {showComposeModal && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4"
+            onClick={() => setShowComposeModal(false)}
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.95 }}
+              transition={{ duration: 0.15 }}
+              className="bg-gray-800 rounded-2xl w-full max-w-2xl overflow-hidden glass-effect border border-white/20"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="flex items-center justify-between p-4 border-b border-white/20">
+                <h4 className="text-white font-semibold">Create Post</h4>
+                <button className="text-white/70 hover:text-white" onClick={() => setShowComposeModal(false)}><X className="w-5 h-5" /></button>
+              </div>
+              <div className="p-4 space-y-4">
+                <textarea
+                  value={newPost}
+                  onChange={(e) => setNewPost(e.target.value)}
+                  placeholder="What's on your mind? Share your worries, thoughts, or suggestions..."
+                  className="w-full bg-white/10 border border-white/20 rounded-xl p-4 text-white placeholder-white/50 resize-none focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  rows={6}
+                />
+                <input type="file" accept="image/*" multiple onChange={handleImageChange} className="block w-full text-white" />
+                {imagePreviews.length > 0 && (
+                  <div className="flex flex-wrap gap-2">
+                    {imagePreviews.map((src, idx) => (
+                      <img key={idx} src={src} alt="Preview" className="w-20 h-20 object-cover rounded-lg" />
+                    ))}
+                  </div>
+                )}
+                <div className="flex justify-end">
+                  <Button
+                    onClick={handleSubmit}
+                    disabled={!newPost.trim() || isSharing || shareCooldown}
+                    className="bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white font-semibold px-6 py-2 rounded-xl"
+                  >
+                    <Send className="w-4 h-4 mr-2" />
+                    {shareCooldown ? 'Please wait…' : isSharing ? 'Sharing…' : 'Share Post'}
+                  </Button>
+                </div>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <motion.button
+        whileHover={{ scale: 1.05 }}
+        whileTap={{ scale: 0.98 }}
+        onClick={openComposer}
+        title="Create post"
+        className="fixed bottom-6 right-6 z-50 rounded-full shadow-lg bg-gradient-to-r from-blue-500 to-purple-600 text-white p-4 hover:from-blue-600 hover:to-purple-700 focus:outline-none focus:ring-2 focus:ring-blue-400"
+        aria-label="Create post"
+      >
+        <Plus className="w-5 h-5" />
+      </motion.button>
 
       {/* Full post modal */}
       <AnimatePresence>
