@@ -19,9 +19,40 @@ const CreateCompetitionModal = ({ isOpen, onClose, onSubmit, initialData = null,
     attachmentsFiles: []
   });
 
+  // Normalize ISO datetime to input[type="datetime-local"] format (YYYY-MM-DDTHH:mm)
+  const toDatetimeLocal = (value) => {
+    if (!value) return '';
+    try {
+      const d = new Date(value);
+      if (isNaN(d.getTime())) return value; // fallback if already in correct format
+      const pad = (n) => String(n).padStart(2, '0');
+      const yyyy = d.getFullYear();
+      const mm = pad(d.getMonth() + 1);
+      const dd = pad(d.getDate());
+      const hh = pad(d.getHours());
+      const mi = pad(d.getMinutes());
+      return `${yyyy}-${mm}-${dd}T${hh}:${mi}`;
+    } catch (_) {
+      return value;
+    }
+  };
+
   React.useEffect(() => {
     if (initialData) {
-      setFormData(initialData);
+      setFormData(prev => ({
+        ...prev,
+        ...initialData,
+        deadline: toDatetimeLocal(initialData.deadline),
+        grade_range: initialData.grade_range || { min: 1, max: 12 },
+        registration_fields: Array.isArray(initialData.registration_fields) && initialData.registration_fields.length
+          ? initialData.registration_fields
+          : [
+              { label: 'Name', type: 'text' },
+              { label: 'Grade Section', type: 'text' },
+              { label: 'Admin No.', type: 'text' }
+            ],
+        attachmentsFiles: []
+      }));
     }
   }, [initialData, isOpen]);
 
