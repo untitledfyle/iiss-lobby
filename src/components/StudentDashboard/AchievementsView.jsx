@@ -437,14 +437,14 @@ const AchievementsView = ({ isCouncil }) => {
     <div className="space-y-6">
       <div className="flex justify-between items-center mb-4">
         <h2 className="text-2xl font-bold text-white flex items-center">
-          <ImageIcon className="w-7 h-7 mr-2 text-yellow-400" /> Gallery
+          <ImageIcon className="w-7 h-7 mr-2 text-yellow-400" /> Achievements
         </h2>
         {isCouncil && (
           <Button 
             onClick={() => setShowForm((v) => !v)} 
             className="bg-gradient-to-r from-yellow-400 to-orange-500 text-white font-semibold px-6 py-2 rounded-xl flex items-center"
           >
-            <Plus className="w-5 h-5 mr-2" /> Add to Gallery
+            <Plus className="w-5 h-5 mr-2" /> Add Achievement
           </Button>
         )}
       </div>
@@ -459,7 +459,7 @@ const AchievementsView = ({ isCouncil }) => {
                 value={form.title}
                 onChange={(e) => setForm({ ...form, title: e.target.value })}
                 className="w-full bg-white/10 border border-white/20 rounded-xl p-3 text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-yellow-500"
-                placeholder="Gallery title..."
+                placeholder="Achievement title..."
               />
             </div>
             <div>
@@ -638,21 +638,21 @@ const AchievementsView = ({ isCouncil }) => {
         </form>
       )}
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
-        {fetching ? (
-          <div className="col-span-full text-center py-12 glass-effect rounded-2xl">
-            <Loader2 className="w-16 h-16 text-white/30 mx-auto mb-4 animate-spin" />
-            <p className="text-white/60 text-lg">Loading gallery...</p>
-          </div>
-        ) : achievements.length === 0 ? (
-          <div className="col-span-full text-center py-12 glass-effect rounded-2xl">
-            <ImageIcon className="w-16 h-16 text-white/30 mx-auto mb-4" />
-            <p className="text-white/60 text-lg">No gallery items yet</p>
-            <p className="text-white/40">Add your first photo!</p>
-          </div>
-        ) : (
-          achievements.map((ach) => (
-            <div key={ach.id} className="glass-effect rounded-2xl p-4 flex flex-col relative group">
+      {fetching ? (
+        <div className="text-center py-12 glass-effect rounded-2xl">
+          <Loader2 className="w-16 h-16 text-white/30 mx-auto mb-4 animate-spin" />
+          <p className="text-white/60 text-lg">Loading achievements...</p>
+        </div>
+      ) : achievements.length === 0 ? (
+        <div className="text-center py-12 glass-effect rounded-2xl">
+          <ImageIcon className="w-16 h-16 text-white/30 mx-auto mb-4" />
+          <p className="text-white/60 text-lg">No achievements yet</p>
+          <p className="text-white/40">Add your first achievement!</p>
+        </div>
+      ) : (
+        <div className="columns-1 sm:columns-2 md:columns-3 gap-6">
+          {achievements.map((ach) => (
+            <div key={ach.id} className="break-inside-avoid mb-6 glass-effect rounded-2xl p-4 flex flex-col relative group">
               {isCouncil && (
                 <Button
                   onClick={() => setDeleteDialog({ isOpen: true, achievement: ach })}
@@ -663,9 +663,9 @@ const AchievementsView = ({ isCouncil }) => {
                   <Trash2 className="w-4 h-4" />
                 </Button>
               )}
-              
+
               {renderImages(ach)}
-              
+
               <div className="mt-3">
                 {ach.title && (
                   <h3 className="text-white font-semibold mb-1">{ach.title}</h3>
@@ -688,9 +688,9 @@ const AchievementsView = ({ isCouncil }) => {
                 </div>
               </div>
             </div>
-          ))
-        )}
-      </div>
+          ))}
+        </div>
+      )}
 
       {/* Delete Confirmation Dialog */}
       <AlertDialog 
