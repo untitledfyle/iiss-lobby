@@ -5,7 +5,7 @@ import { toast } from '@/components/ui/use-toast';
 import { ArrowLeft, User, Badge, GraduationCap } from 'lucide-react';
 
 const ProfilePage = ({ user, onClose, onSaved }) => {
-  const [form, setForm] = useState({ display_name: '', grade: '', section: '' });
+  const [form, setForm] = useState({ display_name: '', grade: '', section: '', email: '' });
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
@@ -14,7 +14,7 @@ const ProfilePage = ({ user, onClose, onSaved }) => {
       if (!user?.id) return;
       const { data, error } = await supabase
         .from('profiles')
-        .select('display_name, grade, section')
+        .select('display_name, grade, section, email')
         .eq('id', user.id)
         .single();
       if (error && error.code !== 'PGRST116') {
@@ -26,7 +26,8 @@ const ProfilePage = ({ user, onClose, onSaved }) => {
       setForm({
         display_name: data?.display_name ?? md.display_name ?? user?.name ?? '',
         grade: data?.grade ?? md.grade ?? '',
-        section: data?.section ?? md.section ?? ''
+        section: data?.section ?? md.section ?? '',
+        email: data?.email ?? user?.email ?? ''
       });
     };
     load();
@@ -42,6 +43,7 @@ const ProfilePage = ({ user, onClose, onSaved }) => {
         display_name: form.display_name,
         grade: form.grade,
         section: form.section,
+        email: form.email,
       };
       const { data: upserted, error: upsertError, status: upsertStatus } = await supabase
         .from('profiles')
@@ -52,7 +54,7 @@ const ProfilePage = ({ user, onClose, onSaved }) => {
       // Verify by reading back (helps catch RLS/policy issues visually)
       const { data: verify, error: verifyError } = await supabase
         .from('profiles')
-        .select('display_name, grade, section')
+        .select('display_name, grade, section, email')
         .eq('id', user.id)
         .single();
       if (verifyError) throw verifyError;
