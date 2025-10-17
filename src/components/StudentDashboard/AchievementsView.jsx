@@ -53,6 +53,19 @@ const AchievementsView = ({ isCouncil }) => {
   const [lightbox, setLightbox] = useState({ open: false, images: [], index: 0, title: '', description: '' });
   const [openCard, setOpenCard] = useState({ open: false, achievement: null });
   const [openCardIndex, setOpenCardIndex] = useState(0);
+  const [editDialog, setEditDialog] = useState({ isOpen: false, achievement: null });
+  const [editForm, setEditForm] = useState({
+    title: '',
+    category: 'general',
+    content_type: 'achievements',
+    description: '',
+    student_name: '',
+    grade_section: '',
+    admin_no: ''
+  });
+  const [editFiles, setEditFiles] = useState([]);
+  const [editPreviews, setEditPreviews] = useState([]);
+  const [savingEdit, setSavingEdit] = useState(false);
 
   useEffect(() => {
     const fetchAchievements = async () => {
@@ -783,6 +796,30 @@ const AchievementsView = ({ isCouncil }) => {
                   className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity bg-red-500/20 hover:bg-red-500/40 text-red-400 hover:text-red-300 z-10"
                 >
                   <Trash2 className="w-4 h-4" />
+                </Button>
+              )}
+              {isCouncil && (
+                <Button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setEditDialog({ isOpen: true, achievement: ach });
+                    setEditForm({
+                      title: ach.title || '',
+                      category: ach.category || 'general',
+                      content_type: (ach.content_type || 'achievements'),
+                      description: ach.description || '',
+                      student_name: ach.student_name || '',
+                      grade_section: ach.grade_section || '',
+                      admin_no: ach.admin_no || ''
+                    });
+                    setEditFiles([]);
+                    setEditPreviews([]);
+                  }}
+                  variant="outline"
+                  size="sm"
+                  className="absolute top-2 left-2 opacity-0 group-hover:opacity-100 transition-opacity border-white/30 text-white hover:bg-white/10 z-10"
+                >
+                  Edit
                 </Button>
               )}
 
