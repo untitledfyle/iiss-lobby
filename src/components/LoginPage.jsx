@@ -34,30 +34,34 @@ const LoginPage = () => {
     }
   };
 
+  const isMobile = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(max-width: 640px)').matches;
+
   return (
     <div className="relative min-h-screen flex items-center justify-center p-4 bg-black overflow-hidden">
-      <Galaxy
-        transparent={true}
-        mouseInteraction={true}
-        glowIntensity={0.6}
-        twinkleIntensity={0.5}
-        saturation={0.1}
-        rotationSpeed={0.05}
-        starSpeed={0.5}
-        speed={1.0}
-      />
+      {!isMobile && (
+        <Galaxy
+          transparent={true}
+          mouseInteraction={true}
+          glowIntensity={0.6}
+          twinkleIntensity={0.5}
+          saturation={0.1}
+          rotationSpeed={0.05}
+          starSpeed={0.5}
+          speed={1.0}
+        />
+      )}
 
       <motion.div
-        initial={{ opacity: 0, y: 50 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.8 }}
+        initial={isMobile ? false : { opacity: 0, y: 50 }}
+        animate={isMobile ? false : { opacity: 1, y: 0 }}
+        transition={isMobile ? undefined : { duration: 0.8 }}
         className="relative z-10 w-full max-w-md"
       >
         <div className="glass-effect rounded-3xl p-8 shadow-2xl">
           <motion.div
-            initial={{ scale: 0 }}
-            animate={{ scale: 1 }}
-            transition={{ delay: 0.2, type: "spring", stiffness: 200 }}
+            initial={isMobile ? false : { scale: 0 }}
+            animate={isMobile ? false : { scale: 1 }}
+            transition={isMobile ? undefined : { delay: 0.2, type: "spring", stiffness: 200 }}
             className="text-center mb-8"
           >
             <div className="w-20 h-20 bg-gradient-to-r from-blue-500 to-purple-600 rounded-full flex items-center justify-center mx-auto mb-4 pulse-glow">
@@ -68,28 +72,28 @@ const LoginPage = () => {
           </motion.div>
 
           <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.4 }}
+            initial={isMobile ? false : { opacity: 0 }}
+            animate={isMobile ? false : { opacity: 1 }}
+            transition={isMobile ? undefined : { delay: 0.4 }}
             className="space-y-6 mb-8"
           >
             <div className="grid grid-cols-3 gap-4">
               <motion.div
-                whileHover={{ scale: 1.05 }}
+                whileHover={isMobile ? undefined : { scale: 1.05 }}
                 className="glass-effect rounded-xl p-4 text-center"
               >
                 <Users className="w-6 h-6 text-blue-400 mx-auto mb-2" />
                 <p className="text-xs text-white/70">Teachers</p>
               </motion.div>
               <motion.div
-                whileHover={{ scale: 1.05 }}
+                whileHover={isMobile ? undefined : { scale: 1.05 }}
                 className="glass-effect rounded-xl p-4 text-center"
               >
                 <BookOpen className="w-6 h-6 text-purple-400 mx-auto mb-2" />
                 <p className="text-xs text-white/70">Students</p>
               </motion.div>
               <motion.div
-                whileHover={{ scale: 1.05 }}
+                whileHover={isMobile ? undefined : { scale: 1.05 }}
                 className="glass-effect rounded-xl p-4 text-center"
               >
                 <Trophy className="w-6 h-6 text-yellow-400 mx-auto mb-2" />
@@ -99,9 +103,9 @@ const LoginPage = () => {
           </motion.div>
 
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.6 }}
+            initial={isMobile ? false : { opacity: 0, y: 20 }}
+            animate={isMobile ? false : { opacity: 1, y: 0 }}
+            transition={isMobile ? undefined : { delay: 0.6 }}
           >
             <Button
               onClick={handleGoogleLogin}
@@ -109,11 +113,15 @@ const LoginPage = () => {
               className="w-full bg-white text-gray-800 hover:bg-gray-100 font-semibold py-3 rounded-xl transition-all duration-300 transform hover:scale-105"
             >
               {isLoading ? (
-                <motion.div
-                  animate={{ rotate: 360 }}
-                  transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
-                  className="w-5 h-5 border-2 border-gray-600 border-t-transparent rounded-full mr-2"
-                />
+                isMobile ? (
+                  <div className="w-5 h-5 border-2 border-gray-600 border-t-transparent rounded-full mr-2" />
+                ) : (
+                  <motion.div
+                    animate={{ rotate: 360 }}
+                    transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
+                    className="w-5 h-5 border-2 border-gray-600 border-t-transparent rounded-full mr-2"
+                  />
+                )
               ) : (
                 <img
                   src="https://developers.google.com/identity/images/g-logo.png"
