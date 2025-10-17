@@ -444,28 +444,28 @@ const handleDeletePoll = async (pollId) => {
       title: 'Active Competitions',
       value: competitions.length,
       icon: Trophy,
-      color: '',
+      color: 'from-yellow-400 to-orange-500',
       targetTab: 'competitions'
     },
     {
       title: 'Active Polls',
       value: polls.length,
       icon: BarChart3,
-      color: '',
+      color: 'from-blue-400 to-purple-500',
       targetTab: 'polls'
     },
     {
       title: 'Total Registrations',
       value: totalRegistrations,
       icon: Users,
-      color: '',
+      color: 'from-green-400 to-teal-500',
       targetTab: 'competitions'
     },
     {
       title: 'Council Member',
       value: user.name.split(' ')[0],
       icon: ShieldCheck,
-      color: ''
+      color: 'from-pink-400 to-red-500'
     }
   ];
 
@@ -606,16 +606,14 @@ const handleDeletePoll = async (pollId) => {
       <div className="flex flex-wrap gap-4 mb-8">
         <Button
           onClick={() => setShowCreateComp(true)}
-          variant="outline"
-          className="border-white/30 text-white hover:bg-white/10 font-semibold px-6 py-3 rounded-lg transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_8px_20px_rgba(255,255,255,0.08)] focus:ring-2 focus:ring-white/30"
+          className="bg-gradient-to-r from-yellow-400 to-orange-500 hover:from-yellow-500 hover:to-orange-600 text-white font-semibold px-6 py-3 rounded-xl"
         >
           <Plus className="w-5 h-5 mr-2" />
           Create Competition
         </Button>
         <Button
           onClick={() => setShowCreatePoll(true)}
-          variant="outline"
-          className="border-white/30 text-white hover:bg-white/10 font-semibold px-6 py-3 rounded-lg transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_8px_20px_rgba(255,255,255,0.08)] focus:ring-2 focus:ring-white/30"
+          className="bg-gradient-to-r from-blue-400 to-purple-500 hover:from-blue-500 hover:to-purple-600 text-white font-semibold px-6 py-3 rounded-xl"
         >
           <Plus className="w-5 h-5 mr-2" />
           Create Poll
@@ -669,26 +667,32 @@ const handleDeletePoll = async (pollId) => {
                     key={comp.id}
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
-                    whileHover={{ scale: 1.015 }}
-                    className="rounded-2xl p-6 w-full bg-white/5 border border-white/15 transition-colors duration-300 group hover:bg-white hover:text-black hover:border-black"
+                    whileHover={{ scale: 1.02 }}
+                    className="glass-effect rounded-2xl p-6 card-hover w-full"
                   >
                     <div className="flex items-start justify-between mb-4">
                       <div className="flex items-center space-x-3">
-                        <div className={`w-12 h-12 bg-white/10 border border-white/15 rounded-xl flex items-center justify-center`}>
-                          <Trophy className="w-6 h-6 text-white group-hover:text-black" />
+                        <div className={`w-12 h-12 bg-gradient-to-r ${
+                          comp.category === 'academic' ? 'from-blue-400 to-blue-600' :
+                          comp.category === 'sports' ? 'from-green-400 to-green-600' :
+                          comp.category === 'arts' ? 'from-purple-400 to-purple-600' :
+                          comp.category === 'technology' ? 'from-orange-400 to-orange-600' :
+                          'from-gray-400 to-gray-600'
+                        } rounded-xl flex items-center justify-center`}>
+                          <Trophy className="w-6 h-6 text-white" />
                         </div>
                         <div>
-                          <h3 className="text-xl font-bold text-white group-hover:text-black">{comp.title}</h3>
-                          <span className="inline-block bg-white/10 border border-white/20 text-white/80 px-2 py-1 rounded-full text-xs capitalize group-hover:bg-black group-hover:text-white group-hover:border-black">
+                          <h3 className="text-xl font-bold text-white">{comp.title}</h3>
+                          <span className="inline-block bg-white/10 border border-white/20 text-white/80 px-2 py-1 rounded-full text-xs capitalize">
                             {comp.category}
                           </span>
                         </div>
                       </div>
                     </div>
 
-                    <p className="text-white/80 mb-4 line-clamp-3 group-hover:text-black">{comp.description}</p>
+                    <p className="text-white/80 mb-4 line-clamp-3">{comp.description}</p>
 
-                    <div className="flex items-center space-x-4 text-white/60 group-hover:text-black text-sm mb-6">
+                    <div className="flex items-center space-x-4 text-white/60 text-sm mb-6">
                       <div className="flex items-center space-x-1">
                         <Calendar className="w-4 h-4" />
                         <span>Due: {new Date(comp.deadline).toLocaleDateString()}</span>
@@ -697,7 +701,7 @@ const handleDeletePoll = async (pollId) => {
                         <Users className="w-4 h-4" />
                         <span>{comp.registrations?.length || 0} registered</span>
                       </div>
-                      <span className="bg-white/10 border border-white/20 text-white/70 px-2 py-1 rounded-full text-xs group-hover:bg-black group-hover:text-white group-hover:border-black">
+                      <span className="bg-white/10 border border-white/20 text-white/70 px-2 py-1 rounded-full text-xs">
                         Grades {comp.grade_range?.min || 1}-{comp.grade_range?.max || 12}
                       </span>
                     </div>
@@ -718,7 +722,7 @@ const handleDeletePoll = async (pollId) => {
                       <Button
                         onClick={() => setSelectedCompetition(comp)}
                         variant="outline"
-                        className="border-white/30 bg-black/80 text-white hover:bg-black rounded-lg transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_8px_20px_rgba(0,0,0,0.15)] focus:ring-2 focus:ring-white/30 group-hover:bg-black group-hover:text-white group-hover:border-black"
+                        className="border-white/30 text-white hover:bg-white/10 rounded-xl transition-all duration-300"
                       >
                         <Eye className="w-4 h-4" />
                       </Button>
@@ -738,7 +742,7 @@ const handleDeletePoll = async (pollId) => {
                           setShowEditComp(true);
                         }}
                         variant="outline"
-                        className="border-white/30 bg-black/80 text-white hover:bg-black rounded-lg transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_8px_20px_rgba(0,0,0,0.15)] focus:ring-2 focus:ring-white/30 group-hover:bg-black group-hover:text-white group-hover:border-black"
+                        className="border-white/30 text-white hover:bg-white/10 rounded-xl transition-all duration-300"
                       >
                         Edit
                       </Button>

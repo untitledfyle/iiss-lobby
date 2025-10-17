@@ -16,18 +16,18 @@ const TargetCursor = ({ targetSelector = '.cursor-target', spinDuration = 2, hid
     []
   );
 
-  // Disable only when there is no fine pointer (supports hybrid devices)
+  // Disable cursor animation on mobile/touch devices (original behavior)
   const isMobile = useMemo(() => {
     if (typeof window === 'undefined') return false;
-    const hasFinePointer = window.matchMedia && window.matchMedia('(pointer: fine)').matches;
-    return !hasFinePointer;
+    const hasCoarsePointer = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+    const hasTouchStart = 'ontouchstart' in window;
+    const hasMaxTouchPoints = typeof navigator !== 'undefined' && navigator.maxTouchPoints > 0;
+    return Boolean(hasCoarsePointer || hasTouchStart || hasMaxTouchPoints);
   }, []);
 
   if (isMobile) {
     return null;
   }
-
-  const rafScheduled = useRef(false);
 
   const moveCursor = useCallback((x, y) => {
     if (!cursorRef.current) return;
@@ -37,40 +37,6 @@ const TargetCursor = ({ targetSelector = '.cursor-target', spinDuration = 2, hid
       duration: 0.1,
       ease: 'power3.out'
     });
-
-    if (!rafScheduled.current) {
-      rafScheduled.current = true;
-      requestAnimationFrame(() => {
-        try {
-          const el = document.elementFromPoint(x, y);
-          let current = el;
-          let bg = null;
-          while (current && current !== document.documentElement) {
-            const cs = window.getComputedStyle(current);
-            const c = cs.backgroundColor;
-            if (c && c !== 'transparent' && !/rgba\([^,]+,[^,]+,[^,]+,\s*0\)/i.test(c)) { bg = c; break; }
-            current = current.parentElement;
-          }
-          if (!bg) bg = window.getComputedStyle(document.body).backgroundColor || 'rgb(0,0,0)';
-          const m = bg.match(/rgba?\((\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i);
-          let isLight = false;
-          if (m) {
-            const r = parseInt(m[1], 10) / 255;
-            const g = parseInt(m[2], 10) / 255;
-            const b = parseInt(m[3], 10) / 255;
-            const f = v => (v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4));
-            const L = 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
-            isLight = L > 0.6; // bias toward switching to black on near-white
-          }
-          const wrapper = cursorRef.current;
-          if (wrapper) {
-            wrapper.classList.toggle('on-light', !!isLight);
-            wrapper.classList.toggle('on-dark', !isLight);
-          }
-        } catch {}
-        rafScheduled.current = false;
-      });
-    }
   }, []);
 
   useEffect(() => {
