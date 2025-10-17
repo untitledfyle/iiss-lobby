@@ -52,6 +52,7 @@ const AchievementsView = ({ isCouncil }) => {
   const [selectedTab, setSelectedTab] = useState('achievements');
   const [lightbox, setLightbox] = useState({ open: false, images: [], index: 0, title: '', description: '' });
   const [openCard, setOpenCard] = useState({ open: false, achievement: null });
+  const [openCardIndex, setOpenCardIndex] = useState(0);
 
   useEffect(() => {
     const fetchAchievements = async () => {
@@ -83,6 +84,52 @@ const AchievementsView = ({ isCouncil }) => {
     };
     fetchAchievements();
   }, []);
+
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if (lightbox.open) {
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          setLightbox({ open: false, images: [], index: 0, title: '', description: '' });
+        } else if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          if (lightbox.images?.length > 0) {
+            setLightbox((lb) => ({
+              ...lb,
+              index: (lb.index - 1 + lb.images.length) % lb.images.length
+            }));
+          }
+        } else if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          if (lightbox.images?.length > 0) {
+            setLightbox((lb) => ({
+              ...lb,
+              index: (lb.index + 1) % lb.images.length
+            }));
+          }
+        }
+      } else if (openCard.open) {
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          setOpenCard({ open: false, achievement: null });
+        } else if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          const imgs = openCard.achievement?.images || [];
+          if (imgs.length > 0) {
+            setOpenCardIndex((i) => (i - 1 + imgs.length) % imgs.length);
+          }
+        } else if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          const imgs = openCard.achievement?.images || [];
+          if (imgs.length > 0) {
+            setOpenCardIndex((i) => (i + 1) % imgs.length);
+          }
+        }
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [lightbox.open, openCard.open, openCard.achievement]);
 
   const handleImageChange = (e) => {
     const files = Array.from(e.target.files);
@@ -726,7 +773,7 @@ const AchievementsView = ({ isCouncil }) => {
             <div
               key={ach.id}
               className="break-inside-avoid mb-6 glass-effect rounded-2xl p-4 flex flex-col relative group cursor-pointer"
-              onClick={() => setOpenCard({ open: true, achievement: ach })}
+              onClick={() => { setOpenCard({ open: true, achievement: ach }); setOpenCardIndex(0); }}
             >
               {isCouncil && (
                 <Button
@@ -795,7 +842,37 @@ const AchievementsView = ({ isCouncil }) => {
               </button>
             </div>
             <div className="p-4 space-y-4 overflow-y-auto max-h-[80vh]">
-              {renderImages(openCard.achievement)}
+              {/* Single-image viewer with navigation */}
+              {Array.isArray(openCard.achievement.images) && openCard.achievement.images.length > 0 && (
+                <div className="relative">
+                  <img
+                    src={openCard.achievement.images[openCardIndex]?.url}
+                    alt={openCard.achievement.images[openCardIndex]?.alt || 'Image'}
+                    className="w-full max-h-[60vh] object-contain rounded-xl"
+                  />
+                  {openCard.achievement.images.length > 1 && (
+                    <>
+                      <button
+                        className="absolute left-2 top-1/2 -translate-y-1/2 bg-black/50 hover:bg-black/70 text-white p-2 rounded"
+                        onClick={() => setOpenCardIndex((i) => (i - 1 + openCard.achievement.images.length) % openCard.achievement.images.length)}
+                        aria-label="Previous image"
+                      >
+                        <ChevronLeft className="w-5 h-5" />
+                      </button>
+                      <button
+                        className="absolute right-2 top-1/2 -translate-y-1/2 bg-black/50 hover:bg-black/70 text-white p-2 rounded"
+                        onClick={() => setOpenCardIndex((i) => (i + 1) % openCard.achievement.images.length)}
+                        aria-label="Next image"
+                      >
+                        <ChevronRight className="w-5 h-5" />
+                      </button>
+                      <div className="mt-2 text-center text-white/60 text-xs">
+                        Image {openCardIndex + 1} of {openCard.achievement.images.length}
+                      </div>
+                    </>
+                  )}
+                </div>
+              )}
               {openCard.achievement.description && (
                 <div className="text-white/90 whitespace-pre-wrap">
                   {openCard.achievement.description}
