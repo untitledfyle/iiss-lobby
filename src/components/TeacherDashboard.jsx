@@ -182,28 +182,28 @@ const TeacherDashboard = ({ user }) => {
       title: 'Active Competitions',
       value: competitions.length,
       icon: Trophy,
-      color: 'from-yellow-400 to-orange-500',
+      color: '',
       targetTab: 'competitions'
     },
     {
       title: 'Active Polls',
       value: polls.length,
       icon: BarChart3,
-      color: 'from-blue-400 to-purple-500',
+      color: '',
       targetTab: 'polls'
     },
     {
       title: 'Total Registrations',
       value: totalRegistrations,
       icon: Users,
-      color: 'from-green-400 to-teal-500',
+      color: '',
       targetTab: 'competitions'
     },
     {
       title: 'Total Votes (Polls)',
       value: totalVotesInPolls,
       icon: Vote,
-      color: 'from-pink-400 to-red-500',
+      color: '',
       targetTab: 'polls'
     }
   ];
@@ -343,14 +343,16 @@ const TeacherDashboard = ({ user }) => {
       <div className="flex flex-wrap gap-4 mb-8">
         <Button
           onClick={() => setShowCreateComp(true)}
-          className="bg-gradient-to-r from-yellow-400 to-orange-500 hover:from-yellow-500 hover:to-orange-600 text-white font-semibold px-4 py-2 sm:px-6 sm:py-3 rounded-xl text-sm sm:text-base"
+          variant="outline"
+          className="border-white/30 text-white hover:bg-white/10 font-semibold px-4 py-2 sm:px-6 sm:py-3 rounded-full text-sm sm:text-base transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_8px_20px_rgba(255,255,255,0.08)] focus:ring-2 focus:ring-white/30"
         >
           <Plus className="w-4 h-4 sm:w-5 sm:h-5 mr-2" />
           Create Competition
         </Button>
         <Button
           onClick={() => setShowCreatePoll(true)}
-          className="bg-gradient-to-r from-blue-400 to-purple-500 hover:from-blue-500 hover:to-purple-600 text-white font-semibold px-4 py-2 sm:px-6 sm:py-3 rounded-xl text-sm sm:text-base"
+          variant="outline"
+          className="border-white/30 text-white hover:bg-white/10 font-semibold px-4 py-2 sm:px-6 sm:py-3 rounded-full text-sm sm:text-base transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_8px_20px_rgba(255,255,255,0.08)] focus:ring-2 focus:ring-white/30"
         >
           <Plus className="w-4 h-4 sm:w-5 sm:h-5 mr-2" />
           Create Poll
@@ -452,7 +454,7 @@ const TeacherDashboard = ({ user }) => {
                           size="sm"
                           variant="outline"
                           onClick={() => setSelectedCompetition(comp)}
-                          className="glass-effect border-gray-300 text-gray-900 hover:bg-gray-200 text-xs px-2 py-1"
+                          className="border-white/30 text-white hover:bg-white/10 text-xs px-3 py-1.5 rounded-full transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_8px_20px_rgba(255,255,255,0.08)] focus:ring-2 focus:ring-white/30"
                         >
                           <Eye className="w-3 h-3 sm:w-4 sm:h-4 mr-1" />
                           View
@@ -461,7 +463,7 @@ const TeacherDashboard = ({ user }) => {
                           size="sm"
                           variant="destructive"
                           onClick={() => handleDeleteCompetition(comp.id)}
-                          className="text-xs px-2 py-1"
+                          className="text-xs px-3 py-1.5 rounded-full transition-all duration-300 hover:-translate-y-0.5"
                         >
                           Delete
                         </Button>

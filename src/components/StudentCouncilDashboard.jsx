@@ -444,43 +444,30 @@ const handleDeletePoll = async (pollId) => {
       title: 'Active Competitions',
       value: competitions.length,
       icon: Trophy,
-      color: 'from-yellow-400 to-orange-500',
+      color: '',
       targetTab: 'competitions'
     },
     {
       title: 'Active Polls',
       value: polls.length,
       icon: BarChart3,
-      color: 'from-blue-400 to-purple-500',
+      color: '',
       targetTab: 'polls'
     },
     {
       title: 'Total Registrations',
       value: totalRegistrations,
       icon: Users,
-      color: 'from-green-400 to-teal-500',
+      color: '',
       targetTab: 'competitions'
     },
     {
       title: 'Council Member',
       value: user.name.split(' ')[0],
       icon: ShieldCheck,
-      color: 'from-pink-400 to-red-500'
+      color: ''
     }
   ];
-
-  const handleDeleteForumPost = async (postId) => {
-    const { error } = await supabase
-      .from('forum_posts')
-      .delete()
-      .eq('id', postId);
-    if (error) {
-      toast({ title: "Error deleting post", description: error.message, variant: "destructive" });
-    } else {
-      setForumPosts(forumPosts.filter(p => p.id !== postId));
-      toast({ title: "Post Deleted!" });
-    }
-  };
 
   const handleLikeForumPost = async (postId) => {
     const postToUpdate = forumPosts.find(p => p.id === postId);
@@ -601,7 +588,7 @@ const handleDeletePoll = async (pollId) => {
                 <p className="text-2xl font-bold text-white">{stat.value}</p>
               </div>
               <div
-                className={`w-12 h-12 rounded-xl bg-gradient-to-r ${stat.color} flex items-center justify-center`}
+                className={`w-12 h-12 rounded-xl bg-white/10 border border-white/15 flex items-center justify-center`}
                 onClick={(e) => {
                   e.stopPropagation();
                   stat.targetTab && setActiveTab(stat.targetTab);
@@ -619,14 +606,16 @@ const handleDeletePoll = async (pollId) => {
       <div className="flex flex-wrap gap-4 mb-8">
         <Button
           onClick={() => setShowCreateComp(true)}
-          className="bg-gradient-to-r from-yellow-400 to-orange-500 hover:from-yellow-500 hover:to-orange-600 text-white font-semibold px-6 py-3 rounded-xl"
+          variant="outline"
+          className="border-white/30 text-white hover:bg-white/10 font-semibold px-6 py-3 rounded-full transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_8px_20px_rgba(255,255,255,0.08)] focus:ring-2 focus:ring-white/30"
         >
           <Plus className="w-5 h-5 mr-2" />
           Create Competition
         </Button>
         <Button
           onClick={() => setShowCreatePoll(true)}
-          className="bg-gradient-to-r from-blue-400 to-purple-500 hover:from-blue-500 hover:to-purple-600 text-white font-semibold px-6 py-3 rounded-xl"
+          variant="outline"
+          className="border-white/30 text-white hover:bg-white/10 font-semibold px-6 py-3 rounded-full transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_8px_20px_rgba(255,255,255,0.08)] focus:ring-2 focus:ring-white/30"
         >
           <Plus className="w-5 h-5 mr-2" />
           Create Poll
@@ -685,18 +674,12 @@ const handleDeletePoll = async (pollId) => {
                   >
                     <div className="flex items-start justify-between mb-4">
                       <div className="flex items-center space-x-3">
-                        <div className={`w-12 h-12 bg-gradient-to-r ${
-                          comp.category === 'academic' ? 'from-blue-400 to-blue-600' :
-                          comp.category === 'sports' ? 'from-green-400 to-green-600' :
-                          comp.category === 'arts' ? 'from-purple-400 to-purple-600' :
-                          comp.category === 'technology' ? 'from-orange-400 to-orange-600' :
-                          'from-gray-400 to-gray-600'
-                        } rounded-xl flex items-center justify-center`}>
+                        <div className={`w-12 h-12 bg-white/10 border border-white/15 rounded-xl flex items-center justify-center`}>
                           <Trophy className="w-6 h-6 text-white" />
                         </div>
                         <div>
                           <h3 className="text-xl font-bold text-white">{comp.title}</h3>
-                          <span className="inline-block bg-white/20 text-white/80 px-2 py-1 rounded-full text-xs capitalize">
+                          <span className="inline-block bg-white/10 border border-white/20 text-white/80 px-2 py-1 rounded-full text-xs capitalize">
                             {comp.category}
                           </span>
                         </div>
@@ -715,7 +698,7 @@ const handleDeletePoll = async (pollId) => {
                         <span>{comp.registrations?.length || 0} registered</span>
                       </div>
                       <div className="flex items-center space-x-1">
-                        <span className="bg-blue-500/20 text-blue-300 px-2 py-1 rounded-full text-xs">
+                        <span className="bg-white/10 border border-white/20 text-white/70 px-2 py-1 rounded-full text-xs">
                           Grades {comp.grade_range?.min || 1}-{comp.grade_range?.max || 12}
                         </span>
                       </div>
@@ -725,10 +708,10 @@ const handleDeletePoll = async (pollId) => {
                       <Button
                         onClick={() => handleRegisterForCompetition(comp.id)}
                         disabled={new Date(comp.deadline) < new Date()}
-                        className={`flex-1 font-semibold py-2 rounded-xl transition-all ${
+                        className={`flex-1 font-semibold py-2 rounded-full transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_8px_20px_rgba(255,255,255,0.08)] focus:ring-2 focus:ring-white/30 ${
                           new Date(comp.deadline) < new Date()
-                            ? 'bg-gray-500 cursor-not-allowed text-white'
-                            : 'bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white'
+                            ? 'bg-gray-600/40 cursor-not-allowed text-white/60 border border-white/15'
+                            : 'bg-white text-black hover:bg-white/90'
                         }`}
                       >
                         {new Date(comp.deadline) < new Date() ? 'Expired' : 'Register'}
@@ -737,7 +720,7 @@ const handleDeletePoll = async (pollId) => {
                       <Button
                         onClick={() => setSelectedCompetition(comp)}
                         variant="outline"
-                        className="glass-effect border-white/30 text-white hover:bg-white/20"
+                        className="border-white/30 text-white hover:bg-white/10 rounded-full transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_8px_20px_rgba(255,255,255,0.08)] focus:ring-2 focus:ring-white/30"
                       >
                         <Eye className="w-4 h-4" />
                       </Button>
@@ -757,7 +740,7 @@ const handleDeletePoll = async (pollId) => {
                           setShowEditComp(true);
                         }}
                         variant="outline"
-                        className="glass-effect border-white/30 text-white hover:bg-white/20"
+                        className="border-white/30 text-white hover:bg-white/10 rounded-full transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_8px_20px_rgba(255,255,255,0.08)] focus:ring-2 focus:ring-white/30"
                       >
                         Edit
                       </Button>
