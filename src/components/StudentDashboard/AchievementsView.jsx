@@ -41,13 +41,15 @@ const AchievementsView = ({ isCouncil }) => {
     layout_type: 'grid',
     student_name: '',
     grade_section: '',
-    admin_no: '' 
+    admin_no: '',
+    content_type: 'achievements'
   });
   const [previews, setPreviews] = useState([]);
   const [loading, setLoading] = useState(false);
   const [fetching, setFetching] = useState(true);
   const [deleteDialog, setDeleteDialog] = useState({ isOpen: false, achievement: null });
   const [carouselIndex, setCarouselIndex] = useState({});
+  const [selectedTab, setSelectedTab] = useState('achievements');
 
   useEffect(() => {
     const fetchAchievements = async () => {
@@ -224,7 +226,8 @@ const AchievementsView = ({ isCouncil }) => {
         layout_type: form.layout_type,
         student_name: form.student_name,
         grade_section: form.grade_section,
-        admin_no: form.admin_no
+        admin_no: form.admin_no,
+        content_type: form.content_type || 'achievements'
       };
 
       const { data: insertData, error: insertError } = await supabase
@@ -245,7 +248,8 @@ const AchievementsView = ({ isCouncil }) => {
         layout_type: 'grid',
         student_name: '',
         grade_section: '',
-        admin_no: '' 
+        admin_no: '',
+        content_type: 'achievements'
       });
       setPreviews([]);
       setShowForm(false);
@@ -449,6 +453,22 @@ const AchievementsView = ({ isCouncil }) => {
         )}
       </div>
 
+      <div className="flex items-center gap-2 mb-4">
+        {[
+          { key: 'achievements', label: 'Achievements' },
+          { key: 'photos', label: 'Photos' },
+          { key: 'events', label: 'Events' }
+        ].map(t => (
+          <button
+            key={t.key}
+            onClick={() => setSelectedTab(t.key)}
+            className={`px-3 py-1.5 rounded-lg text-sm transition-colors ${selectedTab === t.key ? 'bg-white/20 text-white' : 'bg-white/10 text-white/70 hover:bg-white/20'}`}
+          >
+            {t.label}
+          </button>
+        ))}
+      </div>
+
       {showForm && (
         <form onSubmit={handleSubmit} className="glass-effect rounded-2xl p-6 space-y-4 mb-6">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -474,6 +494,19 @@ const AchievementsView = ({ isCouncil }) => {
                   <SelectItem value="sports">Sports</SelectItem>
                   <SelectItem value="arts">Arts</SelectItem>
                   <SelectItem value="technology">Technology</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <label className="block text-white/80 text-sm font-medium mb-2">Type</label>
+              <Select value={form.content_type} onValueChange={(value) => setForm({ ...form, content_type: value })}>
+                <SelectTrigger className="bg-white/10 border-white/20 text-white">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="achievements">Achievements</SelectItem>
+                  <SelectItem value="photos">Photos</SelectItem>
+                  <SelectItem value="events">Events</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -619,7 +652,8 @@ const AchievementsView = ({ isCouncil }) => {
                   layout_type: 'grid',
                   student_name: '',
                   grade_section: '',
-                  admin_no: ''
+                  admin_no: '',
+                  content_type: 'achievements'
                 });
                 setPreviews([]);
               }}
@@ -651,7 +685,15 @@ const AchievementsView = ({ isCouncil }) => {
         </div>
       ) : (
         <div className="columns-1 sm:columns-2 md:columns-3 gap-6">
-          {achievements.map((ach) => (
+          {achievements
+            .filter((a) => {
+              const t = (a.content_type || 'achievements').toLowerCase();
+              if (selectedTab === 'achievements') return t === 'achievements';
+              if (selectedTab === 'photos') return t === 'photos';
+              if (selectedTab === 'events') return t === 'events';
+              return true;
+            })
+            .map((ach) => (
             <div key={ach.id} className="break-inside-avoid mb-6 glass-effect rounded-2xl p-4 flex flex-col relative group">
               {isCouncil && (
                 <Button
@@ -667,9 +709,14 @@ const AchievementsView = ({ isCouncil }) => {
               {renderImages(ach)}
 
               <div className="mt-3">
-                {ach.title && (
-                  <h3 className="text-white font-semibold mb-1">{ach.title}</h3>
-                )}
+                <div className="flex items-center justify-between mb-1">
+                  {ach.title && (
+                    <h3 className="text-white font-semibold">{ach.title}</h3>
+                  )}
+                  <span className="text-xs px-2 py-0.5 rounded-full bg-white/10 border border-white/15 text-white/70 capitalize">
+                    {(ach.content_type || 'achievements')}
+                  </span>
+                </div>
                 <p className="text-white/80 text-center mb-2">{ach.description}</p>
                 <div className="text-white/80 text-xs mb-2 flex flex-wrap gap-3 justify-center">
                   <span><strong className="text-white/70">Name:</strong> {ach.student_name || '-'}</span>
