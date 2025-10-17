@@ -785,13 +785,7 @@ const AchievementsView = ({ isCouncil }) => {
             .map((ach) => (
             <div
               key={ach.id}
-              className="break-inside-avoid mb-6 glass-effect rounded-2xl p-4 flex flex-col relative group cursor-pointer"
-              onClick={(e) => {
-                const t = e.target;
-                if (t && typeof t.closest === 'function' && t.closest('[data-action-bar="true"]')) return;
-                setOpenCard({ open: true, achievement: ach });
-                setOpenCardIndex(0);
-              }}
+              className="break-inside-avoid mb-6 glass-effect rounded-2xl p-4 flex flex-col relative group"
             >
               {isCouncil && (
                 <div
@@ -834,31 +828,36 @@ const AchievementsView = ({ isCouncil }) => {
                 </div>
               )}
 
-              {renderImages(ach)}
+              <div
+                className="cursor-pointer"
+                onClick={() => { setOpenCard({ open: true, achievement: ach }); setOpenCardIndex(0); }}
+              >
+                {renderImages(ach)}
 
-              <div className="mt-3">
-                <div className="flex items-center justify-between mb-1">
-                  {ach.title && (
-                    <h3 className="text-white font-semibold">{ach.title}</h3>
-                  )}
-                  <span className="text-xs px-2 py-0.5 rounded-full bg-white/10 border border-white/15 text-white/70 capitalize">
-                    {(ach.content_type || 'achievements')}
-                  </span>
-                </div>
-                <p className="text-white/80 text-center mb-2">{ach.description}</p>
-                <div className="text-white/80 text-xs mb-2 flex flex-wrap gap-3 justify-center">
-                  <span><strong className="text-white/70">Name:</strong> {ach.student_name || '-'}</span>
-                  <span><strong className="text-white/70">Grade Section:</strong> {ach.grade_section || '-'}</span>
-                  <span><strong className="text-white/70">Admin No.:</strong> {ach.admin_no || '-'}</span>
-                </div>
-                <div className="flex items-center justify-between text-white/50 text-xs">
-                  <div className="flex items-center">
-                    <Calendar className="w-3 h-3 mr-1" />
-                    {formatDate(ach.created_at)}
+                <div className="mt-3">
+                  <div className="flex items-center justify-between mb-1">
+                    {ach.title && (
+                      <h3 className="text-white font-semibold">{ach.title}</h3>
+                    )}
+                    <span className="text-xs px-2 py-0.5 rounded-full bg-white/10 border border-white/15 text-white/70 capitalize">
+                      {(ach.content_type || 'achievements')}
+                    </span>
                   </div>
-                  <div className="flex items-center">
-                    <Layout className="w-3 h-3 mr-1" />
-                    {ach.layout_type || 'grid'}
+                  <p className="text-white/80 text-center mb-2">{ach.description}</p>
+                  <div className="text-white/80 text-xs mb-2 flex flex-wrap gap-3 justify-center">
+                    <span><strong className="text-white/70">Name:</strong> {ach.student_name || '-'}</span>
+                    <span><strong className="text-white/70">Grade Section:</strong> {ach.grade_section || '-'}</span>
+                    <span><strong className="text-white/70">Admin No.:</strong> {ach.admin_no || '-'}</span>
+                  </div>
+                  <div className="flex items-center justify-between text-white/50 text-xs">
+                    <div className="flex items-center">
+                      <Calendar className="w-3 h-3 mr-1" />
+                      {formatDate(ach.created_at)}
+                    </div>
+                    <div className="flex items-center">
+                      <Layout className="w-3 h-3 mr-1" />
+                      {ach.layout_type || 'grid'}
+                    </div>
                   </div>
                 </div>
               </div>
@@ -885,9 +884,36 @@ const AchievementsView = ({ isCouncil }) => {
                   <h4 className="text-white font-semibold">{openCard.achievement.title}</h4>
                 )}
               </div>
-              <button className="text-white/80 hover:text-white" onClick={() => setOpenCard({ open: false, achievement: null })} aria-label="Close">
-                <X className="w-5 h-5" />
-              </button>
+              <div className="flex items-center gap-2">
+                {isCouncil && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => {
+                      setEditDialog({ isOpen: true, achievement: openCard.achievement });
+                      setEditForm({
+                        title: openCard.achievement.title || '',
+                        category: openCard.achievement.category || 'general',
+                        content_type: (openCard.achievement.content_type || 'achievements'),
+                        description: openCard.achievement.description || '',
+                        student_name: openCard.achievement.student_name || '',
+                        grade_section: openCard.achievement.grade_section || '',
+                        admin_no: openCard.achievement.admin_no || ''
+                      });
+                      setEditFiles([]);
+                      setEditPreviews([]);
+                      setOpenCard({ open: false, achievement: null });
+                    }}
+                    className="border-white/30 text-white hover:bg-white/10"
+                  >
+                    Edit
+                  </Button>
+                )}
+                <button className="text-white/80 hover:text-white" onClick={() => setOpenCard({ open: false, achievement: null })} aria-label="Close">
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
             </div>
             <div className="p-4 space-y-4 overflow-y-auto max-h-[80vh]">
               {/* Single-image viewer with navigation */}
