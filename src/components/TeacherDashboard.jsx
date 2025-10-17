@@ -435,18 +435,18 @@ const TeacherDashboard = ({ user }) => {
                 competitions.map((comp) => (
                   <motion.div
                     key={comp.id}
-                    whileHover={{ scale: 1.02 }}
-                    className="glass-effect rounded-xl p-3 sm:p-4 border border-white/10 bg-white/20 backdrop-blur-xl text-white shadow"
+                    whileHover={{ scale: 1.015 }}
+                    className="rounded-2xl p-4 sm:p-5 border border-white/15 bg-white/5 text-white transition-colors duration-300 group hover:bg-white hover:text-black hover:border-black"
                   >
                     <div className="flex justify-between items-start mb-2">
-                      <h3 className="font-semibold text-white text-sm sm:text-base drop-shadow">{comp.title}</h3>
-                      <span className="text-xs text-white/80 bg-white/10 px-2 py-1 rounded-full drop-shadow">
+                      <h3 className="font-semibold text-white group-hover:text-black text-sm sm:text-base">{comp.title}</h3>
+                      <span className="text-xs text-white/80 bg-white/10 px-2 py-1 rounded-full group-hover:bg-black group-hover:text-white group-hover:border-black border border-white/20">
                         {comp.registrations?.length || 0} registered
                       </span>
                     </div>
-                    <p className="text-white/80 text-xs sm:text-sm mb-3 line-clamp-2 drop-shadow">{comp.description}</p>
+                    <p className="text-white/80 group-hover:text-black text-xs sm:text-sm mb-3 line-clamp-2">{comp.description}</p>
                     <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
-                      <span className="text-xs text-white/60 drop-shadow">
+                      <span className="text-xs text-white/60 group-hover:text-black">
                         Due: {new Date(comp.deadline).toLocaleDateString()}
                       </span>
                       <div className="flex gap-2">
@@ -454,7 +454,7 @@ const TeacherDashboard = ({ user }) => {
                           size="sm"
                           variant="outline"
                           onClick={() => setSelectedCompetition(comp)}
-                          className="border-white/30 text-white hover:bg-white/10 text-xs px-3 py-1.5 rounded-full transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_8px_20px_rgba(255,255,255,0.08)] focus:ring-2 focus:ring-white/30"
+                          className="border-white/30 text-white hover:bg-white/10 text-xs px-3 py-1.5 rounded-lg transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_8px_20px_rgba(255,255,255,0.08)] focus:ring-2 focus:ring-white/30 group-hover:border-black group-hover:text-black"
                         >
                           <Eye className="w-3 h-3 sm:w-4 sm:h-4 mr-1" />
                           View
@@ -463,7 +463,7 @@ const TeacherDashboard = ({ user }) => {
                           size="sm"
                           variant="destructive"
                           onClick={() => handleDeleteCompetition(comp.id)}
-                          className="text-xs px-3 py-1.5 rounded-full transition-all duration-300 hover:-translate-y-0.5"
+                          className="text-xs px-3 py-1.5 rounded-lg transition-all duration-300 hover:-translate-y-0.5"
                         >
                           Delete
                         </Button>
