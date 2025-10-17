@@ -7,6 +7,7 @@
   pointer-events: none;
   z-index: 9999;
   transform-origin: center; 
+  mix-blend-mode: difference;
 }
 
 .target-cursor-dot {
@@ -33,3 +34,22 @@
 .corner-tr { top: 0; right: 0; border-left: none; border-bottom: none; }
 .corner-br { bottom: 0; right: 0; border-left: none; border-top: none; }
 .corner-bl { bottom: 0; left: 0; border-right: none; border-top: none; }
+
+/* Fallback explicit colors based on sampled luminance */
+.target-cursor-wrapper.on-light .target-cursor-dot {
+  background: #000;
+  mix-blend-mode: normal;
+}
+.target-cursor-wrapper.on-light .target-cursor-corner {
+  border-color: #000;
+  mix-blend-mode: normal;
+}
+
+.target-cursor-wrapper.on-dark .target-cursor-dot {
+  background: #fff;
+  mix-blend-mode: normal;
+}
+.target-cursor-wrapper.on-dark .target-cursor-corner {
+  border-color: #fff;
+  mix-blend-mode: normal;
+}
