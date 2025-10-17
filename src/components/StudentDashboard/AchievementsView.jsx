@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
-import { Plus, Image as ImageIcon, Loader2, Trash2, Edit, Calendar, Grid, Layout, ArrowUp, ArrowDown, X } from 'lucide-react';
+import { Plus, Image as ImageIcon, Loader2, Trash2, Edit, Calendar, Grid, Layout, ArrowUp, ArrowDown, X, ChevronLeft, ChevronRight } from 'lucide-react';
 import { supabase } from '@/lib/supabaseClient';
 import { toast } from '@/components/ui/use-toast';
 import {
@@ -50,6 +50,7 @@ const AchievementsView = ({ isCouncil }) => {
   const [deleteDialog, setDeleteDialog] = useState({ isOpen: false, achievement: null });
   const [carouselIndex, setCarouselIndex] = useState({});
   const [selectedTab, setSelectedTab] = useState('achievements');
+  const [lightbox, setLightbox] = useState({ open: false, images: [], index: 0, title: '' });
 
   useEffect(() => {
     const fetchAchievements = async () => {
@@ -347,6 +348,7 @@ const AchievementsView = ({ isCouncil }) => {
                 alt={images[idx]?.alt || `Image ${idx + 1}`}
                 className="w-full h-48 object-cover rounded-xl select-none"
                 draggable={false}
+                onClick={() => setLightbox({ open: true, images, index: idx, title: achievement.title || '' })}
                 onError={e => {
                   e.target.src = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgdmlld0JveD0iMCAwIDIwMCAyMDAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSIyMDAiIGhlaWdodD0iMjAwIiBmaWxsPSIjMzM0MTU1Ii8+CjxwYXRoIGQ9Ik0xMDAgNzBDMTE2LjU2OSA3MCAxMzAgODMuNDMxIDMwIDEwMEMxMzAgMTE2LjU2OSAxMTYuNTY5IDEzMCAxMDAgMTMwQzgzLjQzMSAxMzAgNzAgMTE2LjU2OSA3MCAxMEM3MCA4My40MzEgODMuNDMxIDcwIDEwMCA3MFoiIGZpbGw9IiM2QjcyODAiLz4KPC9zdmc+';
                 }}
@@ -406,7 +408,8 @@ const AchievementsView = ({ isCouncil }) => {
                 <img 
                   src={image.url} 
                   alt={image.alt || `Image ${index + 1}`}
-                  className="w-full rounded-lg"
+                  className="w-full rounded-lg cursor-zoom-in"
+                  onClick={() => setLightbox({ open: true, images, index, title: achievement.title || '' })}
                   onError={(e) => {
                     e.target.src = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgdmlld0JveD0iMCAwIDIwMCAyMDAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSIyMDAiIGhlaWdodD0iMjAwIiBmaWxsPSIjMzM0MTU1Ii8+CjxwYXRoIGQ9Ik0xMDAgNzBDMTE2LjU2OSA3MCAxMzAgODMuNDMxIDMwIDEwMEMxMzAgMTE2LjU2OSAxMTYuNTY5IDEzMCAxMDAgMTMwQzgzLjQzMSAxMzAgNzAgMTE2LjU2OSA3MCAxMEM3MCA4My40MzEgODMuNDMxIDcwIDEwMCA3MFoiIGZpbGw9IiM2QjcyODAiLz4KPC9zdmc+';
                   }}
@@ -421,7 +424,8 @@ const AchievementsView = ({ isCouncil }) => {
           <img 
             src={images[0].url} 
             alt={images[0].alt || "Achievement image"}
-            className="w-full h-48 object-cover rounded-xl"
+            className="w-full h-48 object-cover rounded-xl cursor-zoom-in"
+            onClick={() => setLightbox({ open: true, images, index: 0, title: achievement.title || '' })}
             onError={(e) => {
               e.target.src = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgdmlld0JveD0iMCAwIDIwMCAyMDAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSIyMDAiIGhlaWdodD0iMjAwIiBmaWxsPSIjMzM0MTU1Ii8+CjxwYXRoIGQ9Ik0xMDAgNzBDMTE2LjU2OSA3MCAxMzAgODMuNDMxIDMwIDEwMEMxMzAgMTE2LjU2OSAxMTYuNTY5IDEzMCAxMDAgMTMwQzgzLjQzMSAxMzAgNzAgMTE2LjU2OSA3MCAxMEM3MCA4My40MzEgODMuNDMxIDcwIDEwMCA3MFoiIGZpbGw9IiM2QjcyODAiLz4KPC9zdmc+';
             }}
@@ -436,7 +440,8 @@ const AchievementsView = ({ isCouncil }) => {
                 key={index}
                 src={image.url} 
                 alt={image.alt || `Image ${index + 1}`}
-                className="w-full h-24 object-cover rounded-lg"
+                className="w-full h-24 object-cover rounded-lg cursor-zoom-in"
+                onClick={() => setLightbox({ open: true, images, index, title: achievement.title || '' })}
                 onError={(e) => {
                   e.target.src = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgdmlld0JveD0iMCAwIDIwMCAyMDAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSIyMDAiIGhlaWdodD0iMjAwIiBmaWxsPSIjMzM0MTU1Ii8+CjxwYXRoIGQ9Ik0xMDAgNzBDMTE2LjU2OSA3MCAxMzAgODMuNDMxIDMwIDEwMEMxMzAgMTE2LjU2OSAxMTYuNTY5IDEzMCAxMDAgMTMwQzgzLjQzMSAxMzAgNzAgMTE2LjU2OSA3MCAxMEM3MCA4My40MzEgODMuNDMxIDcwIDEwMCA3MFoiIGZpbGw9IiM2QjcyODAiLz4KPC9zdmc+';
                 }}
@@ -735,6 +740,51 @@ const AchievementsView = ({ isCouncil }) => {
               </div>
             </div>
           ))}
+        </div>
+      )}
+
+      {lightbox.open && (
+        <div
+          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4"
+          onClick={() => setLightbox({ open: false, images: [], index: 0, title: '' })}
+        >
+          <div className="relative w-full max-w-5xl max-h-[85vh]" onClick={(e) => e.stopPropagation()}>
+            <button
+              className="absolute top-2 right-2 text-white/80 hover:text-white"
+              onClick={() => setLightbox({ open: false, images: [], index: 0, title: '' })}
+              aria-label="Close"
+            >
+              <X className="w-6 h-6" />
+            </button>
+            {lightbox.images.length > 1 && (
+              <>
+                <button
+                  className="absolute left-2 top-1/2 -translate-y-1/2 bg-black/50 hover:bg-black/70 text-white p-2 rounded"
+                  onClick={() => setLightbox((lb) => ({ ...lb, index: (lb.index - 1 + lb.images.length) % lb.images.length }))}
+                  aria-label="Previous image"
+                >
+                  <ChevronLeft className="w-6 h-6" />
+                </button>
+                <button
+                  className="absolute right-2 top-1/2 -translate-y-1/2 bg-black/50 hover:bg-black/70 text-white p-2 rounded"
+                  onClick={() => setLightbox((lb) => ({ ...lb, index: (lb.index + 1) % lb.images.length }))}
+                  aria-label="Next image"
+                >
+                  <ChevronRight className="w-6 h-6" />
+                </button>
+              </>
+            )}
+            <img
+              src={lightbox.images[lightbox.index]?.url}
+              alt={lightbox.images[lightbox.index]?.alt || lightbox.title || 'Image'}
+              className="w-full max-h-[85vh] object-contain rounded-xl shadow-2xl"
+            />
+            {lightbox.images.length > 1 && (
+              <div className="mt-2 text-center text-white/70 text-sm">
+                Image {lightbox.index + 1} of {lightbox.images.length}
+              </div>
+            )}
+          </div>
         </div>
       )}
 
