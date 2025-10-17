@@ -670,14 +670,14 @@ const handleDeletePoll = async (pollId) => {
         {activeTab === 'competitions' && (
           <div className="col-span-full">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 w-full">
-              {activeCompetitionsOnly.length === 0 ? (
+              {competitions.length === 0 ? (
                 <div className="col-span-full text-center py-12">
                   <Trophy className="w-16 h-16 text-white/30 mx-auto mb-4" />
                   <p className="text-white/60 text-lg">No competitions available</p>
                   <p className="text-white/40">Check back later for new competitions!</p>
                 </div>
               ) : (
-                activeCompetitionsOnly.map((comp) => (
+                competitions.map((comp) => (
                   <motion.div
                     key={comp.id}
                     initial={{ opacity: 0, y: 20 }}
