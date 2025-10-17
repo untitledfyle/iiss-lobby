@@ -6,7 +6,7 @@ const StudentTabs = ({ activeTab, setActiveTab }) => {
     { id: 'competitions', label: 'Competitions', icon: Trophy },
     { id: 'polls', label: 'Polls', icon: BarChart3 },
     { id: 'forum', label: 'Student Forum', icon: MessageSquare },
-    { id: 'achievements', label: 'Achievements', icon: ImageIcon },
+    { id: 'achievements', label: 'Gallery', icon: ImageIcon },
   ];
 
   return (

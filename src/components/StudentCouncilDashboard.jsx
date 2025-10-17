@@ -660,7 +660,7 @@ const handleDeletePoll = async (pollId) => {
           onClick={() => setActiveTab('achievements')}
           className="flex items-center gap-2"
         >
-          <ImageIcon size={20} /> Achievements
+          <ImageIcon size={20} /> Gallery
         </Button>
       </div>
 

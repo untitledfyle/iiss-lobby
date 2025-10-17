@@ -153,10 +153,20 @@ const AchievementsView = ({ isCouncil }) => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (form.images.length === 0 || !form.description.trim() || !form.student_name.trim() || !form.grade_section.trim() || !form.admin_no.trim()) {
+    if (
+      form.images.length === 0 ||
+      !form.description.trim() ||
+      (form.content_type === 'achievements' && (
+        !form.student_name.trim() ||
+        !form.grade_section.trim() ||
+        !form.admin_no.trim()
+      ))
+    ) {
       toast({ 
         title: "Missing information", 
-        description: "Please fill Name, Grade Section, Admin No., Description, and add at least one image", 
+        description: form.content_type === 'achievements'
+          ? "Please fill Name, Grade Section, Admin No., Description, and add at least one image"
+          : "Please fill Description and add at least one image",
         variant: "destructive" 
       });
       return;
@@ -224,9 +234,9 @@ const AchievementsView = ({ isCouncil }) => {
         title: form.title || null,
         category: form.category,
         layout_type: form.layout_type,
-        student_name: form.student_name,
-        grade_section: form.grade_section,
-        admin_no: form.admin_no,
+        student_name: form.content_type === 'achievements' ? form.student_name : null,
+        grade_section: form.content_type === 'achievements' ? form.grade_section : null,
+        admin_no: form.content_type === 'achievements' ? form.admin_no : null,
         content_type: form.content_type || 'achievements'
       };
 
@@ -441,7 +451,7 @@ const AchievementsView = ({ isCouncil }) => {
     <div className="space-y-6">
       <div className="flex justify-between items-center mb-4">
         <h2 className="text-2xl font-bold text-white flex items-center">
-          <ImageIcon className="w-7 h-7 mr-2 text-yellow-400" /> Achievements
+          <ImageIcon className="w-7 h-7 mr-2 text-yellow-400" /> Gallery
         </h2>
         {isCouncil && (
           <Button 
@@ -512,41 +522,43 @@ const AchievementsView = ({ isCouncil }) => {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div>
-              <label className="block text-white/80 text-sm font-medium mb-2">Name *</label>
-              <input
-                type="text"
-                value={form.student_name}
-                onChange={(e) => setForm({ ...form, student_name: e.target.value })}
-                className="w-full bg-white/10 border border-white/20 rounded-xl p-3 text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-yellow-500"
-                placeholder="Student full name"
-                required
-              />
+          {form.content_type === 'achievements' && (
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div>
+                <label className="block text-white/80 text-sm font-medium mb-2">Name *</label>
+                <input
+                  type="text"
+                  value={form.student_name}
+                  onChange={(e) => setForm({ ...form, student_name: e.target.value })}
+                  className="w-full bg-white/10 border border-white/20 rounded-xl p-3 text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-yellow-500"
+                  placeholder="Student full name"
+                  required
+                />
+              </div>
+              <div>
+                <label className="block text-white/80 text-sm font-medium mb-2">Grade Section *</label>
+                <input
+                  type="text"
+                  value={form.grade_section}
+                  onChange={(e) => setForm({ ...form, grade_section: e.target.value })}
+                  className="w-full bg-white/10 border border-white/20 rounded-xl p-3 text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-yellow-500"
+                  placeholder="e.g., Grade 10 - A"
+                  required
+                />
+              </div>
+              <div>
+                <label className="block text-white/80 text-sm font-medium mb-2">Admin No. *</label>
+                <input
+                  type="text"
+                  value={form.admin_no}
+                  onChange={(e) => setForm({ ...form, admin_no: e.target.value })}
+                  className="w-full bg-white/10 border border-white/20 rounded-xl p-3 text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-yellow-500"
+                  placeholder="Student admin no."
+                  required
+                />
+              </div>
             </div>
-            <div>
-              <label className="block text-white/80 text-sm font-medium mb-2">Grade Section *</label>
-              <input
-                type="text"
-                value={form.grade_section}
-                onChange={(e) => setForm({ ...form, grade_section: e.target.value })}
-                className="w-full bg-white/10 border border-white/20 rounded-xl p-3 text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-yellow-500"
-                placeholder="e.g., Grade 10 - A"
-                required
-              />
-            </div>
-            <div>
-              <label className="block text-white/80 text-sm font-medium mb-2">Admin No. *</label>
-              <input
-                type="text"
-                value={form.admin_no}
-                onChange={(e) => setForm({ ...form, admin_no: e.target.value })}
-                className="w-full bg-white/10 border border-white/20 rounded-xl p-3 text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-yellow-500"
-                placeholder="Student admin no."
-                required
-              />
-            </div>
-          </div>
+          )}
 
           <div>
             <label className="block text-white/80 text-sm font-medium mb-2">Images *</label>
