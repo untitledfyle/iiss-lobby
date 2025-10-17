@@ -786,47 +786,52 @@ const AchievementsView = ({ isCouncil }) => {
             <div
               key={ach.id}
               className="break-inside-avoid mb-6 glass-effect rounded-2xl p-4 flex flex-col relative group cursor-pointer"
-              onClick={() => { setOpenCard({ open: true, achievement: ach }); setOpenCardIndex(0); }}
+              onClick={(e) => {
+                const t = e.target;
+                if (t && typeof t.closest === 'function' && t.closest('[data-action-bar="true"]')) return;
+                setOpenCard({ open: true, achievement: ach });
+                setOpenCardIndex(0);
+              }}
             >
               {isCouncil && (
-                <Button
-                  onClick={(e) => { e.stopPropagation(); setDeleteDialog({ isOpen: true, achievement: ach }); }}
-                  variant="ghost"
-                  size="sm"
-                  className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity bg-red-500/20 hover:bg-red-500/40 text-red-400 hover:text-red-300 z-10"
-                >
-                  <Trash2 className="w-4 h-4" />
-                </Button>
-              )}
-              {isCouncil && (
-                <button
-                  type="button"
-                  onMouseDown={(e)=>{ e.stopPropagation(); e.preventDefault(); }}
-                  onPointerDown={(e)=>{ e.stopPropagation(); e.preventDefault(); }}
-                  onMouseUp={(e)=>{ e.stopPropagation(); e.preventDefault(); }}
-                  onClickCapture={(e)=>{ e.stopPropagation(); e.preventDefault(); }}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    e.preventDefault();
-                    setEditDialog({ isOpen: true, achievement: ach });
-                    setEditForm({
-                      title: ach.title || '',
-                      category: ach.category || 'general',
-                      content_type: (ach.content_type || 'achievements'),
-                      description: ach.description || '',
-                      student_name: ach.student_name || '',
-                      grade_section: ach.grade_section || '',
-                      admin_no: ach.admin_no || ''
-                    });
-                    setEditFiles([]);
-                    setEditPreviews([]);
-                  }}
-                  className="absolute top-2 left-2 z-50 border border-white/30 text-white bg-white/10 hover:bg-white/20 px-2 py-1 rounded-md pointer-events-auto"
+                <div
+                  data-action-bar="true"
+                  className="absolute top-2 left-2 right-2 z-50 flex justify-between items-center pointer-events-auto"
+                  onMouseDown={(e)=>{ e.stopPropagation(); }}
+                  onPointerDown={(e)=>{ e.stopPropagation(); }}
+                  onClick={(e)=>{ e.stopPropagation(); }}
                   style={{ pointerEvents: 'auto' }}
-                  aria-label="Edit gallery item"
                 >
-                  Edit
-                </button>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      setEditDialog({ isOpen: true, achievement: ach });
+                      setEditForm({
+                        title: ach.title || '',
+                        category: ach.category || 'general',
+                        content_type: (ach.content_type || 'achievements'),
+                        description: ach.description || '',
+                        student_name: ach.student_name || '',
+                        grade_section: ach.grade_section || '',
+                        admin_no: ach.admin_no || ''
+                      });
+                      setEditFiles([]);
+                      setEditPreviews([]);
+                    }}
+                    className="border border-white/30 text-white bg-white/20 hover:bg-white/30 px-2 py-1 rounded-md"
+                    aria-label="Edit gallery item"
+                  >
+                    Edit
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setDeleteDialog({ isOpen: true, achievement: ach })}
+                    className="border border-red-400/50 text-red-200 bg-red-500/30 hover:bg-red-500/50 px-2 py-1 rounded-md"
+                    aria-label="Delete gallery item"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </div>
               )}
 
               {renderImages(ach)}
