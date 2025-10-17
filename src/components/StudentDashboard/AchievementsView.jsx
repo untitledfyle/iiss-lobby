@@ -332,7 +332,7 @@ const AchievementsView = ({ isCouncil }) => {
     });
   };
 
-  const renderImages = (achievement) => {
+  const renderImages = (achievement, mode = 'card') => {
     const images = achievement.images || [];
     const layout = achievement.layout_type || 'grid';
 
@@ -349,7 +349,13 @@ const AchievementsView = ({ isCouncil }) => {
                 alt={images[idx]?.alt || `Image ${idx + 1}`}
                 className="w-full h-48 object-cover rounded-xl select-none"
                 draggable={false}
-                onClick={() => setLightbox({ open: true, images, index: idx, title: achievement.title || '', description: achievement.description || '' })}
+                onClick={() => {
+                  if (mode === 'modal') {
+                    setLightbox({ open: true, images, index: idx, title: achievement.title || '', description: achievement.description || '' });
+                  } else {
+                    setOpenCard({ open: true, achievement });
+                  }
+                }}
                 onError={e => {
                   e.target.src = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgdmlld0JveD0iMCAwIDIwMCAyMDAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSIyMDAiIGhlaWdodD0iMjAwIiBmaWxsPSIjMzM0MTU1Ii8+CjxwYXRoIGQ9Ik0xMDAgNzBDMTE2LjU2OSA3MCAxMzAgODMuNDMxIDMwIDEwMEMxMzAgMTE2LjU2OSAxMTYuNTY5IDEzMCAxMDAgMTMwQzgzLjQzMSAxMzAgNzAgMTE2LjU2OSA3MCAxMEM3MCA4My40MzEgODMuNDMxIDcwIDEwMCA3MFoiIGZpbGw9IiM2QjcyODAiLz4KPC9zdmc+';
                 }}
@@ -370,50 +376,6 @@ const AchievementsView = ({ isCouncil }) => {
                 <svg width="16" height="16" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7"/></svg>
               </button>
             )}
-
-      {openCard.open && openCard.achievement && (
-        <div
-          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4"
-          onClick={() => setOpenCard({ open: false, achievement: null })}
-        >
-          <div
-            className="relative w-full max-w-5xl max-h-[90vh] glass-effect rounded-2xl border border-white/20 overflow-hidden"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between p-4 border-b border-white/20">
-              <div className="flex items-center gap-2">
-                <span className="text-xs px-2 py-0.5 rounded-full bg-white/10 border border-white/15 text-white/70 capitalize">
-                  {(openCard.achievement.content_type || 'achievements')}
-                </span>
-                {openCard.achievement.title && (
-                  <h4 className="text-white font-semibold">{openCard.achievement.title}</h4>
-                )}
-              </div>
-              <button className="text-white/80 hover:text-white" onClick={() => setOpenCard({ open: false, achievement: null })} aria-label="Close">
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-            <div className="p-4 space-y-4 overflow-y-auto max-h-[80vh]">
-              {renderImages(openCard.achievement)}
-              {openCard.achievement.description && (
-                <div className="text-white/90 whitespace-pre-wrap">
-                  {openCard.achievement.description}
-                </div>
-              )}
-              <div className="flex items-center justify-between text-white/50 text-xs">
-                <div className="flex items-center">
-                  <Calendar className="w-3 h-3 mr-1" />
-                  {new Date(openCard.achievement.created_at).toLocaleDateString()}
-                </div>
-                <div className="flex items-center">
-                  <Layout className="w-3 h-3 mr-1" />
-                  {openCard.achievement.layout_type || 'masonry'}
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
             {showNext && (
               <button
                 type="button"
@@ -454,7 +416,13 @@ const AchievementsView = ({ isCouncil }) => {
                   src={image.url} 
                   alt={image.alt || `Image ${index + 1}`}
                   className="w-full rounded-lg cursor-zoom-in"
-                  onClick={() => setLightbox({ open: true, images, index, title: achievement.title || '', description: achievement.description || '' })}
+                  onClick={() => {
+                    if (mode === 'modal') {
+                      setLightbox({ open: true, images, index, title: achievement.title || '', description: achievement.description || '' });
+                    } else {
+                      setOpenCard({ open: true, achievement });
+                    }
+                  }}
                   onError={(e) => {
                     e.target.src = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgdmlld0JveD0iMCAwIDIwMCAyMDAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSIyMDAiIGhlaWdodD0iMjAwIiBmaWxsPSIjMzM0MTU1Ii8+CjxwYXRoIGQ9Ik0xMDAgNzBDMTE2LjU2OSA3MCAxMzAgODMuNDMxIDMwIDEwMEMxMzAgMTE2LjU2OSAxMTYuNTY5IDEzMCAxMDAgMTMwQzgzLjQzMSAxMzAgNzAgMTE2LjU2OSA3MCAxMEM3MCA4My40MzEgODMuNDMxIDcwIDEwMCA3MFoiIGZpbGw9IiM2QjcyODAiLz4KPC9zdmc+';
                   }}
@@ -470,7 +438,13 @@ const AchievementsView = ({ isCouncil }) => {
             src={images[0].url} 
             alt={images[0].alt || "Achievement image"}
             className="w-full h-48 object-cover rounded-xl cursor-zoom-in"
-            onClick={() => setLightbox({ open: true, images, index: 0, title: achievement.title || '', description: achievement.description || '' })}
+            onClick={() => {
+              if (mode === 'modal') {
+                setLightbox({ open: true, images, index: 0, title: achievement.title || '', description: achievement.description || '' });
+              } else {
+                setOpenCard({ open: true, achievement });
+              }
+            }}
             onError={(e) => {
               e.target.src = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgdmlld0JveD0iMCAwIDIwMCAyMDAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSIyMDAiIGhlaWdodD0iMjAwIiBmaWxsPSIjMzM0MTU1Ii8+CjxwYXRoIGQ9Ik0xMDAgNzBDMTE2LjU2OSA3MCAxMzAgODMuNDMxIDMwIDEwMEMxMzAgMTE2LjU2OSAxMTYuNTY5IDEzMCAxMDAgMTMwQzgzLjQzMSAxMzAgNzAgMTE2LjU2OSA3MCAxMEM3MCA4My40MzEgODMuNDMxIDcwIDEwMCA3MFoiIGZpbGw9IiM2QjcyODAiLz4KPC9zdmc+';
             }}
@@ -486,7 +460,13 @@ const AchievementsView = ({ isCouncil }) => {
                 src={image.url} 
                 alt={image.alt || `Image ${index + 1}`}
                 className="w-full h-24 object-cover rounded-lg cursor-zoom-in"
-                onClick={() => setLightbox({ open: true, images, index, title: achievement.title || '' })}
+                onClick={() => {
+                  if (mode === 'modal') {
+                    setLightbox({ open: true, images, index, title: achievement.title || '' });
+                  } else {
+                    setOpenCard({ open: true, achievement });
+                  }
+                }}
                 onError={(e) => {
                   e.target.src = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgdmlld0JveD0iMCAwIDIwMCAyMDAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSIyMDAiIGhlaWdodD0iMjAwIiBmaWxsPSIjMzM0MTU1Ii8+CjxwYXRoIGQ9Ik0xMDAgNzBDMTE2LjU2OSA3MCAxMzAgODMuNDMxIDMwIDEwMEMxMzAgMTE2LjU2OSAxMTYuNTY5IDEzMCAxMDAgMTMwQzgzLjQzMSAxMzAgNzAgMTE2LjU2OSA3MCAxMEM3MCA4My40MzEgODMuNDMxIDcwIDEwMCA3MFoiIGZpbGw9IiM2QjcyODAiLz4KPC9zdmc+';
                 }}
@@ -698,7 +678,7 @@ const AchievementsView = ({ isCouncil }) => {
                   description: '', 
                   title: '', 
                   category: 'general',
-                  layout_type: 'grid',
+                  layout_type: 'masonry',
                   student_name: '',
                   grade_section: '',
                   admin_no: '',
@@ -789,6 +769,50 @@ const AchievementsView = ({ isCouncil }) => {
               </div>
             </div>
           ))}
+        </div>
+      )}
+
+      {openCard.open && openCard.achievement && (
+        <div
+          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4"
+          onClick={() => setOpenCard({ open: false, achievement: null })}
+        >
+          <div
+            className="relative w-full max-w-5xl max-h-[90vh] glass-effect rounded-2xl border border-white/20 overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between p-4 border-b border-white/20">
+              <div className="flex items-center gap-2">
+                <span className="text-xs px-2 py-0.5 rounded-full bg-white/10 border border-white/15 text-white/70 capitalize">
+                  {(openCard.achievement.content_type || 'achievements')}
+                </span>
+                {openCard.achievement.title && (
+                  <h4 className="text-white font-semibold">{openCard.achievement.title}</h4>
+                )}
+              </div>
+              <button className="text-white/80 hover:text-white" onClick={() => setOpenCard({ open: false, achievement: null })} aria-label="Close">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <div className="p-4 space-y-4 overflow-y-auto max-h-[80vh]">
+              {renderImages(openCard.achievement)}
+              {openCard.achievement.description && (
+                <div className="text-white/90 whitespace-pre-wrap">
+                  {openCard.achievement.description}
+                </div>
+              )}
+              <div className="flex items-center justify-between text-white/50 text-xs">
+                <div className="flex items-center">
+                  <Calendar className="w-3 h-3 mr-1" />
+                  {new Date(openCard.achievement.created_at).toLocaleDateString()}
+                </div>
+                <div className="flex items-center">
+                  <Layout className="w-3 h-3 mr-1" />
+                  {openCard.achievement.layout_type || 'masonry'}
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       )}
 
