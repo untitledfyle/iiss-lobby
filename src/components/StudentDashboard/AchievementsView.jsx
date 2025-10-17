@@ -799,9 +799,12 @@ const AchievementsView = ({ isCouncil }) => {
                 </Button>
               )}
               {isCouncil && (
-                <Button
+                <button
                   type="button"
                   onMouseDown={(e)=>{ e.stopPropagation(); e.preventDefault(); }}
+                  onPointerDown={(e)=>{ e.stopPropagation(); e.preventDefault(); }}
+                  onMouseUp={(e)=>{ e.stopPropagation(); e.preventDefault(); }}
+                  onClickCapture={(e)=>{ e.stopPropagation(); e.preventDefault(); }}
                   onClick={(e) => {
                     e.stopPropagation();
                     e.preventDefault();
@@ -818,12 +821,12 @@ const AchievementsView = ({ isCouncil }) => {
                     setEditFiles([]);
                     setEditPreviews([]);
                   }}
-                  variant="outline"
-                  size="sm"
-                  className="absolute top-2 left-2 z-20 border-white/30 text-white bg-white/10 hover:bg-white/20"
+                  className="absolute top-2 left-2 z-50 border border-white/30 text-white bg-white/10 hover:bg-white/20 px-2 py-1 rounded-md pointer-events-auto"
+                  style={{ pointerEvents: 'auto' }}
+                  aria-label="Edit gallery item"
                 >
                   Edit
-                </Button>
+                </button>
               )}
 
               {renderImages(ach)}
