@@ -51,6 +51,7 @@ const AchievementsView = ({ isCouncil }) => {
   const [carouselIndex, setCarouselIndex] = useState({});
   const [selectedTab, setSelectedTab] = useState('achievements');
   const [lightbox, setLightbox] = useState({ open: false, images: [], index: 0, title: '', description: '' });
+  const [openCard, setOpenCard] = useState({ open: false, achievement: null });
 
   useEffect(() => {
     const fetchAchievements = async () => {
@@ -369,6 +370,50 @@ const AchievementsView = ({ isCouncil }) => {
                 <svg width="16" height="16" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7"/></svg>
               </button>
             )}
+
+      {openCard.open && openCard.achievement && (
+        <div
+          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4"
+          onClick={() => setOpenCard({ open: false, achievement: null })}
+        >
+          <div
+            className="relative w-full max-w-5xl max-h-[90vh] glass-effect rounded-2xl border border-white/20 overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between p-4 border-b border-white/20">
+              <div className="flex items-center gap-2">
+                <span className="text-xs px-2 py-0.5 rounded-full bg-white/10 border border-white/15 text-white/70 capitalize">
+                  {(openCard.achievement.content_type || 'achievements')}
+                </span>
+                {openCard.achievement.title && (
+                  <h4 className="text-white font-semibold">{openCard.achievement.title}</h4>
+                )}
+              </div>
+              <button className="text-white/80 hover:text-white" onClick={() => setOpenCard({ open: false, achievement: null })} aria-label="Close">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <div className="p-4 space-y-4 overflow-y-auto max-h-[80vh]">
+              {renderImages(openCard.achievement)}
+              {openCard.achievement.description && (
+                <div className="text-white/90 whitespace-pre-wrap">
+                  {openCard.achievement.description}
+                </div>
+              )}
+              <div className="flex items-center justify-between text-white/50 text-xs">
+                <div className="flex items-center">
+                  <Calendar className="w-3 h-3 mr-1" />
+                  {new Date(openCard.achievement.created_at).toLocaleDateString()}
+                </div>
+                <div className="flex items-center">
+                  <Layout className="w-3 h-3 mr-1" />
+                  {openCard.achievement.layout_type || 'masonry'}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
             {showNext && (
               <button
                 type="button"
@@ -698,10 +743,14 @@ const AchievementsView = ({ isCouncil }) => {
               return true;
             })
             .map((ach) => (
-            <div key={ach.id} className="break-inside-avoid mb-6 glass-effect rounded-2xl p-4 flex flex-col relative group">
+            <div
+              key={ach.id}
+              className="break-inside-avoid mb-6 glass-effect rounded-2xl p-4 flex flex-col relative group cursor-pointer"
+              onClick={() => setOpenCard({ open: true, achievement: ach })}
+            >
               {isCouncil && (
                 <Button
-                  onClick={() => setDeleteDialog({ isOpen: true, achievement: ach })}
+                  onClick={(e) => { e.stopPropagation(); setDeleteDialog({ isOpen: true, achievement: ach }); }}
                   variant="ghost"
                   size="sm"
                   className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity bg-red-500/20 hover:bg-red-500/40 text-red-400 hover:text-red-300 z-10"
