@@ -18,15 +18,15 @@
   background: #fff;
   border-radius: 50%;
   transform: translate(-50%, -50%);
-  box-shadow: 0 0 8px 2px rgba(255,255,255,0.6);
+  mix-blend-mode: difference;
 }
 
 .target-cursor-corner {
   position: absolute;
   width: 12px;
   height: 12px;
-  border: 2px solid rgba(255,255,255,0.8);
-  box-shadow: 0 0 10px rgba(255,255,255,0.4);
+  border: 2px solid #fff;
+  mix-blend-mode: difference;
 }
 
 .corner-tl { top: 0; left: 0; border-right: none; border-bottom: none; }

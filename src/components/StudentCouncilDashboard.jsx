@@ -718,7 +718,7 @@ const handleDeletePoll = async (pollId) => {
                       <Button
                         onClick={() => setSelectedCompetition(comp)}
                         variant="outline"
-                        className="border-white/30 text-white hover:bg-white/10 rounded-lg transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_8px_20px_rgba(255,255,255,0.08)] focus:ring-2 focus:ring-white/30 group-hover:border-black group-hover:text-black"
+                        className="border-white/30 bg-black/80 text-white hover:bg-black rounded-lg transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_8px_20px_rgba(0,0,0,0.15)] focus:ring-2 focus:ring-white/30 group-hover:bg-black group-hover:text-white group-hover:border-black"
                       >
                         <Eye className="w-4 h-4" />
                       </Button>
@@ -738,7 +738,7 @@ const handleDeletePoll = async (pollId) => {
                           setShowEditComp(true);
                         }}
                         variant="outline"
-                        className="border-white/30 text-white hover:bg-white/10 rounded-lg transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_8px_20px_rgba(255,255,255,0.08)] focus:ring-2 focus:ring-white/30 group-hover:border-black group-hover:text-black"
+                        className="border-white/30 bg-black/80 text-white hover:bg-black rounded-lg transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_8px_20px_rgba(0,0,0,0.15)] focus:ring-2 focus:ring-white/30 group-hover:bg-black group-hover:text-white group-hover:border-black"
                       >
                         Edit
                       </Button>
