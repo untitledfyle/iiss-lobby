@@ -800,8 +800,11 @@ const AchievementsView = ({ isCouncil }) => {
               )}
               {isCouncil && (
                 <Button
+                  type="button"
+                  onMouseDown={(e)=>{ e.stopPropagation(); e.preventDefault(); }}
                   onClick={(e) => {
                     e.stopPropagation();
+                    e.preventDefault();
                     setEditDialog({ isOpen: true, achievement: ach });
                     setEditForm({
                       title: ach.title || '',
@@ -817,7 +820,7 @@ const AchievementsView = ({ isCouncil }) => {
                   }}
                   variant="outline"
                   size="sm"
-                  className="absolute top-2 left-2 opacity-0 group-hover:opacity-100 transition-opacity border-white/30 text-white hover:bg-white/10 z-10"
+                  className="absolute top-2 left-2 z-20 border-white/30 text-white bg-white/10 hover:bg-white/20"
                 >
                   Edit
                 </Button>
