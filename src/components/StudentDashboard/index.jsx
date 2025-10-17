@@ -348,9 +348,11 @@ const StudentDashboard = ({ user }) => {
         {activeTab === 'competitions' && (
           (() => {
             const canManage = user?.role === 'student-council' || user?.role === 'admin';
+            const now = new Date();
+            const activeCompetitions = (competitions || []).filter(c => new Date(c.deadline) > now);
             return (
               <CompetitionsView 
-                competitions={competitions} 
+                competitions={activeCompetitions} 
                 user={user} 
                 onRegister={handleRegisterForCompetition} 
                 onDelete={canManage ? ((comp) => setDeleteDialog({ isOpen: true, competition: comp })) : undefined}

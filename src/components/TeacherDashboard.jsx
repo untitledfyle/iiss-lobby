@@ -173,6 +173,8 @@ const TeacherDashboard = ({ user }) => {
     }
   };
 
+  const now = new Date();
+  const activeCompetitionsOnly = (competitions || []).filter(c => new Date(c.deadline) > now);
   const totalRegistrations = competitions.reduce((acc, comp) => acc + (comp.registrations?.length || 0), 0);
   const totalVotesInPolls = polls.reduce((acc, poll) => acc + Object.keys(poll.votes || {}).length, 0);
 
@@ -180,7 +182,7 @@ const TeacherDashboard = ({ user }) => {
   const stats = [
     {
       title: 'Active Competitions',
-      value: competitions.length,
+      value: activeCompetitionsOnly.length,
       icon: Trophy,
       color: 'from-yellow-400 to-orange-500',
       targetTab: 'competitions'
@@ -423,14 +425,14 @@ const TeacherDashboard = ({ user }) => {
             </h2>
             
             <div className="space-y-4 max-h-[500px] overflow-y-auto pr-2 custom-scrollbar">
-              {competitions.length === 0 ? (
+              {activeCompetitionsOnly.length === 0 ? (
                 <div className="text-center py-8">
                   <Trophy className="w-10 h-10 sm:w-12 sm:h-12 text-white/30 mx-auto mb-4" />
                   <p className="text-white/60 text-sm sm:text-base">No competitions created yet</p>
                   <p className="text-white/40 text-xs sm:text-sm">Create your first competition to get started!</p>
                 </div>
               ) : (
-                competitions.map((comp) => (
+                activeCompetitionsOnly.map((comp) => (
                   <motion.div
                     key={comp.id}
                     whileHover={{ scale: 1.02 }}

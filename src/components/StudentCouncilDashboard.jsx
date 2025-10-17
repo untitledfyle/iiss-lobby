@@ -437,12 +437,14 @@ const handleDeletePoll = async (pollId) => {
     toast({ title: "Poll Deleted!" });
   }
 };
+  const now = new Date();
+  const activeCompetitionsOnly = (competitions || []).filter(c => new Date(c.deadline) > now);
   const totalRegistrations = competitions.reduce((acc, comp) => acc + (comp.registrations?.length || 0), 0);
 
   const stats = [
     {
       title: 'Active Competitions',
-      value: competitions.length,
+      value: activeCompetitionsOnly.length,
       icon: Trophy,
       color: 'from-yellow-400 to-orange-500',
       targetTab: 'competitions'
@@ -668,14 +670,14 @@ const handleDeletePoll = async (pollId) => {
         {activeTab === 'competitions' && (
           <div className="col-span-full">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 w-full">
-              {competitions.length === 0 ? (
+              {activeCompetitionsOnly.length === 0 ? (
                 <div className="col-span-full text-center py-12">
                   <Trophy className="w-16 h-16 text-white/30 mx-auto mb-4" />
                   <p className="text-white/60 text-lg">No competitions available</p>
                   <p className="text-white/40">Check back later for new competitions!</p>
                 </div>
               ) : (
-                competitions.map((comp) => (
+                activeCompetitionsOnly.map((comp) => (
                   <motion.div
                     key={comp.id}
                     initial={{ opacity: 0, y: 20 }}
