@@ -459,14 +459,6 @@ const TeacherDashboard = ({ user }) => {
                         </Button>
                         <Button
                           size="sm"
-                          variant="outline"
-                          onClick={() => setEmailDialog({ isOpen: true, competition: comp, subject: '', html: '', minGrade: comp?.grade_range?.min ?? 7, maxGrade: comp?.grade_range?.max ?? 12, sending: false, sent: 0, total: 0 })}
-                          className="glass-effect border-gray-300 text-gray-900 hover:bg-gray-200 text-xs px-2 py-1"
-                        >
-                          Email Students
-                        </Button>
-                        <Button
-                          size="sm"
                           variant="destructive"
                           onClick={() => handleDeleteCompetition(comp.id)}
                           className="text-xs px-2 py-1"
