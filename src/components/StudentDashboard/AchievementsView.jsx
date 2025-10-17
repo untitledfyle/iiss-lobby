@@ -38,7 +38,7 @@ const AchievementsView = ({ isCouncil }) => {
     description: '', 
     title: '', 
     category: 'general',
-    layout_type: 'grid',
+    layout_type: 'masonry',
     student_name: '',
     grade_section: '',
     admin_no: '',
@@ -255,7 +255,7 @@ const AchievementsView = ({ isCouncil }) => {
         description: '', 
         title: '', 
         category: 'general',
-        layout_type: 'grid',
+        layout_type: 'masonry',
         student_name: '',
         grade_section: '',
         admin_no: '',
@@ -623,20 +623,7 @@ const AchievementsView = ({ isCouncil }) => {
             )}
           </div>
 
-          <div>
-            <label className="block text-white/80 text-sm font-medium mb-2">Layout Type</label>
-            <Select value={form.layout_type} onValueChange={(value) => setForm({ ...form, layout_type: value })}>
-              <SelectTrigger className="bg-white/10 border-white/20 text-white">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="grid">Grid (2x2)</SelectItem>
-                <SelectItem value="carousel">Carousel</SelectItem>
-                <SelectItem value="masonry">Masonry</SelectItem>
-                <SelectItem value="single">Single Image</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
+          
 
           <div>
             <label className="block text-white/80 text-sm font-medium mb-2">Description *</label>
