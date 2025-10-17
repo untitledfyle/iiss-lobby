@@ -647,41 +647,7 @@ const AchievementsView = ({ isCouncil }) => {
                   required
                 />
               </div>
-              {isCouncil && (
-                <div className="mt-3 flex justify-between items-center">
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setEditDialog({ isOpen: true, achievement: ach });
-                      setEditForm({
-                        title: ach.title || '',
-                        category: ach.category || 'general',
-                        content_type: (ach.content_type || 'achievements'),
-                        description: ach.description || '',
-                        student_name: ach.student_name || '',
-                        grade_section: ach.grade_section || '',
-                        admin_no: ach.admin_no || ''
-                      });
-                      setEditFiles([]);
-                      setEditPreviews([]);
-                    }}
-                    className="border border-white/30 text-white bg-white/10 hover:bg-white/20 px-3 py-1.5 rounded-md"
-                    aria-label="Edit gallery item"
-                  >
-                    Edit
-                  </button>
-                  <button
-                    type="button"
-                    onClick={(e) => { e.stopPropagation(); setDeleteDialog({ isOpen: true, achievement: ach }); }}
-                    className="border border-red-400/50 text-red-200 bg-red-500/20 hover:bg-red-500/40 px-3 py-1.5 rounded-md flex items-center gap-2"
-                    aria-label="Delete gallery item"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                    Delete
-                  </button>
-                </div>
-              )}
+              
             </div>
           )}
 
@@ -959,6 +925,39 @@ const AchievementsView = ({ isCouncil }) => {
                 </div>
               </div>
             </div>
+            {isCouncil && (
+              <div className="mt-3 flex justify-end items-center gap-2">
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setEditDialog({ isOpen: true, achievement: ach });
+                    setEditForm({
+                      title: ach.title || '',
+                      category: ach.category || 'general',
+                      content_type: (ach.content_type || 'achievements'),
+                      description: ach.description || '',
+                      student_name: ach.student_name || '',
+                      grade_section: ach.grade_section || '',
+                      admin_no: ach.admin_no || ''
+                    });
+                    setEditFiles([]);
+                    setEditPreviews([]);
+                  }}
+                  className="px-3 py-1.5 text-sm rounded-md bg-white/20 hover:bg-white/30 text-white border border-white/30"
+                >
+                  Edit
+                </button>
+                <button
+                  type="button"
+                  onClick={(e) => { e.stopPropagation(); setDeleteDialog({ isOpen: true, achievement: ach }); }}
+                  className="px-3 py-1.5 text-sm rounded-md bg-red-500/50 hover:bg-red-500/70 text-white border border-red-300/50 flex items-center gap-1.5"
+                >
+                  <Trash2 className="w-4 h-4" />
+                  Delete
+                </button>
+              </div>
+            )}
           </div>
         </div>
       )}
