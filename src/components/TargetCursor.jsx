@@ -35,38 +35,6 @@ const TargetCursor = ({ targetSelector = '.cursor-target', spinDuration = 2, hid
       duration: 0.1,
       ease: 'power3.out'
     });
-
-    // Adapt color to background
-    try {
-      const el = document.elementFromPoint(x, y);
-      let current = el;
-      let bg = null;
-      while (current && current !== document.documentElement) {
-        const cs = window.getComputedStyle(current);
-        const c = cs.backgroundColor;
-        if (c && c !== 'transparent' && !c.endsWith('0)')) { bg = c; break; }
-        current = current.parentElement;
-      }
-      // Default to body bg if nothing found
-      if (!bg) {
-        bg = window.getComputedStyle(document.body).backgroundColor || 'rgb(0,0,0)';
-      }
-      const match = bg.match(/rgba?\((\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i);
-      let isLight = false;
-      if (match) {
-        const r = parseInt(match[1], 10) / 255;
-        const g = parseInt(match[2], 10) / 255;
-        const b = parseInt(match[3], 10) / 255;
-        const linear = (v) => (v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4));
-        const L = 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b);
-        isLight = L > 0.5;
-      }
-      const wrapper = cursorRef.current;
-      wrapper.classList.toggle('on-light', !!isLight);
-      wrapper.classList.toggle('on-dark', !isLight);
-    } catch (_) {
-      // ignore sampling failures
-    }
   }, []);
 
   useEffect(() => {

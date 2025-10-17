@@ -7,7 +7,6 @@
   pointer-events: none;
   z-index: 9999;
   transform-origin: center; 
-  mix-blend-mode: difference;
 }
 
 .target-cursor-dot {
@@ -26,8 +25,7 @@
   position: absolute;
   width: 12px;
   height: 12px;
-  border: 2px solid #fff;
-  mix-blend-mode: difference;
+  border: 2px solid rgba(255,255,255,0.8);
 }
 
 .corner-tl { top: 0; left: 0; border-right: none; border-bottom: none; }
