@@ -5,18 +5,27 @@ import { X, Calendar, Link, FileText, Trophy } from 'lucide-react';
 import { Listbox } from '@headlessui/react';
 
 const CreateCompetitionModal = ({ isOpen, onClose, onSubmit, initialData = null, isEdit = false }) => {
-  const [formData, setFormData] = useState(initialData || {
-    title: '',
-    description: '',
-    deadline: '',
-    category: 'academic',
-    grade_range: { min: 1, max: 12 },
-    registration_fields: [
-      { label: 'Name', type: 'text' },
-      { label: 'Grade Section', type: 'text' },
-      { label: 'Admin No.', type: 'text' }
-    ],
-    attachmentsFiles: []
+  const defaultFields = [
+    { label: 'Name', type: 'text' },
+    { label: 'Grade Section', type: 'text' },
+    { label: 'Admin No.', type: 'text' }
+  ];
+
+  const [formData, setFormData] = useState(() => {
+    const base = initialData || {};
+    return {
+      title: base.title || '',
+      description: base.description || '',
+      deadline: base.deadline || '',
+      category: base.category || 'academic',
+      grade_range: base.grade_range && typeof base.grade_range === 'object'
+        ? { min: base.grade_range.min ?? 1, max: base.grade_range.max ?? 12 }
+        : { min: 1, max: 12 },
+      registration_fields: Array.isArray(base.registration_fields) && base.registration_fields.length
+        ? base.registration_fields
+        : defaultFields,
+      attachmentsFiles: []
+    };
   });
 
   // Normalize ISO datetime to input[type="datetime-local"] format (YYYY-MM-DDTHH:mm)
@@ -43,7 +52,7 @@ const CreateCompetitionModal = ({ isOpen, onClose, onSubmit, initialData = null,
         ...prev,
         ...initialData,
         deadline: toDatetimeLocal(initialData.deadline),
-        grade_range: initialData.grade_range || { min: 1, max: 12 },
+        grade_range: initialData.grade_range !== null ? initialData.grade_range : { min: 1, max: 12 },
         registration_fields: Array.isArray(initialData.registration_fields) && initialData.registration_fields.length
           ? initialData.registration_fields
           : [
@@ -313,7 +322,7 @@ const CreateCompetitionModal = ({ isOpen, onClose, onSubmit, initialData = null,
                   Registration Fields (for students to fill)
                 </label>
                 <div className="space-y-3">
-                  {formData.registration_fields.map((field, idx) => (
+                  {(formData.registration_fields || []).map((field, idx) => (
                     <div key={idx} className="flex gap-2 items-center">
                       <input
                         type="text"

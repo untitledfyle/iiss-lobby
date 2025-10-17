@@ -484,6 +484,19 @@ const handleDeletePoll = async (pollId) => {
     }
   };
 
+  const handleDeleteForumPost = async (postId) => {
+    const { error } = await supabase
+      .from('forum_posts')
+      .delete()
+      .eq('id', postId);
+    if (error) {
+      toast({ title: 'Error deleting post', description: error.message, variant: 'destructive' });
+    } else {
+      setForumPosts(forumPosts.filter(p => p.id !== postId));
+      toast({ title: 'Post Deleted!' });
+    }
+  };
+
   const handleSubmitForumPost = async (newPostContent, images = []) => {
     if (!newPostContent.trim() && images.length === 0) return false;
     const post = {
