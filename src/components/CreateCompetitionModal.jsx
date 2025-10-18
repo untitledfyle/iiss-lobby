@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui/button'; // Reverted to original path
 import { X, Calendar, Link, FileText, Trophy } from 'lucide-react';
@@ -27,6 +27,77 @@ const CreateCompetitionModal = ({ isOpen, onClose, onSubmit, initialData = null,
       attachmentsFiles: []
     };
   });
+
+  const [descExpanded, setDescExpanded] = useState(false);
+  const [showDescPreview, setShowDescPreview] = useState(false);
+  const descRef = useRef(null);
+
+  React.useEffect(() => {
+    const el = descRef.current;
+    if (!el) return;
+    el.style.height = 'auto';
+    el.style.height = `${Math.min(el.scrollHeight, 600)}px`;
+  }, [formData.description, descExpanded, isOpen]);
+
+  const renderDescPreview = (text) => {
+    if (!text) return null;
+    const urlRegex = /(https?:\/\/[^\s]+)/g;
+    const lines = String(text).split(/\n+/);
+    return (
+      <div className="mt-3 p-3 bg-white/5 border border-white/10 rounded-lg text-white/80 max-h-64 overflow-auto">
+        {lines.map((line, i) => (
+          <p key={i} className="mb-2 last:mb-0 break-words">
+            {line.split(urlRegex).map((part, idx) =>
+              /^https?:\/\//.test(part) ? (
+                <a
+                  key={idx}
+                  href={part}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-blue-300 underline break-all hover:text-blue-200"
+                >
+                  {part}
+                </a>
+              ) : (
+                <React.Fragment key={idx}>{part}</React.Fragment>
+              )
+            )}
+          </p>
+        ))}
+      </div>
+    );
+  };
+
+  const insertAtSelection = (before = '', after = '', placeholder = '') => {
+    const el = descRef.current;
+    if (!el) return;
+    const { selectionStart, selectionEnd, value } = el;
+    const hasSelection = selectionStart !== null && selectionEnd !== null && selectionStart !== selectionEnd;
+    const selected = hasSelection ? value.slice(selectionStart, selectionEnd) : placeholder;
+    const newValue = value.slice(0, selectionStart) + before + selected + after + value.slice(selectionEnd);
+    setFormData({ ...formData, description: newValue });
+    // restore caret
+    requestAnimationFrame(() => {
+      const pos = selectionStart + before.length + selected.length + (hasSelection ? 0 : 0);
+      el.focus();
+      el.setSelectionRange(pos, pos);
+    });
+  };
+
+  const applyList = (ordered = false) => {
+    const el = descRef.current;
+    if (!el) return;
+    const { selectionStart, selectionEnd, value } = el;
+    const block = value.slice(selectionStart, selectionEnd) || 'List item 1\nList item 2';
+    const lines = block.split(/\n/).map((l, i) => `${ordered ? `${i + 1}.` : '-'} ${l.replace(/^[-*\d.]+\s+/, '')}`);
+    const newValue = value.slice(0, selectionStart) + lines.join('\n') + value.slice(selectionEnd);
+    setFormData({ ...formData, description: newValue });
+    requestAnimationFrame(() => {
+      const pos = selectionStart + lines.join('\n').length;
+      el.focus();
+      el.setSelectionRange(pos, pos);
+    });
+  };
 
   // Normalize ISO datetime to input[type="datetime-local"] format (YYYY-MM-DDTHH:mm)
   const toDatetimeLocal = (value) => {
@@ -213,17 +284,47 @@ const CreateCompetitionModal = ({ isOpen, onClose, onSubmit, initialData = null,
               </div>
 
               <div>
-                <label className="block text-white/80 text-sm font-medium mb-2">
-                  Description *
-                </label>
+                <div className="flex items-center justify-between mb-2">
+                  <label className="block text-white/80 text-sm font-medium">
+                    Description *
+                  </label>
+                  <div className="flex items-center gap-2">
+                    <button type="button" onClick={() => setShowDescPreview(p => !p)} className="text-xs px-2 py-1 bg-white/10 border border-white/20 rounded-md text-white/80 hover:bg-white/20">
+                      {showDescPreview ? 'Hide Preview' : 'Preview'}
+                    </button>
+                    <button type="button" onClick={() => setDescExpanded(e => !e)} className="text-xs px-2 py-1 bg-white/10 border border-white/20 rounded-md text-white/80 hover:bg-white/20">
+                      {descExpanded ? 'Collapse' : 'Expand'}
+                    </button>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2 mb-2 text-white/80">
+                  <button type="button" onClick={() => insertAtSelection('**', '**', 'bold text')} className="px-2 py-1 bg-white/10 border border-white/20 rounded-md hover:bg-white/20">B</button>
+                  <button type="button" onClick={() => insertAtSelection('*', '*', 'italic text')} className="px-2 py-1 bg-white/10 border border-white/20 rounded-md hover:bg-white/20 italic">I</button>
+                  <button type="button" onClick={() => insertAtSelection('[', '](https://)', 'link text')} className="px-2 py-1 bg-white/10 border border-white/20 rounded-md hover:bg-white/20 flex items-center gap-1">
+                    <Link className="w-3 h-3" />
+                    Link
+                  </button>
+                  <button type="button" onClick={() => applyList(false)} className="px-2 py-1 bg-white/10 border border-white/20 rounded-md hover:bg-white/20">• List</button>
+                  <button type="button" onClick={() => applyList(true)} className="px-2 py-1 bg-white/10 border border-white/20 rounded-md hover:bg-white/20">1. List</button>
+                  <button type="button" onClick={() => insertAtSelection('`', '`', 'code')} className="px-2 py-1 bg-white/10 border border-white/20 rounded-md hover:bg-white/20">Code</button>
+                </div>
                 <textarea
+                  ref={descRef}
                   value={formData.description}
                   onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                  className="w-full bg-white/10 border border-white/20 rounded-xl p-4 text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
-                  placeholder="Describe the competition details, rules, and requirements..."
-                  rows={4}
+                  onInput={() => {
+                    const el = descRef.current;
+                    if (el) {
+                      el.style.height = 'auto';
+                      el.style.height = `${Math.min(el.scrollHeight, 600)}px`;
+                    }
+                  }}
+                  className={`w-full bg-white/10 border border-white/20 rounded-xl p-4 text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none ${descExpanded ? 'min-h-[240px]' : ''}`}
+                  placeholder="Describe the competition details, rules, and requirements... Use the toolbar for quick formatting."
+                  rows={descExpanded ? 10 : 6}
                   required
                 />
+                {showDescPreview && renderDescPreview(formData.description)}
               </div>
 
               <div>

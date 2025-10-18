@@ -17,6 +17,87 @@ const CompetitionCard = ({ competition, user }) => {
     technology: 'from-orange-400 to-orange-600'
   };
 
+  const renderDescription = (text) => {
+    if (!text) return null;
+    const urlRegex = /(https?:\/\/[^\s]+)/g;
+    const inline = (str) => {
+      const parts = [];
+      const linkPattern = /\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g;
+      let lastIndex = 0;
+      let m;
+      while ((m = linkPattern.exec(str)) !== null) {
+        if (m.index > lastIndex) parts.push(str.slice(lastIndex, m.index));
+        parts.push(<a key={`m${m.index}`} href={m[2]} target="_blank" rel="noopener noreferrer" className="text-blue-300 underline break-all hover:text-blue-200">{m[1]}</a>);
+        lastIndex = m.index + m[0].length;
+      }
+      const remaining = str.slice(lastIndex);
+      const codeSplit = remaining.split(/(`[^`]+`)/g);
+      codeSplit.forEach((seg, i) => {
+        if (/^`[^`]+`$/.test(seg)) {
+          parts.push(<code key={`c${i}`} className="bg-white/10 border border-white/20 px-1 py-0.5 rounded text-white/90">{seg.slice(1, -1)}</code>);
+        } else {
+          const boldSplit = seg.split(/(\*\*[^*]+\*\*)/g);
+          boldSplit.forEach((bseg, j) => {
+            if (/^\*\*[^*]+\*\*$/.test(bseg)) {
+              parts.push(<strong key={`b${i}-${j}`}>{bseg.slice(2, -2)}</strong>);
+            } else {
+              const italicSplit = bseg.split(/(\*[^*]+\*)/g);
+              italicSplit.forEach((iseg, k) => {
+                if (/^\*[^*]+\*$/.test(iseg)) {
+                  parts.push(<em key={`i${i}-${j}-${k}`}>{iseg.slice(1, -1)}</em>);
+                } else {
+                  iseg.split(urlRegex).forEach((p, idx) => {
+                    if (/^https?:\/\//.test(p)) {
+                      parts.push(<a key={`u${i}-${j}-${k}-${idx}`} href={p} target="_blank" rel="noopener noreferrer" className="text-blue-300 underline break-all hover:text-blue-200">{p}</a>);
+                    } else if (p) {
+                      parts.push(<React.Fragment key={`t${i}-${j}-${k}-${idx}`}>{p}</React.Fragment>);
+                    }
+                  });
+                }
+              });
+            }
+          });
+        }
+      });
+      return parts;
+    };
+    const lines = String(text).split(/\n+/);
+    const blocks = [];
+    let i = 0;
+    while (i < lines.length) {
+      const line = lines[i];
+      if (/^\s*[-*]\s+/.test(line)) {
+        const items = [];
+        while (i < lines.length && /^\s*[-*]\s+/.test(lines[i])) {
+          items.push(lines[i].replace(/^\s*[-*]\s+/, ''));
+          i++;
+        }
+        blocks.push(
+          <ul key={`ul${i}`} className="list-disc ml-6 mb-2">
+            {items.map((it, idx) => (<li key={idx}>{inline(it)}</li>))}
+          </ul>
+        );
+        continue;
+      }
+      if (/^\s*\d+\.\s+/.test(line)) {
+        const items = [];
+        while (i < lines.length && /^\s*\d+\.\s+/.test(lines[i])) {
+          items.push(lines[i].replace(/^\s*\d+\.\s+/, ''));
+          i++;
+        }
+        blocks.push(
+          <ol key={`ol${i}`} className="list-decimal ml-6 mb-2">
+            {items.map((it, idx) => (<li key={idx}>{inline(it)}</li>))}
+          </ol>
+        );
+        continue;
+      }
+      blocks.push(<p key={`p${i}`} className="mb-2 break-words">{inline(line)}</p>);
+      i++;
+    }
+    return blocks;
+  };
+
 useEffect(() => {
   if (!user?.id) {
     console.log("CompetitionCard: No user ID, skipping registration check.");
@@ -164,7 +245,9 @@ useEffect(() => {
         )}
       </div>
 
-      <p className="text-white/80 mb-4 line-clamp-3">{competition.description}</p>
+      <div className="text-white/80 mb-4 line-clamp-3 [display:-webkit-box] [-webkit-line-clamp:3] [-webkit-box-orient:vertical] overflow-hidden">
+        {renderDescription(competition.description)}
+      </div>
 
       <div className="flex items-center space-x-4 text-white/60 text-sm mb-6">
         <div className="flex items-center space-x-1">
