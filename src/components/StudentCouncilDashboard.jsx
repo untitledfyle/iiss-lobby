@@ -120,7 +120,7 @@ const StudentCouncilDashboard = ({ user }) => {
     if (!container) return;
     const cs = getComputedStyle(container);
     const rowGap = parseFloat(cs.getPropertyValue('row-gap') || '0') || 0;
-    const rowHeight = 4; // matches auto-rows-[4px]
+    const rowHeight = 2; // matches auto-rows-[2px]
 
     const resize = (item) => {
       const content = item.querySelector('[data-masonry-content]');
@@ -130,7 +130,11 @@ const StudentCouncilDashboard = ({ user }) => {
     };
 
     const items = Array.from(container.querySelectorAll('[data-masonry-item]'));
-    items.forEach(resize);
+    const measureAll = () => items.forEach(resize);
+    // measure now, next frame, and after short delay to catch async content
+    measureAll();
+    requestAnimationFrame(measureAll);
+    const t = setTimeout(measureAll, 120);
 
     const ro = new ResizeObserver((entries) => {
       for (const entry of entries) {
@@ -145,7 +149,14 @@ const StudentCouncilDashboard = ({ user }) => {
       content?.querySelectorAll('img, video, iframe').forEach((media) => ro.observe(media));
     });
 
-    return () => ro.disconnect();
+    const onWindowResize = () => measureAll();
+    window.addEventListener('resize', onWindowResize);
+
+    return () => {
+      window.removeEventListener('resize', onWindowResize);
+      clearTimeout(t);
+      ro.disconnect();
+    };
   }, [competitions, activeTab]);
 
   // Fetch user's profile defaults and build common values
