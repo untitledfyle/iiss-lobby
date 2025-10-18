@@ -86,7 +86,7 @@ const CompetitionsView = ({ competitions, user, onRegister, onDelete }) => {
 
   return (
     <>
-    <div className="columns-1 md:columns-2 gap-x-6">
+    <div className="columns-2 gap-x-6">
       {competitions.map((comp) => {
         const isRegistered = comp.registrations?.some(reg => reg.user_id === user.id);
         const isExpired = new Date(comp.deadline) < new Date();

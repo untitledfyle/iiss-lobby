@@ -810,7 +810,7 @@ const handleDeletePoll = async (pollId) => {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
         {activeTab === 'competitions' && (
           <div className="col-span-full">
-            <div className="columns-1 md:columns-2 gap-x-6 w-full">
+            <div className="columns-2 gap-x-6 w-full">
               {competitions.length === 0 ? (
                 <div className="col-span-full text-center py-12">
                   <Trophy className="w-16 h-16 text-white/30 mx-auto mb-4" />

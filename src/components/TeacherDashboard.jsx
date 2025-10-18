@@ -484,7 +484,7 @@ const TeacherDashboard = ({ user }) => {
               Competitions
             </h2>
             
-            <div className="columns-1 md:columns-2 gap-x-6 max-h-[500px] overflow-y-auto pr-2 custom-scrollbar">
+            <div className="columns-2 gap-x-6 max-h-[500px] overflow-y-auto pr-2 custom-scrollbar">
               {competitions.length === 0 ? (
                 <div className="text-center py-8">
                   <Trophy className="w-10 h-10 sm:w-12 sm:h-12 text-white/30 mx-auto mb-4" />
