@@ -499,6 +499,32 @@ const handleDeletePoll = async (pollId) => {
     }
   };
 
+  const renderDescription = (text) => {
+    if (!text) return null;
+    const urlRegex = /(https?:\/\/[^\s]+)/g;
+    const lines = String(text).split(/\n+/);
+    return lines.map((line, i) => (
+      <p key={i} className="mb-2 break-words">
+        {line.split(urlRegex).map((part, idx) => {
+          const isUrl = /^https?:\/\//.test(part);
+          return isUrl ? (
+            <a
+              key={idx}
+              href={part}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-blue-300 underline break-all hover:text-blue-200"
+            >
+              {part}
+            </a>
+          ) : (
+            <React.Fragment key={idx}>{part}</React.Fragment>
+          );
+        })}
+      </p>
+    ));
+  };
+
   const handleSubmitForumPost = async (newPostContent, images = []) => {
     if (!newPostContent.trim() && images.length === 0) return false;
     const post = {
@@ -705,7 +731,9 @@ const handleDeletePoll = async (pollId) => {
                       </div>
                     </div>
 
-                    <p className="text-white/80 mb-4 line-clamp-3">{comp.description}</p>
+                    <div className="text-white/80 mb-4">
+                      {renderDescription(comp.description)}
+                    </div>
 
                     <div className="flex items-center space-x-4 text-white/60 text-sm mb-6">
                       <div className="flex items-center space-x-1">
