@@ -384,6 +384,82 @@ const AchievementsView = ({ isCouncil }) => {
     }
   };
 
+  const handleEditFileChange = (e) => {
+    const files = Array.from(e.target.files || []);
+    setEditFiles(files);
+    setEditPreviews(files.map((f) => ({ url: URL.createObjectURL(f), alt: f.name })));
+  };
+
+  const handleSaveEdit = async () => {
+    if (!editDialog.achievement) return;
+    setSavingEdit(true);
+    try {
+      const id = editDialog.achievement.id;
+      let imagesPayload = editDialog.achievement.images || [];
+
+      // If user selected new files, upload and replace images array
+      if (editFiles.length > 0) {
+        const { data: sessionData } = await supabase.auth.getSession();
+        if (!sessionData?.session) {
+          toast({ title: 'Not signed in', description: 'Please sign in again.', variant: 'destructive' });
+          setSavingEdit(false);
+          return;
+        }
+
+        const uploaded = [];
+        for (let i = 0; i < editFiles.length; i++) {
+          const file = editFiles[i];
+          const fileName = generateUniqueFileName(file);
+          const { data: uploadData, error: uploadErr } = await supabase.storage
+            .from(BUCKET)
+            .upload(fileName, file, { cacheControl: '3600', upsert: false });
+          if (uploadErr) throw new Error(`Image upload failed: ${uploadErr.message}`);
+          const path = uploadData?.path || fileName;
+          const { data: pub } = supabase.storage.from(BUCKET).getPublicUrl(path);
+          let url = pub?.publicUrl;
+          if (!url) {
+            const { data: signed, error: sErr } = await supabase.storage
+              .from(BUCKET)
+              .createSignedUrl(path, 60 * 60 * 24 * 30);
+            if (sErr) throw new Error('Failed to get image URL');
+            url = signed.signedUrl;
+          }
+          uploaded.push({ url, alt: file.name, order: i });
+        }
+        imagesPayload = uploaded;
+      }
+
+      const payload = {
+        title: editForm.title || null,
+        category: editForm.category,
+        content_type: editForm.content_type || 'achievements',
+        description: editForm.description || '',
+        student_name: editForm.content_type === 'achievements' ? (editForm.student_name || null) : null,
+        grade_section: editForm.content_type === 'achievements' ? (editForm.grade_section || null) : null,
+        admin_no: editForm.content_type === 'achievements' ? (editForm.admin_no || null) : null,
+        images: imagesPayload,
+      };
+
+      const { data, error } = await supabase
+        .from('achievements')
+        .update(payload)
+        .eq('id', id)
+        .select();
+      if (error) throw error;
+      if (data && data[0]) {
+        setAchievements((arr) => arr.map((a) => (a.id === id ? data[0] : a)));
+        toast({ title: 'Achievement Updated', description: 'Changes have been saved.' });
+      }
+      setEditDialog({ isOpen: false, achievement: null });
+      setEditFiles([]);
+      setEditPreviews([]);
+    } catch (err) {
+      toast({ title: 'Error updating achievement', description: err.message, variant: 'destructive' });
+    } finally {
+      setSavingEdit(false);
+    }
+  };
+
   const formatDate = (dateString) => {
     return new Date(dateString).toLocaleDateString('en-US', {
       year: 'numeric',
@@ -931,15 +1007,16 @@ const AchievementsView = ({ isCouncil }) => {
                   type="button"
                   onClick={(e) => {
                     e.stopPropagation();
-                    setEditDialog({ isOpen: true, achievement: ach });
+                    const a = openCard.achievement;
+                    setEditDialog({ isOpen: true, achievement: a });
                     setEditForm({
-                      title: ach.title || '',
-                      category: ach.category || 'general',
-                      content_type: (ach.content_type || 'achievements'),
-                      description: ach.description || '',
-                      student_name: ach.student_name || '',
-                      grade_section: ach.grade_section || '',
-                      admin_no: ach.admin_no || ''
+                      title: a.title || '',
+                      category: a.category || 'general',
+                      content_type: (a.content_type || 'achievements'),
+                      description: a.description || '',
+                      student_name: a.student_name || '',
+                      grade_section: a.grade_section || '',
+                      admin_no: a.admin_no || ''
                     });
                     setEditFiles([]);
                     setEditPreviews([]);
@@ -950,7 +1027,7 @@ const AchievementsView = ({ isCouncil }) => {
                 </button>
                 <button
                   type="button"
-                  onClick={(e) => { e.stopPropagation(); setDeleteDialog({ isOpen: true, achievement: ach }); }}
+                  onClick={(e) => { e.stopPropagation(); setDeleteDialog({ isOpen: true, achievement: openCard.achievement }); }}
                   className="px-3 py-1.5 text-sm rounded-md bg-red-500/50 hover:bg-red-500/70 text-white border border-red-300/50 flex items-center gap-1.5"
                 >
                   <Trash2 className="w-4 h-4" />
@@ -1027,7 +1104,7 @@ const AchievementsView = ({ isCouncil }) => {
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel className="glass-effect border-white/30 text-white hover:bg-white/20">
+            <AlertDialogCancel className="glass-effect border-white/30 text-white hover:bg:white/20">
               Cancel
             </AlertDialogCancel>
             <AlertDialogAction 
@@ -1035,6 +1112,84 @@ const AchievementsView = ({ isCouncil }) => {
               className="bg-red-500 hover:bg-red-600 text-white"
             >
               Delete
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      {/* Edit Achievement Dialog */}
+      <AlertDialog 
+        open={editDialog.isOpen} 
+        onOpenChange={(open) => { if (!open) { setEditDialog({ isOpen: false, achievement: null }); setEditFiles([]); setEditPreviews([]); } }}
+      >
+        <AlertDialogContent className="glass-effect">
+          <AlertDialogHeader>
+            <AlertDialogTitle className="text-white">Edit Achievement</AlertDialogTitle>
+            <AlertDialogDescription className="text-white/70">
+              Update details. Uploading new images will replace the existing gallery for this item.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <div className="space-y-3">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div>
+                <label className="block text-white/80 text-sm mb-1">Title</label>
+                <input className="w-full bg-white/10 border border-white/20 rounded-lg p-2 text-white" value={editForm.title} onChange={(e)=>setEditForm(v=>({...v,title:e.target.value}))} />
+              </div>
+              <div>
+                <label className="block text-white/80 text-sm mb-1">Category</label>
+                <select className="w-full bg-white/10 border border-white/20 rounded-lg p-2 text-white" value={editForm.category} onChange={(e)=>setEditForm(v=>({...v,category:e.target.value}))}>
+                  <option value="general">General</option>
+                  <option value="academic">Academic</option>
+                  <option value="sports">Sports</option>
+                  <option value="arts">Arts</option>
+                  <option value="technology">Technology</option>
+                </select>
+              </div>
+              <div>
+                <label className="block text-white/80 text-sm mb-1">Type</label>
+                <select className="w-full bg-white/10 border border-white/20 rounded-lg p-2 text-white" value={editForm.content_type} onChange={(e)=>setEditForm(v=>({...v,content_type:e.target.value}))}>
+                  <option value="achievements">Achievements</option>
+                  <option value="photos">Photos</option>
+                  <option value="events">Events</option>
+                </select>
+              </div>
+            </div>
+            {editForm.content_type === 'achievements' && (
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                <div>
+                  <label className="block text-white/80 text-sm mb-1">Name</label>
+                  <input className="w-full bg:white/10 border border-white/20 rounded-lg p-2 text-white" value={editForm.student_name} onChange={(e)=>setEditForm(v=>({...v,student_name:e.target.value}))} />
+                </div>
+                <div>
+                  <label className="block text-white/80 text-sm mb-1">Grade Section</label>
+                  <input className="w-full bg:white/10 border border-white/20 rounded-lg p-2 text-white" value={editForm.grade_section} onChange={(e)=>setEditForm(v=>({...v,grade_section:e.target.value}))} />
+                </div>
+                <div>
+                  <label className="block text-white/80 text-sm mb-1">Admin No.</label>
+                  <input className="w-full bg:white/10 border border-white/20 rounded-lg p-2 text-white" value={editForm.admin_no} onChange={(e)=>setEditForm(v=>({...v,admin_no:e.target.value}))} />
+                </div>
+              </div>
+            )}
+            <div>
+              <label className="block text-white/80 text-sm mb-1">Description</label>
+              <textarea className="w-full bg-white/10 border border-white/20 rounded-lg p-2 text-white" rows={3} value={editForm.description} onChange={(e)=>setEditForm(v=>({...v,description:e.target.value}))} />
+            </div>
+            <div>
+              <label className="block text-white/80 text-sm mb-1">Replace Images (optional)</label>
+              <input type="file" accept="image/*" multiple onChange={handleEditFileChange} className="block w-full text-white" />
+              {editPreviews.length > 0 && (
+                <div className="flex flex-wrap gap-2 mt-2">
+                  {editPreviews.map((p, i) => (
+                    <img key={i} src={p.url} alt={p.alt} className="w-20 h-20 object-cover rounded" />
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+          <AlertDialogFooter>
+            <AlertDialogCancel className="glass-effect border-white/30 text-white hover:bg-white/20">Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={handleSaveEdit} className="bg-blue-500 hover:bg-blue-600 text-white" disabled={savingEdit}>
+              {savingEdit ? 'Saving…' : 'Save Changes'}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
