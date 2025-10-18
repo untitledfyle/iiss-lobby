@@ -30,11 +30,27 @@
   border-color: hsl(var(--border));
 }
 
+html, body {
+  height: 100%;
+}
+
 body {
   color: hsl(var(--foreground));
   background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
   min-height: 100vh;
   font-family: 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url('/logo-tile.png');
+  background-repeat: repeat;
+  background-size: 96px 96px;
+  animation: tile-pan 40s linear infinite;
+  opacity: 0.08;
+  pointer-events: none;
 }
 
 .glass-effect {
@@ -66,6 +82,11 @@ body {
 @keyframes pulse-glow {
   from { box-shadow: 0 0 20px rgba(102, 126, 234, 0.4); }
   to { box-shadow: 0 0 40px rgba(102, 126, 234, 0.8); }
+}
+
+@keyframes tile-pan {
+  0% { background-position: 0 0; }
+  100% { background-position: 960px 960px; }
 }
 
 .card-hover {
