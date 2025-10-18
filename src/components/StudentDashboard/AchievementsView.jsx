@@ -49,7 +49,7 @@ const AchievementsView = ({ isCouncil }) => {
   const [fetching, setFetching] = useState(true);
   const [deleteDialog, setDeleteDialog] = useState({ isOpen: false, achievement: null });
   const [carouselIndex, setCarouselIndex] = useState({});
-  const [selectedTab, setSelectedTab] = useState('achievements');
+  const [selectedTab, setSelectedTab] = useState('all');
   const [lightbox, setLightbox] = useState({ open: false, images: [], index: 0, title: '', description: '' });
   const [openCard, setOpenCard] = useState({ open: false, achievement: null });
   const [openCardIndex, setOpenCardIndex] = useState(0);
@@ -632,6 +632,7 @@ const AchievementsView = ({ isCouncil }) => {
 
       <div className="flex items-center gap-2 mb-4">
         {[
+          { key: 'all', label: 'All' },
           { key: 'achievements', label: 'Achievements' },
           { key: 'photos', label: 'Photos' },
           { key: 'events', label: 'Events' }
@@ -855,6 +856,7 @@ const AchievementsView = ({ isCouncil }) => {
           {achievements
             .filter((a) => {
               const t = (a.content_type || 'achievements').toLowerCase();
+              if (selectedTab === 'all') return true;
               if (selectedTab === 'achievements') return t === 'achievements';
               if (selectedTab === 'photos') return t === 'photos';
               if (selectedTab === 'events') return t === 'events';
