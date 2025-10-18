@@ -8,6 +8,7 @@ import { supabase } from '../lib/supabaseClient';
 const CompetitionCard = ({ competition, user }) => {
   const [isRegistered, setIsRegistered] = useState(false);
   const [regCount, setRegCount] = useState(0);
+  const [showFullDesc, setShowFullDesc] = useState(false);
   const isExpired = new Date(competition.deadline) < new Date();
 
   const categoryColors = {
@@ -245,9 +246,17 @@ useEffect(() => {
         )}
       </div>
 
-      <div className="text-white/80 mb-4 line-clamp-3 [display:-webkit-box] [-webkit-line-clamp:3] [-webkit-box-orient:vertical] overflow-hidden">
+      <div className={`text-white/80 mb-2 ${showFullDesc ? '' : 'line-clamp-3 [display:-webkit-box] [-webkit-line-clamp:3] [-webkit-box-orient:vertical] overflow-hidden'}`}>
         {renderDescription(competition.description)}
       </div>
+      <button
+        type="button"
+        onClick={() => setShowFullDesc(v => !v)}
+        className="text-xs text-blue-300 hover:text-blue-200 underline mb-4"
+        aria-expanded={showFullDesc}
+      >
+        {showFullDesc ? 'Show less' : 'Show more'}
+      </button>
 
       <div className="flex items-center space-x-4 text-white/60 text-sm mb-6">
         <div className="flex items-center space-x-1">
