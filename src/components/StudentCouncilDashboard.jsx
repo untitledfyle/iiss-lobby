@@ -810,7 +810,7 @@ const handleDeletePoll = async (pollId) => {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
         {activeTab === 'competitions' && (
           <div className="col-span-full">
-            <div ref={masonryContainerRef} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-2 grid-flow-row-dense gap-4 md:gap-6 auto-rows-[2px] w-full">
+            <div className="columns-1 md:columns-2 gap-x-6 w-full">
               {competitions.length === 0 ? (
                 <div className="col-span-full text-center py-12">
                   <Trophy className="w-16 h-16 text-white/30 mx-auto mb-4" />
@@ -824,10 +824,8 @@ const handleDeletePoll = async (pollId) => {
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     whileHover={{ scale: 1.02 }}
-                    data-masonry-item
-                    className="glass-effect rounded-2xl card-hover w-full align-top overflow-hidden"
+                    className="glass-effect rounded-2xl p-6 card-hover w-full inline-block align-top break-inside-avoid mb-6"
                   >
-                    <div data-masonry-content className="p-6">
                     <div className="flex items-start justify-between mb-4">
                       <div className="flex items-center space-x-3">
                         <div className={`w-12 h-12 bg-gradient-to-r ${
@@ -927,7 +925,6 @@ const handleDeletePoll = async (pollId) => {
                         Registration deadline has passed
                       </p>
                     )}
-                    </div>
                   </motion.div>
                 ))
               )}
