@@ -2,7 +2,7 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { Trophy, BarChart3, MessageSquare, Calendar } from 'lucide-react';
 
-const StudentStats = ({ competitions, polls, forumPosts, user }) => {
+const StudentStats = ({ competitions, polls, forumPosts, user, onGoToCompetitions, onGoToPolls, onGoToForum, onGoToRegistrations }) => {
   const myRegistrationsCount = competitions.filter(comp => 
     comp.registrations?.some(reg => reg.user_id === user.id)
   ).length;
@@ -12,25 +12,29 @@ const StudentStats = ({ competitions, polls, forumPosts, user }) => {
       title: 'Available Competitions',
       value: competitions.length,
       icon: Trophy,
-      color: 'from-yellow-400 to-orange-500'
+      color: 'from-yellow-400 to-orange-500',
+      action: () => onGoToCompetitions && onGoToCompetitions()
     },
     {
       title: 'Active Polls',
       value: polls.length,
       icon: BarChart3,
-      color: 'from-blue-400 to-purple-500'
+      color: 'from-blue-400 to-purple-500',
+      action: () => onGoToPolls && onGoToPolls()
     },
     {
       title: 'Forum Posts',
       value: forumPosts.length,
       icon: MessageSquare,
-      color: 'from-green-400 to-teal-500'
+      color: 'from-green-400 to-teal-500',
+      action: () => onGoToForum && onGoToForum()
     },
     {
       title: 'My Registrations',
       value: myRegistrationsCount,
       icon: Calendar,
-      color: 'from-pink-400 to-red-500'
+      color: 'from-pink-400 to-red-500',
+      action: () => onGoToRegistrations && onGoToRegistrations()
     }
   ];
 
@@ -42,7 +46,16 @@ const StudentStats = ({ competitions, polls, forumPosts, user }) => {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: index * 0.1 }}
-          className="glass-effect rounded-2xl p-6 card-hover"
+          className="glass-effect rounded-2xl p-6 card-hover cursor-pointer"
+          role="button"
+          tabIndex={0}
+          onClick={stat.action}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              stat.action && stat.action();
+            }
+          }}
         >
           <div className="flex items-center justify-between">
             <div>

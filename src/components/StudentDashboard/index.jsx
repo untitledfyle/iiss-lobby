@@ -334,7 +334,11 @@ const StudentDashboard = ({ user }) => {
         competitions={competitions} 
         polls={polls} 
         forumPosts={forumPosts} 
-        user={user} 
+        user={user}
+        onGoToCompetitions={() => setActiveTab('competitions')}
+        onGoToPolls={() => setActiveTab('polls')}
+        onGoToForum={() => setActiveTab('forum')}
+        onGoToRegistrations={() => setActiveTab('competitions')}
       />
 
       <StudentTabs activeTab={activeTab} setActiveTab={setActiveTab} />
