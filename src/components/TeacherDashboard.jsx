@@ -60,6 +60,66 @@ const TeacherDashboard = ({ user }) => {
     }
   };
 
+  const renderDescription = (text) => {
+    if (!text) return null;
+    const urlRegex = /(https?:\/\/[^\s]+)/g;
+    const inline = (str) => {
+      const parts = [];
+      const linkPattern = /\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g;
+      let lastIndex = 0; let m;
+      while ((m = linkPattern.exec(str)) !== null) {
+        if (m.index > lastIndex) parts.push(str.slice(lastIndex, m.index));
+        parts.push(<a key={`m${m.index}`} href={m[2]} target="_blank" rel="noopener noreferrer" className="text-blue-300 underline break-all hover:text-blue-200">{m[1]}</a>);
+        lastIndex = m.index + m[0].length;
+      }
+      const remaining = str.slice(lastIndex);
+      const codeSplit = remaining.split(/(`[^`]+`)/g);
+      codeSplit.forEach((seg, i) => {
+        if (/^`[^`]+`$/.test(seg)) parts.push(<code key={`c${i}`} className="bg-white/10 border border-white/20 px-1 py-0.5 rounded">{seg.slice(1, -1)}</code>);
+        else {
+          const boldSplit = seg.split(/(\*\*[^*]+\*\*)/g);
+          boldSplit.forEach((bseg, j) => {
+            if (/^\*\*[^*]+\*\*$/.test(bseg)) parts.push(<strong key={`b${i}-${j}`}>{bseg.slice(2, -2)}</strong>);
+            else {
+              const italicSplit = bseg.split(/(\*[^*]+\*)/g);
+              italicSplit.forEach((iseg, k) => {
+                if (/^\*[^*]+\*$/.test(iseg)) parts.push(<em key={`i${i}-${j}-${k}`}>{iseg.slice(1, -1)}</em>);
+                else {
+                  iseg.split(urlRegex).forEach((p, idx) => {
+                    if (/^https?:\/\//.test(p)) parts.push(<a key={`u${i}-${j}-${k}-${idx}`} href={p} target="_blank" rel="noopener noreferrer" className="text-blue-300 underline break-all hover:text-blue-200">{p}</a>);
+                    else if (p) parts.push(<React.Fragment key={`t${i}-${j}-${k}-${idx}`}>{p}</React.Fragment>);
+                  });
+                }
+              });
+            }
+          });
+        }
+      });
+      return parts;
+    };
+    const lines = String(text).split(/\n+/);
+    const blocks = [];
+    let i = 0;
+    while (i < lines.length) {
+      const line = lines[i];
+      if (/^\s*[-*]\s+/.test(line)) {
+        const items = [];
+        while (i < lines.length && /^\s*[-*]\s+/.test(lines[i])) { items.push(lines[i].replace(/^\s*[-*]\s+/, '')); i++; }
+        blocks.push(<ul key={`ul${i}`} className="list-disc ml-6 mb-2">{items.map((it, idx) => (<li key={idx}>{inline(it)}</li>))}</ul>);
+        continue;
+      }
+      if (/^\s*\d+\.\s+/.test(line)) {
+        const items = [];
+        while (i < lines.length && /^\s*\d+\.\s+/.test(lines[i])) { items.push(lines[i].replace(/^\s*\d+\.\s+/, '')); i++; }
+        blocks.push(<ol key={`ol${i}`} className="list-decimal ml-6 mb-2">{items.map((it, idx) => (<li key={idx}>{inline(it)}</li>))}</ol>);
+        continue;
+      }
+      blocks.push(<p key={`p${i}`} className="mb-2 break-words">{inline(line)}</p>);
+      i++;
+    }
+    return blocks;
+  };
+
   const fetchPolls = async () => {
     const { data, error } = await supabase
       .from('polls')
@@ -424,7 +484,7 @@ const TeacherDashboard = ({ user }) => {
               Competitions
             </h2>
             
-            <div className="space-y-4 max-h-[500px] overflow-y-auto pr-2 custom-scrollbar">
+            <div className="columns-1 md:columns-2 gap-x-6 max-h-[500px] overflow-y-auto pr-2 custom-scrollbar">
               {competitions.length === 0 ? (
                 <div className="text-center py-8">
                   <Trophy className="w-10 h-10 sm:w-12 sm:h-12 text-white/30 mx-auto mb-4" />
@@ -436,7 +496,7 @@ const TeacherDashboard = ({ user }) => {
                   <motion.div
                     key={comp.id}
                     whileHover={{ scale: 1.02 }}
-                    className="glass-effect rounded-xl p-3 sm:p-4 border border-white/10 bg-white/20 backdrop-blur-xl text-white shadow"
+                    className="glass-effect rounded-xl p-3 sm:p-4 border border-white/10 bg-white/20 backdrop-blur-xl text-white shadow inline-block align-top break-inside-avoid mb-4 w-full"
                   >
                     <div className="flex justify-between items-start mb-2">
                       <h3 className="font-semibold text-white text-sm sm:text-base drop-shadow">{comp.title}</h3>
@@ -444,7 +504,9 @@ const TeacherDashboard = ({ user }) => {
                         {comp.registrations?.length || 0} registered
                       </span>
                     </div>
-                    <p className="text-white/80 text-xs sm:text-sm mb-3 line-clamp-2 drop-shadow">{comp.description}</p>
+                    <div className="text-white/80 text-xs sm:text-sm mb-3 line-clamp-2 [display:-webkit-box] [-webkit-line-clamp:2] [-webkit-box-orient:vertical] overflow-hidden drop-shadow">
+                      {renderDescription(comp.description)}
+                    </div>
                     <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
                       <span className="text-xs text-white/60 drop-shadow">
                         Due: {new Date(comp.deadline).toLocaleDateString()}
