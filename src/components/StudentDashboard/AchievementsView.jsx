@@ -437,6 +437,7 @@ const AchievementsView = ({ isCouncil }) => {
         student_name: editForm.content_type === 'achievements' ? (editForm.student_name || null) : null,
         grade_section: editForm.content_type === 'achievements' ? (editForm.grade_section || null) : null,
         admin_no: editForm.content_type === 'achievements' ? (editForm.admin_no || null) : null,
+        layout_type: editDialog.achievement.layout_type || 'masonry',
         images: imagesPayload,
       };
 
@@ -1158,15 +1159,15 @@ const AchievementsView = ({ isCouncil }) => {
               <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                 <div>
                   <label className="block text-white/80 text-sm mb-1">Name</label>
-                  <input className="w-full bg:white/10 border border-white/20 rounded-lg p-2 text-white" value={editForm.student_name} onChange={(e)=>setEditForm(v=>({...v,student_name:e.target.value}))} />
+                  <input className="w-full bg-white/10 border border-white/20 rounded-lg p-2 text-white" value={editForm.student_name} onChange={(e)=>setEditForm(v=>({...v,student_name:e.target.value}))} />
                 </div>
                 <div>
                   <label className="block text-white/80 text-sm mb-1">Grade Section</label>
-                  <input className="w-full bg:white/10 border border-white/20 rounded-lg p-2 text-white" value={editForm.grade_section} onChange={(e)=>setEditForm(v=>({...v,grade_section:e.target.value}))} />
+                  <input className="w-full bg-white/10 border border-white/20 rounded-lg p-2 text-white" value={editForm.grade_section} onChange={(e)=>setEditForm(v=>({...v,grade_section:e.target.value}))} />
                 </div>
                 <div>
                   <label className="block text-white/80 text-sm mb-1">Admin No.</label>
-                  <input className="w-full bg:white/10 border border-white/20 rounded-lg p-2 text-white" value={editForm.admin_no} onChange={(e)=>setEditForm(v=>({...v,admin_no:e.target.value}))} />
+                  <input className="w-full bg-white/10 border border-white/20 rounded-lg p-2 text-white" value={editForm.admin_no} onChange={(e)=>setEditForm(v=>({...v,admin_no:e.target.value}))} />
                 </div>
               </div>
             )}
