@@ -48,24 +48,14 @@ body::before {
   inset: 0;
   background-image: url('https://jinfvbytudnfhhiecbjk.supabase.co/storage/v1/object/public/forum/competitions/Untitled%20design.png');
   background-repeat: no-repeat;
-  background-size: 110px 110px;
+  background-size: 96px 96px;
   background-position: left 16px bottom 16px;
   opacity: 0.06;
   pointer-events: none;
   z-index: 0;
 }
 
-body::after {
-  content: 'A sugesh production';
-  position: fixed;
-  right: 16px;
-  bottom: 12px;
-  color: rgba(255, 255, 255, 0.55);
-  font-size: 12px;
-  letter-spacing: 0.06em;
-  pointer-events: none;
-  z-index: 10;
-}
+
 
 .glass-effect {
   background: rgba(255, 255, 255, 0.1);
