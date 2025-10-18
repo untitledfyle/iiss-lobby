@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/use-toast';
@@ -53,6 +53,7 @@ const StudentCouncilDashboard = ({ user }) => {
   const [activeTab, setActiveTab] = useState('competitions');
   const [registrationDialog, setRegistrationDialog] = useState({ isOpen: false, competition: null, action: null });
   const [registrationForm, setRegistrationForm] = useState({ isOpen: false, competition: null, fields: [], values: {} });
+  const masonryContainerRef = useRef(null);
 
   const handleNameClick = (e) => {
     if (e.shiftKey) {
@@ -112,6 +113,40 @@ const StudentCouncilDashboard = ({ user }) => {
     };
     loadData();
   }, []);
+
+  // Masonry grid: compute row spans based on item heights to remove gaps
+  useEffect(() => {
+    const container = masonryContainerRef.current;
+    if (!container) return;
+    const cs = getComputedStyle(container);
+    const rowGap = parseFloat(cs.getPropertyValue('row-gap') || '0') || 0;
+    const rowHeight = 4; // matches auto-rows-[4px]
+
+    const resize = (item) => {
+      const content = item.querySelector('[data-masonry-content]');
+      const height = (content?.offsetHeight || item.offsetHeight || 0) + 1; // fudge 1px
+      const span = Math.ceil((height + rowGap) / (rowHeight + rowGap));
+      item.style.gridRowEnd = `span ${span}`;
+    };
+
+    const items = Array.from(container.querySelectorAll('[data-masonry-item]'));
+    items.forEach(resize);
+
+    const ro = new ResizeObserver((entries) => {
+      for (const entry of entries) {
+        const el = entry.target.closest('[data-masonry-item]') || entry.target;
+        if (el && container.contains(el)) resize(el);
+      }
+    });
+    items.forEach((it) => {
+      ro.observe(it);
+      const content = it.querySelector('[data-masonry-content]');
+      if (content) ro.observe(content);
+      content?.querySelectorAll('img, video, iframe').forEach((media) => ro.observe(media));
+    });
+
+    return () => ro.disconnect();
+  }, [competitions, activeTab]);
 
   // Fetch user's profile defaults and build common values
   const getProfileDefaults = async () => {
@@ -764,7 +799,7 @@ const handleDeletePoll = async (pollId) => {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
         {activeTab === 'competitions' && (
           <div className="col-span-full">
-            <div className="columns-1 md:columns-2 xl:columns-3 gap-6 w-full">
+            <div ref={masonryContainerRef} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 grid-flow-row-dense gap-4 md:gap-6 auto-rows-[8px] w-full">
               {competitions.length === 0 ? (
                 <div className="col-span-full text-center py-12">
                   <Trophy className="w-16 h-16 text-white/30 mx-auto mb-4" />
@@ -778,8 +813,10 @@ const handleDeletePoll = async (pollId) => {
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     whileHover={{ scale: 1.02 }}
-                    className="glass-effect rounded-2xl p-6 card-hover w-full inline-block mb-6 break-inside-avoid"
+                    data-masonry-item
+                    className="glass-effect rounded-2xl card-hover w-full align-top overflow-hidden"
                   >
+                    <div data-masonry-content className="p-6">
                     <div className="flex items-start justify-between mb-4">
                       <div className="flex items-center space-x-3">
                         <div className={`w-12 h-12 bg-gradient-to-r ${
@@ -879,6 +916,7 @@ const handleDeletePoll = async (pollId) => {
                         Registration deadline has passed
                       </p>
                     )}
+                    </div>
                   </motion.div>
                 ))
               )}
