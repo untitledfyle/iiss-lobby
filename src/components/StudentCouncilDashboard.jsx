@@ -69,7 +69,14 @@ const StudentCouncilDashboard = ({ user }) => {
     if (error) {
       toast({ title: "Error fetching competitions", description: error.message, variant: "destructive" });
     } else {
-      setCompetitions(data || []);
+      const now = new Date();
+      const sorted = (data || []).slice().sort((a, b) => {
+        const aActive = new Date(a.deadline) > now;
+        const bActive = new Date(b.deadline) > now;
+        if (aActive !== bActive) return aActive ? -1 : 1;
+        return new Date(b.created_at) - new Date(a.created_at);
+      });
+      setCompetitions(sorted);
     }
   };
 
@@ -254,7 +261,14 @@ const StudentCouncilDashboard = ({ user }) => {
       }
 
       if (data) {
-        setCompetitions([data[0], ...competitions]);
+        const now = new Date();
+        const next = [data[0], ...competitions].slice().sort((a, b) => {
+          const aActive = new Date(a.deadline) > now;
+          const bActive = new Date(b.deadline) > now;
+          if (aActive !== bActive) return aActive ? -1 : 1;
+          return new Date(b.created_at) - new Date(a.created_at);
+        });
+        setCompetitions(next);
         toast({
           title: 'Competition Created! 🏆',
           description: `${compData.title} has been created successfully`,
@@ -668,6 +682,16 @@ const handleDeletePoll = async (pollId) => {
     return false;
   };
 
+  // Active-first ordering for competitions
+  const sortedCompetitions = [...competitions].sort((a, b) => {
+    const na = new Date(a.deadline);
+    const nb = new Date(b.deadline);
+    const aActive = na > new Date();
+    const bActive = nb > new Date();
+    if (aActive !== bActive) return aActive ? -1 : 1;
+    return new Date(b.created_at) - new Date(a.created_at);
+  });
+
   if (loadingData) {
      return (
       <div className="min-h-screen flex items-center justify-center">
@@ -810,7 +834,7 @@ const handleDeletePoll = async (pollId) => {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
         {activeTab === 'competitions' && (
           <div className="col-span-full">
-            <div className="columns-2 gap-x-6 w-full">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 w-full">
               {competitions.length === 0 ? (
                 <div className="col-span-full text-center py-12">
                   <Trophy className="w-16 h-16 text-white/30 mx-auto mb-4" />
@@ -818,13 +842,13 @@ const handleDeletePoll = async (pollId) => {
                   <p className="text-white/40">Check back later for new competitions!</p>
                 </div>
               ) : (
-                competitions.map((comp) => (
+                sortedCompetitions.map((comp) => (
                   <motion.div
                     key={comp.id}
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     whileHover={{ scale: 1.02 }}
-                    className="glass-effect rounded-2xl p-6 card-hover w-full inline-block align-top break-inside-avoid mb-6"
+                    className="glass-effect rounded-2xl p-6 card-hover w-full"
                   >
                     <div className="flex items-start justify-between mb-4">
                       <div className="flex items-center space-x-3">
@@ -876,24 +900,14 @@ const handleDeletePoll = async (pollId) => {
                       >
                         {new Date(comp.deadline) < new Date() ? 'Expired' : 'Register'}
                       </Button>
-                      
-                      <Button
-                        onClick={() => setSelectedCompetition(comp)}
-                        variant="outline"
-                        className="border-white/30 text-white hover:bg-white/10 rounded-xl transition-all duration-300"
-                      >
+                      <Button onClick={() => setSelectedCompetition(comp)} variant="outline" className="border-white/30 text-white hover:bg-white/10 rounded-xl transition-all duration-300">
                         <Eye className="w-4 h-4" />
                       </Button>
-                      
                       <Button
                         onClick={() => {
                           const isExpired = new Date(comp.deadline) < new Date();
                           if (isExpired) {
-                            toast({
-                              title: "Competition Expired",
-                              description: "You cannot edit a competition after it has expired.",
-                              variant: "destructive"
-                            });
+                            toast({ title: 'Competition Expired', description: 'You cannot edit a competition after it has expired.', variant: 'destructive' });
                             return;
                           }
                           setEditingCompetition(comp);
@@ -904,26 +918,13 @@ const handleDeletePoll = async (pollId) => {
                       >
                         Edit
                       </Button>
-                      
-                      <Button
-                        onClick={() => {
-                          setRegistrationDialog({ 
-                            isOpen: true, 
-                            competition: comp,
-                            action: 'delete'
-                          });
-                        }}
-                        variant="destructive"
-                        className="bg-red-500 hover:bg-red-600 text-white rounded-lg"
-                      >
+                      <Button onClick={() => setRegistrationDialog({ isOpen: true, competition: comp, action: 'delete' })} variant="destructive" className="bg-red-500 hover:bg-red-600 text-white rounded-lg">
                         Delete
                       </Button>
                     </div>
 
                     {new Date(comp.deadline) < new Date() && (
-                      <p className="text-red-400 text-sm mt-2 text-center">
-                        Registration deadline has passed
-                      </p>
+                      <p className="text-red-400 text-sm mt-2 text-center">Registration deadline has passed</p>
                     )}
                   </motion.div>
                 ))

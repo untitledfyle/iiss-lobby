@@ -492,7 +492,13 @@ const TeacherDashboard = ({ user }) => {
                   <p className="text-white/40 text-xs sm:text-sm">Create your first competition to get started!</p>
                 </div>
               ) : (
-                competitions.map((comp) => (
+                [...competitions].sort((a,b)=>{
+                  const now = new Date();
+                  const aActive = new Date(a.deadline) > now;
+                  const bActive = new Date(b.deadline) > now;
+                  if (aActive !== bActive) return aActive ? -1 : 1;
+                  return new Date(b.created_at) - new Date(a.created_at);
+                }).map((comp) => (
                   <motion.div
                     key={comp.id}
                     whileHover={{ scale: 1.02 }}

@@ -87,7 +87,13 @@ const CompetitionsView = ({ competitions, user, onRegister, onDelete }) => {
   return (
     <>
     <div className="columns-2 gap-x-6">
-      {competitions.map((comp) => {
+      {[...competitions].sort((a,b)=>{
+        const now = new Date();
+        const aActive = new Date(a.deadline) > now;
+        const bActive = new Date(b.deadline) > now;
+        if (aActive !== bActive) return aActive ? -1 : 1;
+        return new Date(b.created_at) - new Date(a.created_at);
+      }).map((comp) => {
         const isRegistered = comp.registrations?.some(reg => reg.user_id === user.id);
         const isExpired = new Date(comp.deadline) < new Date();
         const regCount = comp.registrations?.length || 0;
