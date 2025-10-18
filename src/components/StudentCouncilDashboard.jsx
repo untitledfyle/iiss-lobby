@@ -543,7 +543,7 @@ const handleDeletePoll = async (pollId) => {
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      className="p-6 max-w-7xl mx-auto"
+      className="py-6 w-full px-0"
     >
       <TargetCursor targetSelector="button, [role='button'], .card-hover, .cursor-pointer, a" />
       <div className="mb-8 flex items-center justify-between">
