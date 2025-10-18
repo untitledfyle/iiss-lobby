@@ -444,6 +444,16 @@ function App() {
         </>
       )}
       <Toaster />
+
+      {/* Bottom-right clickable credit */}
+      <div
+        className="fixed bottom-3 right-4 z-[60] select-none cursor-pointer"
+        title="Double-click"
+        onDoubleClick={() => window.open('https://www.youtube.com/watch?v=dQw4w9WgXcQ', '_blank', 'noopener')}
+      >
+        <span className="font-mono text-[13px] uppercase font-extrabold tracking-[0.08em] text-white/85">///</span>
+        <span className="font-mono text-[13px] uppercase font-extrabold tracking-[0.08em] text-white/85 ml-1">A SUGESH PRODUCTION</span>
+      </div>
     </div>
   );
 }
